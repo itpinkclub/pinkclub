@@ -2,6 +2,7 @@ import { auth, db } from "./firebase.js";
 import { addDoc, collection, deleteDoc, doc, onSnapshot, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
+const ADMIN_EMAIL = "itpinkclub@gmail.com";
 const CLOUDINARY = Object.freeze({ cloudName: "emyi9k2e", uploadPreset: "itpinkclub" });
 const CATEGORIAS = Object.freeze({
   "velas": "Velas", "sabonetes": "Sabonetes", "sais-banho": "Sais de banho",
@@ -82,7 +83,9 @@ async function excluir(id) {
 }
 formLogin.addEventListener("submit", async e => {
   e.preventDefault(); mostrarMensagem("#erro-login", "");
-  try { await signInWithEmailAndPassword(auth, $("#email").value.trim(), $("#senha").value); }
+  const email = $("#email").value.trim().toLowerCase();
+  if (email !== ADMIN_EMAIL) { mostrarMensagem("#erro-login", "Esta conta não tem acesso ao painel.", true); return; }
+  try { await signInWithEmailAndPassword(auth, email, $("#senha").value); }
   catch { mostrarMensagem("#erro-login", "E-mail ou senha inválidos.", true); }
 });
 form.addEventListener("submit", async e => {
@@ -117,6 +120,11 @@ $("#filtro-produtos").addEventListener("input", renderizarLista);
 $("#cancelar").addEventListener("click", limparFormulario);
 $("#sair").addEventListener("click", () => signOut(auth));
 onAuthStateChanged(auth, usuario => {
-  login.hidden = Boolean(usuario); painel.hidden = !usuario;
-  if (usuario) ouvirProdutos(); else { cancelarProdutos?.(); cancelarProdutos = null; produtosAtuais = []; limparFormulario(); }
+  const autorizado = Boolean(usuario && usuario.email?.toLowerCase() === ADMIN_EMAIL);
+  login.hidden = autorizado; painel.hidden = !autorizado;
+  if (autorizado) ouvirProdutos();
+  else {
+    cancelarProdutos?.(); cancelarProdutos = null; produtosAtuais = []; limparFormulario();
+    if (usuario) signOut(auth);
+  }
 });
