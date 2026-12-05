@@ -581,7 +581,7 @@ input:focus-visible {
 }
 
 .heart-flourish {
-  width: min(100%, 220px);
+  width: 46px;
   height: 34px;
   fill: none;
   stroke: var(--rose-600);
