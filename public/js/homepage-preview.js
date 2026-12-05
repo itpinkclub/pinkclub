@@ -6,7 +6,7 @@ const produtosFixos = [
     nome: "Cinnamon Soul",
     categoria: "velas",
     tituloCategoria: "Velas aromáticas",
-    descricao: "Fragrância em definição.",
+    descricao: "Um toque acolhedor para deixar seus momentos ainda mais especiais.",
     imagem: "assets/products/cinnamon-soul.webp",
     posicaoImagem: "center",
     ativo: true
@@ -15,7 +15,7 @@ const produtosFixos = [
     nome: "Berry Love",
     categoria: "velas",
     tituloCategoria: "Velas aromáticas",
-    descricao: "Frutas Vermelhas · aroma provisório.",
+    descricao: "Uma escolha cheia de personalidade para perfumar seus momentos.",
     imagem: "assets/products/berry-love.webp",
     posicaoImagem: "center",
     ativo: true
@@ -24,7 +24,7 @@ const produtosFixos = [
     nome: "Vanilla Comfort",
     categoria: "velas",
     tituloCategoria: "Velas aromáticas",
-    descricao: "Baunilha · aroma provisório.",
+    descricao: "Delicadeza e aconchego em um detalhe especial para sua casa.",
     imagem: "assets/products/vanilla-comfort.webp",
     posicaoImagem: "center",
     ativo: true
@@ -33,7 +33,7 @@ const produtosFixos = [
     nome: "Lavender Calm",
     categoria: "velas",
     tituloCategoria: "Velas aromáticas",
-    descricao: "Fragrância em definição.",
+    descricao: "Um convite para desacelerar e aproveitar pequenos momentos.",
     imagem: "assets/products/lavender-calm.webp",
     posicaoImagem: "center",
     ativo: true
@@ -122,23 +122,11 @@ function renderizarProdutos() {
     categoria.className = "categoria-produto";
     categoria.textContent = produto.tituloCategoria;
 
-    const preco = document.createElement("strong");
-    preco.className = "preco-produto";
-    preco.textContent = produto.preco > 0
-      ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(produto.preco)
-      : "Preço em atualização";
+    const detalhe = document.createElement("span");
+    detalhe.className = "preview-status";
+    detalhe.textContent = "Um carinho em cada detalhe";
 
-    const disponibilidade = document.createElement("small");
-    disponibilidade.className = "estoque-produto";
-    disponibilidade.textContent = produto.estoque > 0 ? "Em estoque" : "Indisponível no momento";
-
-    const botao = document.createElement("button");
-    botao.className = "coming-soon";
-    botao.type = "button";
-    botao.disabled = true;
-    botao.textContent = "Compras em breve";
-
-    conteudo.append(categoria, titulo, descricao, preco, disponibilidade, botao);
+    conteudo.append(categoria, titulo, descricao, detalhe);
     card.append(imagem, conteudo);
     fragmento.append(card);
   });
