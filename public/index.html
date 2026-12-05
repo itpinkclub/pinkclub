@@ -47,9 +47,7 @@
         <span class="header-placeholder" role="img" aria-label="Conta em breve">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21c0-4 3-7 7-7s7 3 7 7"></path></svg>
         </span>
-        <span class="header-placeholder" role="img" aria-label="Carrinho indisponível nesta prévia">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2.4-8H6"></path><circle cx="9" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle></svg>
-        </span>
+        <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2.4-8H6"></path><circle cx="9" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
       </div>
     </div>
     <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal" hidden>
@@ -169,6 +167,21 @@
       </svg>
     </section>
   </main>
+
+  <dialog class="cart-dialog" id="carrinho-dialog" aria-labelledby="carrinho-titulo">
+    <div class="cart-panel">
+      <div class="cart-heading">
+        <div><p class="eyebrow">Sua seleção</p><h2 id="carrinho-titulo">Meu carrinho ♡</h2></div>
+        <button class="cart-close" id="carrinho-fechar" type="button" aria-label="Fechar carrinho">×</button>
+      </div>
+      <div id="carrinho-itens" class="cart-items"><p class="cart-empty">Seu carrinho está esperando por você.</p></div>
+      <div class="cart-summary">
+        <div><span>Subtotal</span><strong id="carrinho-subtotal">R$ 0,00</strong></div>
+        <p>Frete e pagamento serão calculados na próxima etapa.</p>
+        <button class="cart-checkout" type="button" disabled>Finalização em breve</button>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer">
     <a class="footer-logo" href="#inicio">It Pink Club <span aria-hidden="true">♡</span></a>
