@@ -1,37 +1,16 @@
-const produtos = [
-  {
-    nome: "Cinnamon Soul",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Fragrância em definição.",
-    imagem: "assets/products/cinnamon-soul.webp",
-    posicaoImagem: "center"
-  },
-  {
-    nome: "Berry Love",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Frutas Vermelhas · aroma provisório.",
-    imagem: "assets/products/berry-love.webp",
-    posicaoImagem: "center"
-  },
-  {
-    nome: "Vanilla Comfort",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Baunilha · aroma provisório.",
-    imagem: "assets/products/vanilla-comfort.webp",
-    posicaoImagem: "center"
-  },
-  {
-    nome: "Lavender Calm",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Fragrância em definição.",
-    imagem: "assets/products/lavender-calm.webp",
-    posicaoImagem: "center"
-  }
-];
+import { db } from "./firebase.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let produtos = [];
+
+const CATEGORIAS = Object.freeze({
+  "velas": "Velas aromáticas",
+  "sabonetes": "Sabonetes artesanais",
+  "sais-banho": "Sais de banho",
+  "kits-casamento": "Kits de casamento",
+  "kits-aniversario": "Kits de aniversário",
+  "kits-corporativos": "Kits corporativos"
+});
 
 const container = document.querySelector("#produtos");
 const resultado = document.querySelector("#resultado");
@@ -136,7 +115,6 @@ botoesCategoria.forEach((botao) => {
 });
 
 busca.addEventListener("input", renderizarProdutos);
-renderizarProdutos();
 
 document.querySelector(".search-toggle").addEventListener("click", () => {
   busca.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -254,3 +232,32 @@ bannerCarousel.addEventListener("keydown", (evento) => {
 });
 
 mostrarBanner(bannerAtivo);
+
+onSnapshot(collection(db, "itpinkclub_produtos"), (snapshot) => {
+  produtos = snapshot.docs.map((documento) => {
+    const dados = documento.data();
+    return {
+      id: documento.id,
+      nome: String(dados.nome || "Produto"),
+      categoria: String(dados.categoria || ""),
+      tituloCategoria: CATEGORIAS[dados.categoria] || "It Pink Club",
+      descricao: String(dados.descricao || ""),
+      imagem: String(dados.imagem || ""),
+      posicaoImagem: "center",
+      preco: Number(dados.preco) || 0,
+      estoque: Math.max(0, Number(dados.estoque) || 0),
+      destaque: dados.destaque === true,
+      ativo: dados.ativo !== false
+    };
+  });
+  renderizarProdutos();
+}, (erro) => {
+  console.error("Não foi possível carregar os produtos do catálogo.", erro);
+  vitrine.setAttribute("aria-busy", "false");
+  resultado.textContent = "Não foi possível carregar os produtos agora.";
+  container.replaceChildren();
+  const mensagem = document.createElement("p");
+  mensagem.className = "empty";
+  mensagem.textContent = "Confira sua conexão ou tente novamente em instantes.";
+  container.append(mensagem);
+});
