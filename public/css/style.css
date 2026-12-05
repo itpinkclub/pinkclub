@@ -293,9 +293,10 @@ input:focus-visible {
 .hero-banner {
   position: relative;
   width: 100%;
-  height: clamp(220px, 29.5vw, 358px);
+  height: auto;
+  aspect-ratio: 3 / 1;
   overflow: hidden;
-  background: var(--rose-200);
+  background: #f4e7e4;
 }
 
 .hero-banner-slide {
@@ -310,16 +311,7 @@ input:focus-visible {
 }
 
 .hero-banner-slide::before {
-  position: absolute;
-  z-index: 0;
-  inset: -22px;
-  background-position: center 42%;
-  background-repeat: no-repeat;
-  background-size: cover;
-  content: "";
-  filter: blur(20px);
-  opacity: .72;
-  transform: scale(1.05);
+  display: none;
 }
 
 #hero-slide-1::before {
@@ -331,12 +323,7 @@ input:focus-visible {
 }
 
 .hero-banner-slide::after {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background: rgba(255, 245, 243, .12);
-  content: "";
-  pointer-events: none;
+  display: none;
 }
 
 .hero-banner-art {
@@ -1181,7 +1168,7 @@ input:focus-visible {
 
   .hero-banner {
     height: auto;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 3 / 1;
   }
 
   .hero-banner-control {
@@ -1531,12 +1518,9 @@ body {
   background: #f4e7e4;
 }
 
-.hero-banner-slide::before {
-  display: none;
-}
-
+.hero-banner-slide::before,
 .hero-banner-slide::after {
-  background: linear-gradient(90deg, rgba(255,250,248,.12), rgba(255,250,248,0) 50%, rgba(255,250,248,.12));
+  display: none;
 }
 
 .hero-banner-image {
