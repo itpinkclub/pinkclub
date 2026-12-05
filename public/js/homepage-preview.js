@@ -41,6 +41,12 @@ const produtosFixos = [
 ];
 
 let produtos = [];
+let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
+const carrinhoDialog = document.querySelector("#carrinho-dialog");
+const carrinhoItens = document.querySelector("#carrinho-itens");
+const carrinhoContagem = document.querySelector("#carrinho-contagem");
+const carrinhoSubtotal = document.querySelector("#carrinho-subtotal");
+const formatarDinheiro = (valor) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CATEGORIAS = Object.freeze({
   "velas": "Velas aromáticas",
@@ -127,11 +133,82 @@ function renderizarProdutos() {
     detalhe.textContent = "Um toque especial para seus momentos";
 
     conteudo.append(categoria, titulo, descricao, detalhe);
+    if (produto.id && produto.preco > 0) {
+      const preco = document.createElement("strong");
+      preco.textContent = formatarDinheiro(produto.preco);
+      const adicionar = document.createElement("button");
+      adicionar.type = "button";
+      adicionar.className = "cart-add";
+      adicionar.textContent = "Adicionar ao carrinho";
+      adicionar.addEventListener("click", () => adicionarAoCarrinho(produto));
+      conteudo.append(preco, adicionar);
+    } else if (produto.id) {
+      const aviso = document.createElement("span");
+      aviso.className = "preview-status";
+      aviso.textContent = "Preço sob consulta";
+      conteudo.append(aviso);
+    }
     card.append(imagem, conteudo);
     fragmento.append(card);
   });
   container.append(fragmento);
 }
+
+
+function salvarCarrinho() {
+  localStorage.setItem("itpinkclub-carrinho", JSON.stringify(carrinho));
+  renderizarCarrinho();
+}
+function adicionarAoCarrinho(produto) {
+  const existente = carrinho.find(item => item.id === produto.id);
+  if (existente) existente.quantidade += 1;
+  else carrinho.push({ id: produto.id, nome: produto.nome, preco: produto.preco, imagem: produto.imagem, quantidade: 1 });
+  salvarCarrinho();
+  carrinhoDialog.showModal();
+}
+function renderizarCarrinho() {
+  const quantidade = carrinho.reduce((total, item) => total + item.quantidade, 0);
+  const subtotal = carrinho.reduce((total, item) => total + item.preco * item.quantidade, 0);
+  carrinhoContagem.textContent = quantidade;
+  carrinhoSubtotal.textContent = formatarDinheiro(subtotal);
+  carrinhoItens.replaceChildren();
+  if (!carrinho.length) {
+    const vazio = document.createElement("p");
+    vazio.className = "cart-empty";
+    vazio.textContent = "Seu carrinho está esperando por você.";
+    carrinhoItens.append(vazio);
+    return;
+  }
+  carrinho.forEach(item => {
+    const linha = document.createElement("article");
+    linha.className = "cart-item";
+    const nome = document.createElement("div");
+    nome.className = "cart-item-info";
+    const titulo = document.createElement("strong");
+    titulo.textContent = item.nome;
+    const valor = document.createElement("span");
+    valor.textContent = formatarDinheiro(item.preco * item.quantidade);
+    nome.append(titulo, valor);
+    const controles = document.createElement("div");
+    controles.className = "cart-quantity";
+    const menos = document.createElement("button");
+    menos.type = "button"; menos.textContent = "−"; menos.setAttribute("aria-label", "Diminuir quantidade");
+    menos.addEventListener("click", () => { item.quantidade -= 1; if (item.quantidade <= 0) carrinho = carrinho.filter(p => p.id !== item.id); salvarCarrinho(); });
+    const numero = document.createElement("span"); numero.textContent = item.quantidade;
+    const mais = document.createElement("button");
+    mais.type = "button"; mais.textContent = "+"; mais.setAttribute("aria-label", "Aumentar quantidade");
+    mais.addEventListener("click", () => { item.quantidade += 1; salvarCarrinho(); });
+    controles.append(menos, numero, mais);
+    linha.append(nome, controles);
+    carrinhoItens.append(linha);
+  });
+}
+document.querySelector("#carrinho-toggle").addEventListener("click", () => carrinhoDialog.showModal());
+document.querySelector("#carrinho-fechar").addEventListener("click", () => carrinhoDialog.close());
+carrinhoDialog.addEventListener("click", evento => {
+  if (evento.target === carrinhoDialog) carrinhoDialog.close();
+});
+renderizarCarrinho();
 
 botoesCategoria.forEach((botao) => {
   botao.addEventListener("click", () => {
@@ -276,6 +353,7 @@ onSnapshot(collection(db, "itpinkclub_produtos"), (snapshot) => {
       categoria: String(dados.categoria || ""),
       tituloCategoria: CATEGORIAS[dados.categoria] || "It Pink Club",
       descricao: String(dados.descricao || ""),
+      preco: Number(dados.preco || 0),
       imagem: String(dados.imagem || ""),
       posicaoImagem: "center",
       destaque: dados.destaque === true,
