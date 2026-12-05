@@ -97,7 +97,7 @@ function renderizarProdutos() {
       imagem = document.createElement("img");
       imagem.className = "imagem-produto";
       imagem.src = produto.imagem;
-      imagem.alt = `Vela It Pink Club ${produto.nome}`;
+      imagem.alt = `${produto.tituloCategoria}: ${produto.nome} — It Pink Club`;
       imagem.loading = "lazy";
       imagem.style.objectPosition = produto.posicaoImagem;
     } else {
@@ -124,7 +124,7 @@ function renderizarProdutos() {
 
     const detalhe = document.createElement("span");
     detalhe.className = "preview-status";
-    detalhe.textContent = "Um carinho em cada detalhe";
+    detalhe.textContent = "Um toque especial para seus momentos";
 
     conteudo.append(categoria, titulo, descricao, detalhe);
     card.append(imagem, conteudo);
@@ -278,8 +278,6 @@ onSnapshot(collection(db, "itpinkclub_produtos"), (snapshot) => {
       descricao: String(dados.descricao || ""),
       imagem: String(dados.imagem || ""),
       posicaoImagem: "center",
-      preco: Number(dados.preco) || 0,
-      estoque: Math.max(0, Number(dados.estoque) || 0),
       destaque: dados.destaque === true,
       ativo: dados.ativo !== false
     };
