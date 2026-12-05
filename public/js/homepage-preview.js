@@ -1,7 +1,37 @@
-import { db } from "./firebase.js";
-import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-let produtos = [];
+const produtos = [
+  {
+    nome: "Cinnamon Soul",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Fragrância em definição.",
+    imagem: "assets/products/cinnamon-soul.webp",
+    posicaoImagem: "center"
+  },
+  {
+    nome: "Berry Love",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Frutas Vermelhas · aroma provisório.",
+    imagem: "assets/products/berry-love.webp",
+    posicaoImagem: "center"
+  },
+  {
+    nome: "Vanilla Comfort",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Baunilha · aroma provisório.",
+    imagem: "assets/products/vanilla-comfort.webp",
+    posicaoImagem: "center"
+  },
+  {
+    nome: "Lavender Calm",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Fragrância em definição.",
+    imagem: "assets/products/lavender-calm.webp",
+    posicaoImagem: "center"
+  }
+];
 
 const container = document.querySelector("#produtos");
 const resultado = document.querySelector("#resultado");
@@ -106,36 +136,8 @@ botoesCategoria.forEach((botao) => {
 });
 
 busca.addEventListener("input", renderizarProdutos);
-onSnapshot(collection(db, "produtos"), (snapshot) => {
-  produtos = snapshot.docs.map((registro) => {
-    const p = registro.data();
-    const categorias = {
-      "velas": "Velas aromáticas",
-      "sabonetes": "Sabonetes artesanais",
-      "sais-banho": "Sais de banho",
-      "kits-casamento": "Kits de casamento",
-      "kits-aniversario": "Kits de aniversário",
-      "kits-corporativos": "Kits corporativos"
-    };
-    return {
-      nome: String(p.nome || "Produto"),
-      categoria: p.categoria,
-      tituloCategoria: categorias[p.categoria] || "It Pink Club",
-      descricao: String(p.descricao || ""),
-      imagem: String(p.imagem || ""),
-      posicaoImagem: "center",
-      preco: Number(p.preco || 0),
-      estoque: Number(p.estoque || 0),
-      ativo: p.ativo !== false
-    };
-  }).filter((p) => p.ativo);
-  renderizarProdutos();
-}, (erro) => {
-  console.error("Falha ao carregar catálogo:", erro);
-  vitrine.setAttribute("aria-busy", "false");
-  resultado.textContent = "Não foi possível carregar os produtos agora.";
-});
- 
+renderizarProdutos();
+
 document.querySelector(".search-toggle").addEventListener("click", () => {
   busca.scrollIntoView({ behavior: "smooth", block: "center" });
   busca.focus({ preventScroll: true });
