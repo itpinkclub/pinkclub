@@ -54,7 +54,7 @@ function renderizarLista() {
 }
 function ouvirProdutos() {
   cancelarProdutos?.();
-  cancelarProdutos = onSnapshot(collection(db, "produtos"), snapshot => {
+  cancelarProdutos = onSnapshot(collection(db, "itpinkclub_produtos"), snapshot => {
     produtosAtuais = snapshot.docs.map(reg => ({ id: reg.id, ...reg.data() })).sort((a,b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
     atualizarResumo(produtosAtuais); renderizarLista();
   }, () => { lista.innerHTML = '<p class="mensagem erro">Não foi possível carregar os produtos. Verifique a conexão e as permissões do Firebase.</p>'; });
@@ -77,7 +77,7 @@ function editar(p) {
 }
 async function excluir(id) {
   if (!window.confirm("Excluir este produto permanentemente?")) return;
-  try { await deleteDoc(doc(db, "produtos", id)); }
+  try { await deleteDoc(doc(db, "itpinkclub_produtos", id)); }
   catch { window.alert("Não foi possível excluir. Verifique as permissões do Firebase."); }
 }
 formLogin.addEventListener("submit", async e => {
@@ -107,8 +107,8 @@ form.addEventListener("submit", async e => {
       destaque: $("#destaque").checked, ativo: $("#ativo").checked, updatedAt: serverTimestamp()
     };
     if (imagem) dados.imagem = imagem;
-    if (id) await updateDoc(doc(db, "produtos", id), dados);
-    else await addDoc(collection(db, "produtos"), { ...dados, imagem: imagem || "", createdAt: serverTimestamp() });
+    if (id) await updateDoc(doc(db, "itpinkclub_produtos", id), dados);
+    else await addDoc(collection(db, "itpinkclub_produtos"), { ...dados, imagem: imagem || "", createdAt: serverTimestamp() });
     limparFormulario(); mostrarMensagem("#mensagem-form", "Produto salvo com sucesso.");
   } catch (erro) { mostrarMensagem("#mensagem-form", erro.message || "Não foi possível salvar o produto.", true); }
   finally { botao.disabled = false; }
