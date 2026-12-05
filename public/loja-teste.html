@@ -37,6 +37,48 @@
 .newsletter{min-height:58px;background:linear-gradient(90deg,#d65b7e,#c84c70);color:white;display:flex;align-items:center;justify-content:center;gap:13px;padding:10px 3%;font:500 16px var(--serif)}.newsletter .mail{font:26px var(--sans)}.newsletter input{width:240px;border:0;border-radius:10px;padding:11px 14px;background:#ffedf0;color:#642c3c;font:12px var(--sans)}.newsletter button{border:0;border-radius:24px;background:#a92d53;color:white;padding:10px 18px;font:500 15px var(--serif)}
 @media(max-width:850px){.topbar{font-size:12px}.header{height:90px}.brand{font-size:42px}.hero{height:auto;aspect-ratio:3.303}.hero-visual{min-height:0}.categories{padding:10px 2%;height:95px}.category{font-size:14px}.category .ico{width:34px;height:34px}.category .ico svg{width:32px;height:32px}.collection{grid-template-columns:1fr;padding:28px 4%;gap:20px}.collection-intro h2{font-size:43px}.products{gap:10px}.product-photo{height:180px}.story{grid-template-columns:1fr}.story-image{min-height:220px}.story-copy{padding:26px 6%}.newsletter{flex-wrap:wrap}}
 @media(max-width:520px){.topbar{height:32px;grid-template-columns:1fr 1fr;font-size:10px}.hero{height:auto;aspect-ratio:3.303}.topbar span:nth-child(2){display:none}.header{height:78px;padding:0 5%}.brand{font-size:34px}.brand .heart{font-size:25px;height:20px}.brand small{font-size:7px;letter-spacing:1px}.head-icons{gap:12px;font-size:21px}.hamb{font-size:24px}.hero-copy{padding:32px 7% 20px}.hero h1{font-size:48px}.tagline{font-size:21px}.hero-copy p{font-size:16px}.hero-visual{min-height:225px}.hero-candle{width:150px;height:165px;left:50%}.categories{height:auto;min-height:88px;padding:9px 1%;grid-template-columns:repeat(5,minmax(0,1fr))}.category{font-size:11px;height:62px}.category .ico{width:28px;height:29px}.category .ico svg{width:27px;height:27px}.collection{padding:25px 3%}.collection-intro h2{font-size:39px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product:nth-child(n+3){display:block}.product-photo{height:155px}.jar{transform:scale(.83);margin-top:22px}.sweet-top{transform:translateX(-50%) scale(.8)}.product h3{font-size:15px}.product p{font-size:12px}.add{font-size:11px;padding:7px 10px}.story-copy{grid-template-columns:1fr;gap:8px}.story-copy h2{font-size:31px}.perks{border-left:0;border-top:1px solid #e7b8c2;padding:8px 0 0}.perks div{margin:9px 0}.newsletter{font-size:13px;gap:8px}.newsletter input{width:170px}.newsletter button{padding:9px 12px;font-size:13px}}
+
+/* Refinamento visual: boutique artesanal, sem efeitos artificiais */
+.hero-visual{background-size:cover;background-position:center;background-repeat:no-repeat}
+.hero-visual:before,.hero-visual:after{content:none!important;display:none!important}
+.hero-candle,.macaron,.strawberry,.hero-flower{display:none!important}
+.hero{height:clamp(300px,30vw,430px);background:#f4c6ca}
+.categories{background:#fbe9e9}
+.category{font-size:18px;transition:color .2s ease,transform .2s ease}
+.category:hover{color:#c34f70;transform:translateY(-2px)}
+.collection{padding:34px 4% 38px;grid-template-columns:minmax(220px,24%) 1fr;gap:30px;background:#fff5f3}
+.collection-intro h2{font-size:clamp(42px,4vw,58px);line-height:.9;letter-spacing:-1.5px}
+.collection-intro p{font-size:17px;line-height:1.25;color:#72505a}
+.products{gap:18px}
+.product{background:#fffafa;border:1px solid #f0d8d8;border-radius:16px;box-shadow:0 8px 22px rgba(130,57,73,.07);padding-bottom:16px;transition:transform .25s ease,box-shadow .25s ease}
+.product:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(130,57,73,.13)}
+.product-photo{height:220px;background:radial-gradient(ellipse at 50% 30%,#fffaf3 0 5%,transparent 48%),linear-gradient(145deg,#f0d1ce,#d9a2a6)}
+.product:nth-child(2) .product-photo{background:radial-gradient(ellipse at 50% 30%,#fffaf3 0 5%,transparent 48%),linear-gradient(145deg,#e9c0c5,#ca8796)}
+.product:nth-child(3) .product-photo{background:radial-gradient(ellipse at 50% 30%,#fffaf3 0 5%,transparent 48%),linear-gradient(145deg,#f0dfc8,#d5b99a)}
+.product:nth-child(4) .product-photo{background:radial-gradient(ellipse at 50% 30%,#fffaf3 0 5%,transparent 48%),linear-gradient(145deg,#e2d0e4,#b69bbd)}
+.sweet-top{display:none!important}
+.jar{width:124px;height:145px;margin-top:24px;border-radius:13px 13px 25px 25px;box-shadow:0 18px 23px rgba(83,40,47,.22),inset 5px 0 9px rgba(255,255,255,.45),inset -5px 0 9px rgba(91,42,53,.12);border:1px solid rgba(255,255,255,.55)}
+.jar:before{height:19px;top:-9px;box-shadow:inset 0 2px 5px rgba(89,48,51,.22)}
+.jar:after{top:-38px;height:34px;width:11px}
+.jar-label{left:11px;right:11px;top:51px;height:47px;background:rgba(255,239,232,.83);border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 7px rgba(88,42,49,.08)}
+.jar-label b{font-size:14px;letter-spacing:.2px}
+.product h3{font-size:19px;margin:13px 0 2px;color:#713348}
+.product p{font-size:15px;color:#916271;margin-bottom:11px}
+.add{background:#d9869b;color:white;padding:8px 19px;font-size:14px;transition:background .2s ease}
+.add:hover{background:#bd5876}
+.story{grid-template-columns:44% 56%;background:#f9e7e5;min-height:275px}
+.story-image{background:linear-gradient(135deg,rgba(101,43,56,.08),rgba(255,225,219,.1)),url('/banner%20itpink.png') center 70%/cover no-repeat;min-height:275px}
+.story-image:before,.story-image:after,.story-candle,.gift{display:none!important}
+.story-copy{padding:32px 6%;gap:28px}
+.story-copy h2{font-size:clamp(32px,3vw,43px);line-height:.98}
+.story-copy p{font-size:17px;line-height:1.3;color:#674650}
+.perks{font-size:16px;border-color:#e4bfc2}
+.newsletter{min-height:72px;background:linear-gradient(90deg,#d36b83,#c84f70);font-size:17px}
+.newsletter input{height:42px;width:260px;border:1px solid rgba(255,255,255,.5)}
+.newsletter button{background:#a83b5a;padding:11px 22px}
+@media(max-width:850px){.collection{grid-template-columns:1fr}.story-image{min-height:220px}}
+@media(max-width:520px){.hero{height:auto;aspect-ratio:3.3}.hero-visual{min-height:0}.collection{padding:25px 3%}.product-photo{height:165px}.jar{width:104px;height:122px;margin-top:21px}.jar-label{top:43px;height:40px}.story-image{min-height:190px}.story-copy{padding:24px 6%}.newsletter{min-height:unset;padding:14px 10px;font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -49,7 +91,7 @@
 <a class="category" href="#colecao"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 23 27 10l8 5-21 14z"/><path d="m6 23 1 7 7 3 21-13v-5"/></svg></span>Sabonetes<br>Artesanais</a>
 <a class="category" href="#colecao"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 19h26l-3 13H10z"/><path d="M10 19c1-5 5-8 10-8s9 3 10 8M15 11l-2-3m8 2V6m7 5 2-3M14 24h.1m6 2h.1m6-3h.1"/></svg></span>Sais de Banho</a>
 <a class="category" href="#colecao"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 16h30v19H5zM3 11h34v7H3zM20 11v24"/><path d="M20 11c-8 0-12-2-10-6 2-4 8 0 10 6Zm0 0c8 0 12-2 10-6-2-4-8 0-10 6Z"/></svg></span>Kits<br>Presenteáveis</a>
-<a class="category" href="#corporativo"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 16h30v19H5zM3 11h34v7H3zM20 11v24"/><path d="M20 11c-7 0-11-2-10-6 2-4 8 0 10 6Zm0 0c7 0 11-2 10-6-2-4-8 0-10 6Z"/></svg></span>Linha<br>Especial</a>
+<a class="category" href="#historia"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 16h30v19H5zM3 11h34v7H3zM20 11v24"/><path d="M20 11c-7 0-11-2-10-6 2-4 8 0 10 6Zm0 0c7 0 11-2 10-6-2-4-8 0-10 6Z"/></svg></span>Linha<br>Especial</a>
 </nav>
 <section class="collection" id="colecao"><div class="collection-intro"><div class="ornament">──── ♡ ────</div><small>Nossa Coleção</small><h2>Aromas que<br>abraçam</h2><p>Descubra fragrâncias únicas, inspiradas<br>em doces momentos da vida.</p><a class="secondary" href="#historia">Ver todos os aromas　→</a></div><div class="products">
 <article class="product"><div class="product-photo"><div class="sweet-top"></div><div class="jar"><div class="jar-label"><b>It Pink Club</b><small>♡</small></div></div></div><h3>Honey Dreams</h3><p>Mel &amp; Carinho</p><span class="add">Adicionar ao carrinho</span></article>
