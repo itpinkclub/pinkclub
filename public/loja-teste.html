@@ -79,6 +79,14 @@
 @media(max-width:850px){.collection{grid-template-columns:1fr}.story-image{min-height:220px}}
 @media(max-width:520px){.hero{height:auto;aspect-ratio:3.3}.hero-visual{min-height:0}.collection{padding:25px 3%}.product-photo{height:165px}.jar{width:104px;height:122px;margin-top:21px}.jar-label{top:43px;height:40px}.story-image{min-height:190px}.story-copy{padding:24px 6%}.newsletter{min-height:unset;padding:14px 10px;font-size:13px}}
 
+
+/* Banner original enviado pela cliente: preservar arquivo e proporção integral */
+.hero{height:auto!important;aspect-ratio:16/9!important;min-height:0!important;overflow:hidden}
+.hero-visual{width:100%!important;height:100%!important;min-height:0!important;background-image:url("/banner%20itpink.png")!important;background-position:center!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+.hero-visual:before,.hero-visual:after,.hero-candle,.hero-flame,.hero-label,.macaron,.strawberry,.hero-flower{display:none!important;content:none!important}
+@media(max-width:850px){.hero{height:auto!important;aspect-ratio:16/9!important}.hero-visual{height:100%!important;min-height:0!important;background-size:100% 100%!important}}
+@media(max-width:520px){.hero{height:auto!important;aspect-ratio:16/9!important}.hero-visual{height:100%!important;min-height:0!important;background-size:100% 100%!important}}
+
 </style>
 </head>
 <body>
