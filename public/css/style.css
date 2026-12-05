@@ -1646,3 +1646,9 @@ body {
     box-shadow: none;
   }
 }
+
+
+/* Faixa superior de avisos: rosa um pouco mais intenso */
+.announcement-bar {
+  background: #d97896;
+}
