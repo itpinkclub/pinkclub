@@ -70,7 +70,7 @@ function renderizarProdutos() {
   // Produtos cadastrados entram apenas quando o cliente abre sua categoria.
   const base = categoriaAtiva === "todos"
     ? produtosFixos
-    : [...produtosFixos, ...produtos];
+    : produtos;
   const filtrados = base.filter((produto) => {
     const correspondeCategoria = categoriaAtiva === "todos"
       ? produtosFixos.includes(produto)
