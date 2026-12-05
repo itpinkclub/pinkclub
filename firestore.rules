@@ -1,14 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isStoreAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'itpinkclub@gmail.com';
+    }
+
+    // Catálogo legado: leitura pública; escrita exclusiva da conta administradora.
     match /produtos/{produtoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if isStoreAdmin();
     }
-    // Catálogo próprio da It Pink Club, separado dos produtos legados.
+
+    // Catálogo próprio da It Pink Club.
     match /itpinkclub_produtos/{produtoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if isStoreAdmin();
     }
   }
 }
