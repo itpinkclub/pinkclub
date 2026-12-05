@@ -176,7 +176,7 @@ function posicionarCtaBanner(slide) {
     return;
   }
 
-  const scale = Math.min(artBounds.width / image.naturalWidth, artBounds.height / image.naturalHeight);
+  const scale = Math.max(artBounds.width / image.naturalWidth, artBounds.height / image.naturalHeight);
   const imageWidth = image.naturalWidth * scale;
   const imageHeight = image.naturalHeight * scale;
   const offsetX = (artBounds.width - imageWidth) * .5;
