@@ -1,6 +1,45 @@
 import { db } from "./firebase.js";
 import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+const produtosFixos = [
+  {
+    nome: "Cinnamon Soul",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Fragrância em definição.",
+    imagem: "assets/products/cinnamon-soul.webp",
+    posicaoImagem: "center",
+    ativo: true
+  },
+  {
+    nome: "Berry Love",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Frutas Vermelhas · aroma provisório.",
+    imagem: "assets/products/berry-love.webp",
+    posicaoImagem: "center",
+    ativo: true
+  },
+  {
+    nome: "Vanilla Comfort",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Baunilha · aroma provisório.",
+    imagem: "assets/products/vanilla-comfort.webp",
+    posicaoImagem: "center",
+    ativo: true
+  },
+  {
+    nome: "Lavender Calm",
+    categoria: "velas",
+    tituloCategoria: "Velas aromáticas",
+    descricao: "Fragrância em definição.",
+    imagem: "assets/products/lavender-calm.webp",
+    posicaoImagem: "center",
+    ativo: true
+  }
+];
+
 let produtos = [];
 
 const CATEGORIAS = Object.freeze({
@@ -21,8 +60,15 @@ let categoriaAtiva = "todos";
 
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
-  const filtrados = produtos.filter((produto) => {
-    const correspondeCategoria = categoriaAtiva === "todos" || produto.categoria === categoriaAtiva;
+  // Na vitrine inicial aparecem somente as quatro velas fixas.
+  // Produtos cadastrados entram apenas quando o cliente abre sua categoria.
+  const base = categoriaAtiva === "todos"
+    ? produtosFixos
+    : [...produtosFixos, ...produtos];
+  const filtrados = base.filter((produto) => {
+    const correspondeCategoria = categoriaAtiva === "todos"
+      ? produtosFixos.includes(produto)
+      : produto.categoria === categoriaAtiva;
     const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
     return produto.ativo !== false && correspondeCategoria && correspondeBusca;
   });
