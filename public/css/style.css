@@ -174,8 +174,8 @@ input:focus-visible {
 }
 
 .logo-heart {
-  width: 92px;
-  height: 23px;
+  width: 42px;
+  height: 30px;
   display: block;
 }
 
@@ -581,8 +581,8 @@ input:focus-visible {
 }
 
 .heart-flourish {
-  width: 46px;
-  height: 34px;
+  width: 38px;
+  height: 30px;
   fill: none;
   stroke: var(--rose-600);
   stroke-linecap: round;
@@ -1133,8 +1133,8 @@ input:focus-visible {
   }
 
   .logo-heart {
-    width: 72px;
-    height: 17px;
+    width: 36px;
+    height: 26px;
   }
 
   .logo-name {
