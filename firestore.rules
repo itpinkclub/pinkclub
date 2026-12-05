@@ -1,14 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Catálogo legado: leitura pública; escrita somente pelo administrador.
     match /produtos/{produtoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == 'WMp3gvu3zuegZLDAuqTPLQUDVJ62';
     }
-    // Catálogo próprio da It Pink Club, separado dos produtos legados.
+    // Catálogo próprio da It Pink Club: leitura pública; escrita somente pelo administrador.
     match /itpinkclub_produtos/{produtoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == 'WMp3gvu3zuegZLDAuqTPLQUDVJ62';
     }
   }
 }
