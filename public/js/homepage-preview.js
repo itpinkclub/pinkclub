@@ -63,13 +63,27 @@ function renderizarProdutos() {
     descricao.className = "preview-status";
     descricao.textContent = produto.descricao;
 
+    const categoria = document.createElement("p");
+    categoria.className = "categoria-produto";
+    categoria.textContent = produto.tituloCategoria;
+
+    const preco = document.createElement("strong");
+    preco.className = "preco-produto";
+    preco.textContent = produto.preco > 0
+      ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(produto.preco)
+      : "Preço em atualização";
+
+    const disponibilidade = document.createElement("small");
+    disponibilidade.className = "estoque-produto";
+    disponibilidade.textContent = produto.estoque > 0 ? "Em estoque" : "Indisponível no momento";
+
     const botao = document.createElement("button");
     botao.className = "coming-soon";
     botao.type = "button";
     botao.disabled = true;
-    botao.textContent = "Disponível em breve";
+    botao.textContent = "Compras em breve";
 
-    conteudo.append(titulo, descricao, botao);
+    conteudo.append(categoria, titulo, descricao, preco, disponibilidade, botao);
     card.append(imagem, conteudo);
     fragmento.append(card);
   });
