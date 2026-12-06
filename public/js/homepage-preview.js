@@ -2,7 +2,13 @@ import { db } from "./firebase.js";
 import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let produtos = [];
-const IMAGENS_LOCAIS = Object.freeze({\n  "Honey Dreams": "/images/vela-honey-dreams.jpg",\n  "Berry Love": "/images/vela-berry-love.jpg",\n  "Vanilla Comfort": "/images/vela-vanilla-comfort.jpg",\n  "Lavender Calm": "/images/vela-lavender-calm.jpg",\n  "Cinnamon Soul": "/images/vela-cinnamon-soul.jpg"\n});
+const IMAGENS_LOCAIS = Object.freeze({
+  "Honey Dreams": "/images/vela-honey-dreams.jpg",
+  "Berry Love": "/images/vela-berry-love.jpg",
+  "Vanilla Comfort": "/images/vela-vanilla-comfort.jpg",
+  "Lavender Calm": "/images/vela-lavender-calm.jpg",
+  "Cinnamon Soul": "/images/vela-cinnamon-soul.jpg"
+});
 let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
 const carrinhoDialog = document.querySelector("#carrinho-dialog");
 const carrinhoItens = document.querySelector("#carrinho-itens");
