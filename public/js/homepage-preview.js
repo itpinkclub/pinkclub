@@ -108,6 +108,31 @@ function renderizarProdutos() {
   container.append(fragmento);
 }
 
+function atualizarBotoesDestaque() {
+  document.querySelectorAll("[data-featured-product]").forEach((botao) => {
+    const nome = botao.dataset.featuredProduct;
+    const produto = produtos.find((item) => item.nome.trim().toLocaleLowerCase("pt-BR") === nome.trim().toLocaleLowerCase("pt-BR"));
+    const card = botao.closest(".aroma-destaque-card");
+    const preco = card?.querySelector(".display-price");
+    if (produto && preco) preco.textContent = formatarDinheiro(produto.preco);
+    botao.replaceWith(botao.cloneNode(true));
+    const novoBotao = card?.querySelector("[data-featured-product]");
+    if (!novoBotao) return;
+    if (!produto) {
+      novoBotao.textContent = "Ver coleção";
+      novoBotao.addEventListener("click", () => document.querySelector("#colecao")?.scrollIntoView({ behavior: "smooth" }));
+      return;
+    }
+    if (produto.estoque <= 0 || produto.ativo === false) {
+      novoBotao.textContent = "Esgotado";
+      novoBotao.disabled = true;
+      return;
+    }
+    novoBotao.textContent = "Adicionar ao carrinho";
+    novoBotao.addEventListener("click", () => adicionarAoCarrinho(produto));
+  });
+}
+
 function ajustarCarrinhoAoEstoque() {
   carrinho = carrinho.flatMap(item => {
     const produtoAtual = produtos.find(produto => produto.id === item.id);
