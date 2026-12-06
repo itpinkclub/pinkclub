@@ -42,7 +42,7 @@ module.exports = async function handler(req, res) {
     }
 
     const timestamp = Math.floor(Date.now() / 1000);
-    const params = { folder: UPLOAD_FOLDER, timestamp };
+    const params = { allowed_formats: "jpg,png,webp", folder: UPLOAD_FOLDER, timestamp };
     const toSign = Object.keys(params).sort().map(key => key + "=" + params[key]).join("&");
     const signature = crypto.createHash("sha1").update(toSign + apiSecret).digest("hex");
 
@@ -51,6 +51,7 @@ module.exports = async function handler(req, res) {
       apiKey,
       timestamp,
       folder: UPLOAD_FOLDER,
+      allowedFormats: params.allowed_formats,
       signature
     });
   } catch (error) {
