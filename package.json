@@ -4,6 +4,7 @@
   "private": true,
   "description": "It Pink Club ecommerce backend",
   "dependencies": {
-    "@vercel/blob": "^2.4.0"
+    "@vercel/blob": "^2.4.0",
+    "firebase-admin": "^13.0.0"
   }
 }
