@@ -2357,3 +2357,76 @@ body{background:#fbf0e8;color:#59372f}
  .footer-bottom{flex-direction:column;text-align:center}
  .footer-links{justify-content:center}
 }
+
+
+/* It Pink Club — ajuste seguro do cabeçalho (somente visual) */
+.site-header {
+  background: #F8E6E8;
+  border-bottom: 1px solid #EBC8CE;
+}
+.announcement-bar {
+  background: #EBC8CE;
+  color: #642C3B;
+}
+.logo,
+.logo-name {
+  color: #B96F83;
+}
+.logo-caption {
+  color: #A85F75;
+}
+.header-actions button,
+.header-actions a,
+.menu-toggle {
+  color: #A85F75;
+}
+@media (min-width: 901px) {
+  .menu-toggle {
+    display: none;
+  }
+  .header-main {
+    min-height: 104px;
+  }
+  .primary-nav,
+  .primary-nav[hidden],
+  .primary-nav:not([hidden]) {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(18px, 2.4vw, 34px);
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px 17px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .primary-nav a {
+    padding: 8px 0;
+    color: #784858;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .primary-nav a + a {
+    border: 0;
+  }
+  .primary-nav a:hover,
+  .primary-nav .nav-current {
+    background: transparent;
+    color: #A85F75;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+}
+@media (max-width: 900px) {
+  .primary-nav {
+    border-color: #EBC8CE;
+    background: #FFF8F8;
+  }
+}
