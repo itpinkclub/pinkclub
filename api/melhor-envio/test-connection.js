@@ -29,34 +29,49 @@ module.exports = async function handler(req, res) {
 
   try {
     const accessToken = await getAccessToken();
-    const response = await fetch(API + "/api/v2/me/shipment/services", {
-      method: "GET",
+    const response = await fetch(API + "/api/v2/me/shipment/calculate", {
+      method: "POST",
       headers: {
         "Authorization": "Bearer " + accessToken,
         "Accept": "application/json",
+        "Content-Type": "application/json",
         "User-Agent": "It Pink Club (itpinkclub@gmail.com)"
-      }
+      },
+      body: JSON.stringify({
+        from: { postal_code: "06768100" },
+        to: { postal_code: "28013040" },
+        products: [{
+          id: "teste-conexao-itpinkclub",
+          width: 10,
+          height: 10,
+          length: 10,
+          weight: 1,
+          insurance_value: 10,
+          quantity: 1
+        }],
+        options: { receipt: false, own_hand: false }
+      })
     });
 
     if (response.status === 401) {
       return res.status(502).json({ connected: false, stage: "api_auth", message: "O Melhor Envio não aceitou o token." });
     }
     if (response.status === 403) {
-      return res.status(502).json({ connected: false, stage: "scope", message: "O token foi recebido, mas a API recusou a permissão desta consulta." });
+      return res.status(502).json({ connected: false, stage: "scope", message: "O Melhor Envio recusou a permissão de cotação deste token." });
     }
     if (!response.ok) {
       console.error("[melhor-envio] connection_test_rejected", { status: response.status });
-      return res.status(502).json({ connected: false, stage: "api", message: "A API respondeu com erro durante o teste." });
+      return res.status(502).json({ connected: false, stage: "api_or_test_data", message: "A API respondeu com erro durante a cotação de teste." });
     }
 
     const data = await response.json().catch(() => null);
-    const orders = Array.isArray(data) ? data : (Array.isArray(data && data.data) ? data.data : null);
+    const rates = Array.isArray(data) ? data : (Array.isArray(data && data.data) ? data.data : []);
     return res.status(200).json({
       connected: true,
       environment: "sandbox",
       api_status: response.status,
-      services_count: orders ? orders.length : null,
-      message: "Token aceito pelo Melhor Envio; consulta de serviços autorizada."
+      rates_count: rates.length,
+      message: "Token aceito para cotação de frete no Sandbox. Os dados de pacote usados foram fictícios e servem apenas para teste."
     });
   } catch (error) {
     console.error("[melhor-envio] connection_test_failed", {
