@@ -23,7 +23,8 @@ module.exports = async function handler(req, res) {
     (req.body && req.body.id) || ""
   ).trim();
 
-  if (!/^\\d{1,30}$/.test(paymentId)) {
+  // IDs de pagamento são numéricos; rejeita entradas inválidas antes da consulta.
+  if (!/^\d{1,30}$/.test(paymentId)) {
     return res.status(200).json({ received: true, ignored: true });
   }
 
@@ -37,8 +38,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ received: true, verified: false });
     }
 
-    // A rotina de confirmação valida novamente referência, valor, status e estoque,
-    // e faz a baixa dentro de uma transação idempotente do Firestore.
+    // A rotina de confirmação valida referência, valor, status e estoque novamente.
     const confirm = require("./confirm");
     const confirmationResponse = {
       code: 200,
