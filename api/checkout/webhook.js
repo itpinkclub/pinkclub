@@ -1,9 +1,28 @@
+const crypto = require("node:crypto");
 const MP_API = "https://api.mercadopago.com";
+
+function verifySignature(req, paymentId, secret) {
+  const signature = String(req.headers["x-signature"] || "");
+  const requestId = String(req.headers["x-request-id"] || "");
+  const parts = Object.fromEntries(signature.split(",").map(part => {
+    const index = part.indexOf("=");
+    return index < 0 ? ["", ""] : [part.slice(0, index).trim(), part.slice(index + 1).trim()];
+  }));
+  const ts = parts.ts || "";
+  const received = parts.v1 || "";
+  if (!/^\\d+$/.test(ts) || !/^[a-f0-9]{64}$/i.test(received) || !requestId || !paymentId) return false;
+  const manifest = "id:" + paymentId.toLowerCase() + ";request-id:" + requestId + ";ts:" + ts + ";";
+  const expected = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
+  const a = Buffer.from(expected, "hex");
+  const b = Buffer.from(received, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST" && req.method !== "GET") {
-    res.setHeader("Allow", "GET, POST");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
     return res.status(405).end();
   }
 
@@ -16,6 +35,10 @@ module.exports = async function handler(req, res) {
   if (!/^TEST-/.test(token)) {
     return res.status(503).json({ received: false, error: "Webhook disponível somente no Sandbox." });
   }
+  const webhookSecret = process.env.MERCADO_PAGO_WEBHOOK_SECRET || "";
+  if (!webhookSecret) {
+    return res.status(503).json({ received: false, error: "Segredo de assinatura do webhook não configurado." });
+  }
 
   const paymentId = String(
     (req.query && (req.query["data.id"] || req.query.id)) ||
@@ -23,9 +46,11 @@ module.exports = async function handler(req, res) {
     (req.body && req.body.id) || ""
   ).trim();
 
-  // IDs de pagamento são numéricos; rejeita entradas inválidas antes da consulta.
-  if (!/^\d{1,30}$/.test(paymentId)) {
-    return res.status(200).json({ received: true, ignored: true });
+  if (!/^\\d{1,30}$/.test(paymentId)) {
+    return res.status(400).json({ received: false, error: "Identificador de pagamento inválido." });
+  }
+  if (!verifySignature(req, paymentId, webhookSecret)) {
+    return res.status(401).json({ received: false, error: "Assinatura do webhook inválida." });
   }
 
   try {
