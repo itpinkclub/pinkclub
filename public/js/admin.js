@@ -1,5 +1,5 @@
 import { auth, db } from "./firebase.js";
-import { addDoc, collection, deleteDoc, doc, onSnapshot, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { collection, doc, onSnapshot, serverTimestamp, writeBatch, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const ADMIN_UID = "WMp3gvu3zuegZLDAuqTPLQUDVJ62";
@@ -53,6 +53,31 @@ function renderizarLista() {
   lista.querySelectorAll("[data-editar]").forEach(b => b.addEventListener("click", () => editar(produtosAtuais.find(p => p.id === decodeURIComponent(b.dataset.editar)))));
   lista.querySelectorAll("[data-excluir]").forEach(b => b.addEventListener("click", () => excluir(decodeURIComponent(b.dataset.excluir))));
 }
+function dadosPublicos(produto) {
+  return {
+    nome: produto.nome || "",
+    categoria: produto.categoria || "",
+    descricao: produto.descricao || "",
+    preco: Number(produto.preco || 0),
+    imagem: produto.imagem || "",
+    destaque: produto.destaque === true,
+    ativo: produto.ativo !== false,
+    updatedAt: produto.updatedAt || serverTimestamp()
+  };
+}
+
+// Copia os produtos existentes para a vitrine, sem dados internos.
+async function sincronizarCatalogoPublico() {
+  const snapshot = await getDocs(collection(db, "itpinkclub_produtos"));
+  for (let inicio = 0; inicio < snapshot.docs.length; inicio += 450) {
+    const lote = writeBatch(db);
+    snapshot.docs.slice(inicio, inicio + 450).forEach(registro => {
+      lote.set(doc(db, "itpinkclub_catalogo", registro.id), dadosPublicos(registro.data()));
+    });
+    await lote.commit();
+  }
+}
+
 function ouvirProdutos() {
   cancelarProdutos?.();
   cancelarProdutos = onSnapshot(collection(db, "itpinkclub_produtos"), snapshot => {
@@ -78,8 +103,12 @@ function editar(p) {
 }
 async function excluir(id) {
   if (!window.confirm("Excluir este produto permanentemente?")) return;
-  try { await deleteDoc(doc(db, "itpinkclub_produtos", id)); }
-  catch { window.alert("Não foi possível excluir. Verifique as permissões do Firebase."); }
+  try {
+    const lote = writeBatch(db);
+    lote.delete(doc(db, "itpinkclub_produtos", id));
+    lote.delete(doc(db, "itpinkclub_catalogo", id));
+    await lote.commit();
+  } catch { window.alert("Não foi possível excluir. Verifique as permissões do Firebase."); }
 }
 formLogin.addEventListener("submit", async e => {
   e.preventDefault(); mostrarMensagem("#erro-login", "");
@@ -107,9 +136,13 @@ form.addEventListener("submit", async e => {
       },
       destaque: $("#destaque").checked, ativo: $("#ativo").checked, updatedAt: serverTimestamp()
     };
-    if (imagem) dados.imagem = imagem;
-    if (id) await updateDoc(doc(db, "itpinkclub_produtos", id), dados);
-    else await addDoc(collection(db, "itpinkclub_produtos"), { ...dados, imagem: imagem || "", createdAt: serverTimestamp() });
+    dados.imagem = imagem || produtosAtuais.find(p => p.id === id)?.imagem || "";
+    if (!id) dados.createdAt = serverTimestamp();
+    const produtoRef = id ? doc(db, "itpinkclub_produtos", id) : doc(collection(db, "itpinkclub_produtos"));
+    const lote = writeBatch(db);
+    lote.set(produtoRef, dados, { merge: true });
+    lote.set(doc(db, "itpinkclub_catalogo", produtoRef.id), dadosPublicos(dados), { merge: true });
+    await lote.commit();
     limparFormulario(); mostrarMensagem("#mensagem-form", "Produto salvo com sucesso.");
   } catch (erro) { mostrarMensagem("#mensagem-form", erro.message || "Não foi possível salvar o produto.", true); }
   finally { botao.disabled = false; }
@@ -123,7 +156,9 @@ onAuthStateChanged(auth, usuario => {
   painel.hidden = !autorizado;
   if (autorizado) {
     mostrarMensagem("#erro-login", "");
-    ouvirProdutos();
+    sincronizarCatalogoPublico()
+      .then(ouvirProdutos)
+      .catch(() => mostrarMensagem("#erro-login", "Não foi possível sincronizar a vitrine pública. Verifique as permissões do Firebase.", true));
   } else {
     cancelarProdutos?.(); cancelarProdutos = null; produtosAtuais = [];
     limparFormulario();
