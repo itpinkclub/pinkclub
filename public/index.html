@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#D85D82">
-  <meta name="description" content="Conheça a prévia visual da nova loja It Pink Club, com velas aromáticas, sabonetes e produtos para momentos de cuidado.">
+  <meta name="theme-color" content="#b77b68">
+  <meta name="description" content="It Pink Club: velas aromáticas, sabonetes artesanais e presentes feitos para despertar sensações.">
   <title>It Pink Club | Aromas que abraçam</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♡</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,9 +17,9 @@
 
   <div class="announcement-bar">
     <div class="announcement-inner">
-      <p><svg class="announcement-truck" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h12v10h-12zM14.5 10h4l3 3v3.5h-7z"></path><circle cx="7" cy="18.5" r="1.7"></circle><circle cx="18.5" cy="18.5" r="1.7"></circle><path d="M16 10v3h5"></path></svg>Frete em definição <span aria-hidden="true">♡</span></p>
-      <p class="announcement-welcome">Boas-vindas ao It Pink Club <span aria-hidden="true">♡</span></p>
-      <a href="#colecao">Explore os aromas <span aria-hidden="true">→</span></a>
+      <p><span aria-hidden="true">✦</span> Feito à mão, pensado para despertar sensações</p>
+      <p class="announcement-welcome">Pequenos rituais, grandes sensações</p>
+      <a href="#colecao">Conheça a coleção <span aria-hidden="true">→</span></a>
     </div>
   </div>
 
@@ -31,28 +31,31 @@
       <a class="logo" href="#inicio" aria-label="It Pink Club — início">
         <span class="logo-heart" aria-hidden="true"><svg viewBox="0 0 140 40" focusable="false"><path d="M5 20H48C51 20 53 19 56 16M84 16C87 19 89 20 92 20H135"/><path d="M70 31C64 26 54 19 54 12c0-6 7-9 12-5 2 1 3 3 4 5 1-2 2-4 4-5 5-4 12-1 12 5 0 7-10 14-16 19Z"/></svg></span>
         <span class="logo-name">It Pink Club</span>
-        <span class="logo-caption">VELAS • SABONETES • SAIS DE BANHO</span>
+        <span class="logo-caption">AROMAS QUE ENCANTAM</span>
       </a>
 
       <div class="header-actions">
         <button class="search-toggle" type="button" aria-label="Ir para a busca">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
         </button>
-        <span class="header-placeholder" role="img" aria-label="Conta em breve">
+        <span class="header-placeholder" role="img" aria-label="Área do cliente">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21c0-4 3-7 7-7s7 3 7 7"></path></svg>
         </span>
         <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2.4-8H6"></path><circle cx="9" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
       </div>
     </div>
-    <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal" hidden>
-      <a href="#colecao">Nossa coleção</a>
-      <a href="#historia">Nossa história</a>
-      <a href="#novidades">Novidades</a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal">
+      <a href="#inicio">Início</a>
+      <a href="#aromas-destaque-titulo">Velas</a>
+      <a href="#colecao">Sabonetes</a>
+      <a href="#colecao">Sais de banho</a>
+      <a href="#presentes">Kit presenteável</a>
+      <a href="#corporativo">Corporativo</a>
     </nav>
   </header>
 
   <main id="conteudo">
-    <section class="hero-banner" id="hero-banner" role="region" aria-roledescription="carrossel" aria-label="Banners da It Pink Club" aria-live="polite" aria-atomic="true">
+    <section class="hero-banner" id="hero-banner" role="region" aria-roledescription="carrossel" aria-label="Destaque It Pink Club" aria-live="polite" aria-atomic="true">
       <div class="hero-banner-slide" id="hero-slide-1" role="group" aria-roledescription="slide" aria-label="1 de 2">
         <div class="hero-banner-art">
           <img class="hero-banner-image" src="assets/banner-itpink.png" width="2816" height="1584" alt="It Pink Club. Velas feitas para despertar sensações. Aromas envolventes, beleza em cada detalhe e um toque de doçura no seu dia.">
@@ -80,35 +83,31 @@
     <nav class="category-strip" id="categorias" aria-label="Filtrar por categoria">
       <button class="category-item" type="button" data-categoria="velas" aria-pressed="false">
         <img class="category-image" src="assets/products/berry-love.webp" alt="" aria-hidden="true" loading="lazy">
-        <span>Velas Aromáticas</span>
+        <span>Velas</span>
       </button>
       <button class="category-item" type="button" data-categoria="sabonetes" aria-pressed="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 18 17-9 5 9-17 9zM8 16l2 3M13 13l2 3"></path></svg>
-        <span>Sabonetes Artesanais</span>
+        <span>Sabonetes</span>
       </button>
       <button class="category-item" type="button" data-categoria="sais-banho" aria-pressed="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 17h20l-2.5 10h-15zM4 17c0-1.1.9-2 2-2h20c1.1 0 2 .9 2 2M8 13c1.1-1 2.2-1 3.3 0 1.1-1 2.2-1 3.3 0 1.1-1 2.2-1 3.3 0 1.1-1 2.2-1 3.3 0M11 8l2-3 2 3-2 2zM18 7l2-3 2 3-2 2z"></path></svg>
         <span>Sais de Banho</span>
       </button>
-      <button class="category-item" type="button" data-categoria="kits-casamento" aria-pressed="false">
+      <button class="category-item" type="button" data-categorias="kits-casamento,kits-aniversario" aria-pressed="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14h22v14H5zM3 9h26v5H3zM16 9v19M16 9c-7 0-8-6-4-6s4 6 4 6Zm0 0c7 0 8-6 4-6s-4 6-4 6Z"></path></svg>
-        <span>Kits de Casamento</span>
-      </button>
-      <button class="category-item" type="button" data-categoria="kits-aniversario" aria-pressed="false">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 14h22v14H5zM3 9h26v5H3zM16 9v19"></path></svg>
-        <span>Kits de Aniversário</span>
+        <span>Kit Presenteável</span>
       </button>
       <button class="category-item" type="button" data-categoria="kits-corporativos" aria-pressed="false">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-1 6 6 0 0 1 12 1c0 8-12 15-12 15Z"></path></svg>
-        <span>Kits Corporativos</span>
+        <span>Corporativo</span>
       </button>
     </nav>
 
-    <section class="aromas-destaque" aria-labelledby="aromas-destaque-titulo">
+    <section class="aromas-destaque" id="aromas-destaque" aria-labelledby="aromas-destaque-titulo">
       <div class="aromas-destaque-heading">
-        <p class="eyebrow">A assinatura da casa</p>
-        <h2 id="aromas-destaque-titulo">Nossos aromas <em>em destaque</em></h2>
-        <p>Conheça as quatro velas que representam a coleção It Pink Club.</p>
+        <p class="eyebrow">Feitas para despertar sensações</p>
+        <h2 id="aromas-destaque-titulo">Nossas <em>velas</em></h2>
+        <p>Quatro fragrâncias, cada uma com sua personalidade. Encontre a que combina com seu momento.</p>
       </div>
       <div class="aromas-destaque-grid">
         <article class="aroma-destaque-card">
@@ -137,17 +136,17 @@
           <span>Nossa Coleção</span>
         </p>
         <h2 id="collection-title">Aromas que<br><em>abraçam.</em></h2>
-        <p class="collection-description">Uma primeira prévia das velas, sabonetes e momentos de cuidado da It Pink Club.</p>
-        <label class="search-label" for="pesquisa">Busque na prévia do catálogo</label>
+        <p class="collection-description">Descubra peças feitas com carinho para transformar pequenos momentos em rituais especiais.</p>
+        <label class="search-label" for="pesquisa">Encontre seu produto</label>
         <div class="search-field">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
           <input id="pesquisa" type="search" placeholder="Vela, sabonete, banho..." autocomplete="off">
         </div>
-        <p id="resultado" class="results-message" aria-live="polite" aria-atomic="true">Carregando a prévia…</p>
-        <button class="text-link all-products is-active" type="button" data-categoria="todos" aria-pressed="true">Ver todos os produtos <span aria-hidden="true">→</span></button>
+        <p id="resultado" class="results-message" aria-live="polite" aria-atomic="true">Carregando nossa coleção…</p>
+        <button class="text-link all-products is-active" type="button" data-categoria="todos" aria-pressed="true">Ver toda a coleção <span aria-hidden="true">→</span></button>
       </aside>
       <div id="produtos" class="products-grid"></div>
-      <p class="preview-note">Fragrâncias e detalhes desta coleção são provisórios até confirmação. As compras ainda não estão disponíveis nesta prévia.</p>
+      <p class="preview-note">Produção artesanal, cuidado em cada detalhe e aromas escolhidos para acompanhar seus momentos.</p>
     </section>
 
     <section class="story-section" id="historia" aria-labelledby="story-title">
@@ -155,22 +154,29 @@
         <img src="assets/story-itpink.webp" alt="Composição It Pink Club com velas, sabonetes, sais de banho, toalhas e caixas para presente em tons claros." loading="lazy">
       </div>
       <div class="story-copy">
-        <p class="eyebrow">MAIS QUE PRODUTOS</p>
-        <h2 id="story-title">Mais que produtos,<br><em>um estilo de vida.</em></h2>
-        <p>A It Pink Club nasceu para transformar pequenos momentos em ocasiões especiais, com aromas, cores e carinho em cada detalhe.</p>
-        <a class="button button-outline" href="#colecao">Explore a prévia <span aria-hidden="true">→</span></a>
+        <p class="eyebrow">NOSSO JEITO DE CRIAR</p>
+        <h2 id="story-title">Mais que produtos,<br><em>momentos para sentir.</em></h2>
+        <p>A It Pink Club acredita na beleza dos pequenos rituais. Criamos aromas e presentes artesanais para acolher, surpreender e deixar lembranças especiais.</p>
+        <a class="button button-outline" href="#colecao">Conheça a coleção <span aria-hidden="true">→</span></a>
       </div>
       <ul class="story-highlights">
         <li><span class="highlight-icon" aria-hidden="true">♡</span><span><strong>Velas aromáticas</strong><small>para despertar sensações</small></span></li>
-        <li><span class="highlight-icon" aria-hidden="true">✦</span><span><strong>Novos aromas</strong><small>detalhes em definição</small></span></li>
-        <li><span class="highlight-icon" aria-hidden="true">↗</span><span><strong>Uma coleção especial</strong><small>em preparação</small></span></li>
+        <li><span class="highlight-icon" aria-hidden="true">✦</span><span><strong>Novos aromas</strong><small>aromas que acolhem</small></span></li>
+        <li><span class="highlight-icon" aria-hidden="true">↗</span><span><strong>Uma coleção especial</strong><small>para presentear com afeto</small></span></li>
       </ul>
     </section>
 
+
+    <section class="benefits-strip" aria-label="Diferenciais It Pink Club">
+      <div><span aria-hidden="true">✧</span><p><strong>Feito à mão</strong><small>cuidado em cada detalhe</small></p></div>
+      <div><span aria-hidden="true">❧</span><p><strong>Ingredientes selecionados</strong><small>qualidade e carinho</small></p></div>
+      <div><span aria-hidden="true">♡</span><p><strong>Presentes especiais</strong><small>para surpreender</small></p></div>
+      <div><span aria-hidden="true">✦</span><p><strong>Atendimento próximo</strong><small>feito com carinho</small></p></div>
+    </section>
     <section class="newsletter-preview" id="novidades" aria-labelledby="newsletter-title">
       <svg class="footer-flourish footer-flourish-left" viewBox="0 0 180 40" aria-hidden="true" focusable="false"><path d="M4 20H66C70 20 72 19 76 15M104 15C108 19 110 20 114 20H176"/><path d="M90 31C84 26 74 19 74 12c0-6 7-9 12-5 2 1 3 3 4 5 1-2 2-4 4-5 5-4 12-1 12 5 0 7-10 14-16 19Z"/></svg>
       <span class="newsletter-icon" aria-hidden="true">✉</span>
-      <p id="newsletter-title">Acompanhe as novidades e o lançamento da It Pink Club!</p>
+      <p id="newsletter-title">Inspire seus dias com a It Pink Club.</p>
       <a class="button button-light" href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer">Siga @itpinkclub <span aria-hidden="true">♡</span></a>
       <svg class="footer-flourish footer-flourish-right" viewBox="0 0 180 40" aria-hidden="true" focusable="false"><path d="M4 20H66C70 20 72 19 76 15M104 15C108 19 110 20 114 20H176"/><path d="M90 31C84 26 74 19 74 12c0-6 7-9 12-5 2 1 3 3 4 5 1-2 2-4 4-5 5-4 12-1 12 5 0 7-10 14-16 19Z"/></svg>
     </section>
