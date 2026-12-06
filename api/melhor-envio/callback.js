@@ -57,6 +57,13 @@ module.exports = async function handler(req, res) {
     });
     const data = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !data.access_token || !data.refresh_token) {
+      const providerError = typeof data.error === "string"
+        ? data.error.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 80)
+        : "invalid_token_response";
+      console.error("[melhor-envio] token_exchange_rejected", {
+        status: tokenResponse.status,
+        providerError
+      });
       return page(res, 502, "Não foi possível concluir a conexão", "O Melhor Envio não confirmou a autorização. Confira o aplicativo Sandbox e tente novamente mais tarde.");
     }
     const now = Date.now();
@@ -70,6 +77,9 @@ module.exports = async function handler(req, res) {
     });
     return page(res, 200, "Melhor Envio conectado", "A autorização de testes foi concluída e os tokens foram guardados de forma criptografada. Você já pode fechar esta página.");
   } catch (err) {
+    console.error("[melhor-envio] callback_processing_failed", {
+      errorType: err && err.name ? String(err.name).slice(0, 60) : "Error"
+    });
     return page(res, 500, "Falha ao salvar a autorização", "Não foi possível guardar os dados de acesso com segurança. Nenhum token foi exibido. Entre em contato com o suporte técnico.");
   }
 };
