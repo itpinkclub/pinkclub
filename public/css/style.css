@@ -2391,3 +2391,31 @@ body{background:#fff4ec;color:#583326;font-family:Georgia,serif}
 
 /* Caligrafia refinada da assinatura It Pink Club */
 .logo-name{font-family:'Great Vibes',cursive!important;font-weight:400!important;letter-spacing:0!important;line-height:1.05}
+
+
+/* Ajustes de consistência e navegação responsiva */
+.logo{display:flex;flex-direction:row;align-items:center;justify-self:start;gap:10px;width:max-content;max-width:100%}
+.logo .lotus-mark{flex:0 0 auto;width:58px;height:42px;object-fit:contain;margin:0}
+.logo-name{font-size:clamp(2.15rem,2.8vw,2.8rem);white-space:nowrap}
+.logo-caption{display:none}
+.header-main{grid-template-columns:minmax(220px,270px) minmax(0,1fr) 112px;gap:16px}
+.primary-nav{min-width:0;gap:clamp(9px,1.45vw,22px)}
+.primary-nav a{font-size:clamp(11px,.95vw,14px)}
+@media(max-width:1050px) and (min-width:681px){
+ .header-main{width:calc(100% - 36px);grid-template-columns:190px minmax(0,1fr) 92px;gap:8px}
+ .logo .lotus-mark{width:44px;height:34px}
+ .logo-name{font-size:2rem}
+ .primary-nav{gap:9px}
+ .primary-nav a{font-size:11px}
+}
+@media(max-width:680px){
+ .header-main{width:calc(100% - 24px);grid-template-columns:minmax(0,1fr) auto;min-height:76px}
+ .logo{grid-column:1;gap:7px}
+ .logo .lotus-mark{width:39px;height:29px}
+ .logo-name{font-size:clamp(1.85rem,7vw,2.25rem)}
+ .header-actions{grid-column:2;gap:9px}
+ .mobile-nav{display:flex!important;position:fixed;z-index:50;left:0;right:0;bottom:0;min-height:58px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;background:#fae9df;border-top:1px solid #e9c9bb;box-shadow:0 -3px 14px #58332612}
+ .mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#583326;text-decoration:none;font:11px Georgia,serif}
+ .mobile-nav a span{font-size:19px;line-height:1.1}
+ body{padding-bottom:76px}
+}
