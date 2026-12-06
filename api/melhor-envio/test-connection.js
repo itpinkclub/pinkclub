@@ -29,7 +29,7 @@ module.exports = async function handler(req, res) {
 
   try {
     const accessToken = await getAccessToken();
-    const response = await fetch(API + "/api/v2/me/orders", {
+    const response = await fetch(API + "/api/v2/me/shipment/services", {
       method: "GET",
       headers: {
         "Authorization": "Bearer " + accessToken,
@@ -55,8 +55,8 @@ module.exports = async function handler(req, res) {
       connected: true,
       environment: "sandbox",
       api_status: response.status,
-      orders_count: orders ? orders.length : null,
-      message: "Token aceito pelo Melhor Envio."
+      services_count: orders ? orders.length : null,
+      message: "Token aceito pelo Melhor Envio; consulta de serviços autorizada."
     });
   } catch (error) {
     console.error("[melhor-envio] connection_test_failed", {
