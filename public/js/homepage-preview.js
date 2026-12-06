@@ -3,10 +3,10 @@ import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12
 
 let produtos = [];
 const IMAGENS_LOCAIS = Object.freeze({
-  "Honey Dreams": "/images/vela-honey-dreams.jpg",
-  "Berry Love": "/images/vela-berry-love.jpg",
-  "Vanilla Comfort": "/images/vela-vanilla-comfort.jpg",
-  "Lavender Calm": "/images/vela-lavender-calm.jpg",
+  "Honey Dreams": "/images/vela-honey-dreams.webp",
+  "Berry Love": "/images/vela-berry-love.webp",
+  "Vanilla Comfort": "/images/vela-vanilla-comfort.webp",
+  "Lavender Calm": "/images/vela-lavender-calm.webp",
   "Cinnamon Soul": "/images/64a63b75-c6de-4d1a-96ac-d405f85bc71d.webp"
 });
 let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
