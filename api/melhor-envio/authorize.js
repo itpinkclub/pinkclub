@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 
-const CALLBACK_HOST = String(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "").replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+const CALLBACK_HOST = String(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "").split("://").pop().split("/")[0];
 const CALLBACK = CALLBACK_HOST ? "https://" + CALLBACK_HOST + "/api/melhor-envio/callback" : "";
 const BASE = "https://sandbox.melhorenvio.com.br";
 
