@@ -12,6 +12,7 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Método não permitido." });
   }
+  if (process.env.VERCEL_ENV === "production") return res.status(503).json({ error: "A confirmação de pagamentos ainda não foi habilitada em produção." });
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   if (!/^TEST-/.test(token)) return res.status(503).json({ error: "Confirmação disponível somente no Sandbox." });
 
