@@ -10,7 +10,7 @@ function verifySignature(req, paymentId, secret) {
   }));
   const ts = parts.ts || "";
   const received = parts.v1 || "";
-  if (!/^\\d+$/.test(ts) || !/^[a-f0-9]{64}$/i.test(received) || !requestId || !paymentId) return false;
+  if (!/^\d+$/.test(ts) || !/^[a-f0-9]{64}$/i.test(received) || !requestId || !paymentId) return false;
   const manifest = "id:" + paymentId.toLowerCase() + ";request-id:" + requestId + ";ts:" + ts + ";";
   const expected = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
   const a = Buffer.from(expected, "hex");
@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
     (req.body && req.body.id) || ""
   ).trim();
 
-  if (!/^\\d{1,30}$/.test(paymentId)) {
+  if (!/^\d{1,30}$/.test(paymentId)) {
     return res.status(400).json({ received: false, error: "Identificador de pagamento inválido." });
   }
   if (!verifySignature(req, paymentId, webhookSecret)) {
