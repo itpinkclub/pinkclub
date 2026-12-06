@@ -2430,3 +2430,28 @@ body{background:#fbf0e8;color:#59372f}
     background: #FFF8F8;
   }
 }
+
+
+/* Ajuste pontual do cabeçalho — rosa blush It Pink Club */
+.announcement-bar {
+  background: #d58aa0;
+  color: #fffafb;
+}
+.site-header {
+  background: #f9e8ed;
+  border-bottom: 1px solid #ebc8d0;
+}
+.site-header .logo,
+.site-header .header-actions button,
+.site-header .header-placeholder,
+.site-header .menu-toggle {
+  color: #a85f75;
+}
+.site-header .logo-caption,
+.site-header .primary-nav a {
+  color: #9c586d;
+}
+.site-header .primary-nav a:hover,
+.site-header .primary-nav .nav-current {
+  color: #a85f75;
+}
