@@ -7,7 +7,7 @@ const IMAGENS_LOCAIS = Object.freeze({
   "Berry Love": "/images/vela-berry-love.jpg",
   "Vanilla Comfort": "/images/vela-vanilla-comfort.jpg",
   "Lavender Calm": "/images/vela-lavender-calm.jpg",
-  "Cinnamon Soul": "/images/vela-cinnamon-soul.jpg"
+  "Cinnamon Soul": "/images/64a63b75-c6de-4d1a-96ac-d405f85bc71d.webp"
 });
 let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
 const carrinhoDialog = document.querySelector("#carrinho-dialog");
