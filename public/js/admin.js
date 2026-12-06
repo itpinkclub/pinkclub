@@ -41,6 +41,7 @@ async function enviarImagem(arquivo) {
   dados.append("api_key", assinatura.apiKey);
   dados.append("timestamp", String(assinatura.timestamp));
   dados.append("folder", assinatura.folder);
+  dados.append("allowed_formats", assinatura.allowedFormats);
   dados.append("signature", assinatura.signature);
 
   const resposta = await fetch(`https://api.cloudinary.com/v1_1/${assinatura.cloudName}/image/upload`, {
