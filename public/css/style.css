@@ -2455,3 +2455,30 @@ body{background:#fbf0e8;color:#59372f}
 .site-header .primary-nav .nav-current {
   color: #a85f75;
 }
+
+
+/* Refinamento tipográfico — hierarquia e leitura */
+body {
+  line-height: 1.5;
+}
+.collection-intro h2,
+.story-copy h2 {
+  letter-spacing: -.035em;
+  line-height: .98;
+}
+.collection-description,
+.story-copy > p:not(.eyebrow) {
+  line-height: 1.48;
+}
+.eyebrow {
+  letter-spacing: .13em;
+}
+.produto-card h2 {
+  font-size: clamp(1.05rem, 1.15vw, 1.22rem);
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.16;
+}
+.story-highlights strong {
+  line-height: 1.2;
+}
