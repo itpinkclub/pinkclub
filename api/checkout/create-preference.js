@@ -1,0 +1,123 @@
+const crypto = require("node:crypto");
+const { getAdminDb } = require("../_lib/firebase-admin");
+
+const MP_API = "https://api.mercadopago.com";
+const CATALOG = "itpinkclub_catalogo";
+const ORDERS = "itpinkclub_pedidos";
+const money = value => Math.round(Number(value) * 100) / 100;
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ error: "Método não permitido." });
+  }
+
+  const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
+  if (!token || !/^TEST-/.test(token)) {
+    return res.status(503).json({ error: "O Checkout está disponível somente com credenciais de teste no ambiente Preview." });
+  }
+
+  const body = req.body || {};
+  const items = body.items;
+  const buyer = body.buyer || {};
+  if (!Array.isArray(items) || items.length < 1 || items.length > 20) {
+    return res.status(400).json({ error: "Carrinho inválido." });
+  }
+  const name = String(buyer.name || "").trim().slice(0, 100);
+  const email = String(buyer.email || "").trim().toLowerCase().slice(0, 150);
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: "Informe nome e e-mail válidos." });
+  }
+  const normalized = [];
+  const seen = new Set();
+  for (const item of items) {
+    const id = String(item && item.id || "").trim();
+    const quantity = Number(item && item.quantity);
+    if (!id || id.length > 150 || !Number.isInteger(quantity) || quantity < 1 || quantity > 20 || seen.has(id)) {
+      return res.status(400).json({ error: "Há um produto ou quantidade inválida no carrinho." });
+    }
+    seen.add(id);
+    normalized.push({ id, quantity });
+  }
+
+  try {
+    const db = getAdminDb();
+    const products = [];
+    let total = 0;
+    for (const item of normalized) {
+      const snap = await db.collection(CATALOG).doc(item.id).get();
+      if (!snap.exists) return res.status(409).json({ error: "Um produto do carrinho não está mais disponível." });
+      const product = snap.data();
+      const price = money(product.preco);
+      const stock = Math.max(0, Number(product.estoque || 0));
+      if (product.ativo === false || !Number.isFinite(price) || price <= 0 || stock < item.quantity) {
+        return res.status(409).json({ error: "Estoque insuficiente ou produto indisponível: " + String(product.nome || "Produto").slice(0, 80) });
+      }
+      total += price * item.quantity;
+      products.push({
+        id: item.id,
+        name: String(product.nome || "Produto").slice(0, 120),
+        quantity: item.quantity,
+        unit_price: price,
+        currency_id: "BRL"
+      });
+    }
+
+    const orderId = crypto.randomUUID();
+    const now = new Date().toISOString();
+    await db.collection(ORDERS).doc(orderId).create({
+      status: "pending",
+      environment: "sandbox",
+      buyer: { name, email },
+      items: normalized,
+      item_snapshot: products,
+      amount: money(total),
+      created_at: now,
+      updated_at: now
+    });
+
+    const deploymentHost = String(process.env.VERCEL_URL || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!deploymentHost) throw new Error("VERCEL_URL não configurado.");
+    const origin = "https://" + deploymentHost;
+    const preference = {
+      items: products,
+      payer: { name, email },
+      external_reference: orderId,
+      notification_url: origin + "/api/checkout/webhook",
+      back_urls: {
+        success: origin + "/?checkout=return&order_id=" + encodeURIComponent(orderId),
+        pending: origin + "/?checkout=return&order_id=" + encodeURIComponent(orderId),
+        failure: origin + "/?checkout=return&order_id=" + encodeURIComponent(orderId)
+      },
+      auto_return: "approved",
+      statement_descriptor: "IT PINK CLUB",
+      metadata: { order_id: orderId, environment: "sandbox" }
+    };
+
+    const response = await fetch(MP_API + "/checkout/preferences", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + token,
+        "Content-Type": "application/json",
+        "X-Idempotency-Key": orderId
+      },
+      body: JSON.stringify(preference)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.init_point) {
+      await db.collection(ORDERS).doc(orderId).update({ status: "preference_error", updated_at: new Date().toISOString() });
+      console.error("[checkout] preference_rejected", { status: response.status });
+      return res.status(502).json({ error: "O Mercado Pago não conseguiu iniciar o pagamento de teste." });
+    }
+    await db.collection(ORDERS).doc(orderId).update({
+      preference_id: String(result.id || ""),
+      updated_at: new Date().toISOString()
+    });
+    return res.status(200).json({ checkout_url: result.init_point, order_id: orderId, environment: "sandbox" });
+  } catch (error) {
+    console.error("[checkout] create_failed", { type: error && error.name ? String(error.name).slice(0, 60) : "Error" });
+    return res.status(500).json({ error: "Não foi possível iniciar o checkout. Verifique a configuração do servidor." });
+  }
+};
