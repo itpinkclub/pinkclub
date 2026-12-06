@@ -103,6 +103,16 @@ function renderizarProdutos() {
   container.append(fragmento);
 }
 
+function ajustarCarrinhoAoEstoque() {
+  carrinho = carrinho.flatMap(item => {
+    const produtoAtual = produtos.find(produto => produto.id === item.id);
+    if (!produtoAtual || produtoAtual.estoque <= 0) return [];
+    const quantidadeAtual = Math.max(1, Math.floor(Number(item.quantidade) || 1));
+    return [{ ...item, quantidade: Math.min(quantidadeAtual, produtoAtual.estoque) }];
+  });
+  localStorage.setItem("itpinkclub-carrinho", JSON.stringify(carrinho));
+}
+
 function salvarCarrinho() {
   localStorage.setItem("itpinkclub-carrinho", JSON.stringify(carrinho));
   renderizarCarrinho();
@@ -149,10 +159,13 @@ function renderizarCarrinho() {
     const numero = document.createElement("span"); numero.textContent = item.quantidade;
     const mais = document.createElement("button");
     mais.type = "button"; mais.textContent = "+"; mais.setAttribute("aria-label", "Aumentar quantidade");
+    const produtoAtual = produtos.find(produto => produto.id === item.id);
+    mais.disabled = !produtoAtual || item.quantidade >= produtoAtual.estoque;
     mais.addEventListener("click", () => {
-      const produtoAtual = produtos.find(produto => produto.id === item.id);
-      if (!produtoAtual || item.quantidade >= produtoAtual.estoque) {
-        window.alert("Não há mais unidades disponíveis deste produto.");
+      const produtoDisponivel = produtos.find(produto => produto.id === item.id);
+      if (!produtoDisponivel || item.quantidade >= produtoDisponivel.estoque) {
+        mais.disabled = true;
+        window.alert("Você atingiu o limite de estoque disponível deste produto.");
         return;
       }
       item.quantidade += 1;
@@ -321,6 +334,7 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
       ativo: dados.ativo !== false
     };
   });
+  ajustarCarrinhoAoEstoque();
   renderizarProdutos();
 }, (erro) => {
   console.error("Não foi possível carregar os produtos do catálogo.", erro);
