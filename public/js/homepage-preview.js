@@ -17,8 +17,8 @@ const CATEGORIAS = Object.freeze({
   "velas": "Velas aromáticas",
   "sabonetes": "Sabonetes artesanais",
   "sais-banho": "Sais de banho",
-  "kits-casamento": "Kits de casamento",
-  "kits-aniversario": "Kits de aniversário",
+  "kits-casamento": "Kits presenteáveis",
+  "kits-aniversario": "Kits presenteáveis",
   "kits-corporativos": "Kits corporativos"
 });
 
@@ -26,13 +26,14 @@ const container = document.querySelector("#produtos");
 const resultado = document.querySelector("#resultado");
 const vitrine = document.querySelector(".vitrine");
 const busca = document.querySelector("#pesquisa");
-const botoesCategoria = [...document.querySelectorAll("[data-categoria]")];
+const botoesCategoria = [...document.querySelectorAll("[data-categoria], [data-categorias]")];
 let categoriaAtiva = "todos";
 
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
   const filtrados = produtos.filter((produto) => {
-    const correspondeCategoria = categoriaAtiva === "todos" || produto.categoria === categoriaAtiva;
+    const categoriasAtivas = categoriaAtiva.split(",").filter(Boolean);
+    const correspondeCategoria = categoriaAtiva === "todos" || categoriasAtivas.includes(produto.categoria);
     const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
     return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
   });
@@ -241,7 +242,7 @@ renderizarCarrinho();
 
 botoesCategoria.forEach((botao) => {
   botao.addEventListener("click", () => {
-    categoriaAtiva = botao.dataset.categoria;
+    categoriaAtiva = botao.dataset.categorias || botao.dataset.categoria;
     botoesCategoria.forEach((item) => {
       const ativa = item === botao;
       item.classList.toggle("is-active", ativa);
