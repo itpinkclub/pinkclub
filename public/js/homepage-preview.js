@@ -1,45 +1,6 @@
 import { db } from "./firebase.js";
 import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-const produtosFixos = [
-  {
-    nome: "Cinnamon Soul",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Um toque acolhedor para deixar seus momentos ainda mais especiais.",
-    imagem: "assets/products/cinnamon-soul.webp",
-    posicaoImagem: "center",
-    ativo: true
-  },
-  {
-    nome: "Berry Love",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Uma escolha cheia de personalidade para perfumar seus momentos.",
-    imagem: "assets/products/berry-love.webp",
-    posicaoImagem: "center",
-    ativo: true
-  },
-  {
-    nome: "Vanilla Comfort",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Delicadeza e aconchego em um detalhe especial para sua casa.",
-    imagem: "assets/products/vanilla-comfort.webp",
-    posicaoImagem: "center",
-    ativo: true
-  },
-  {
-    nome: "Lavender Calm",
-    categoria: "velas",
-    tituloCategoria: "Velas aromáticas",
-    descricao: "Um convite para desacelerar e aproveitar pequenos momentos.",
-    imagem: "assets/products/lavender-calm.webp",
-    posicaoImagem: "center",
-    ativo: true
-  }
-];
-
 let produtos = [];
 let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
 const carrinhoDialog = document.querySelector("#carrinho-dialog");
@@ -66,29 +27,22 @@ let categoriaAtiva = "todos";
 
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
-  // Na vitrine inicial aparecem somente as quatro velas fixas.
-  // Produtos cadastrados entram apenas quando o cliente abre sua categoria.
-  const base = categoriaAtiva === "todos"
-    ? produtosFixos
-    : produtos;
-  const filtrados = base.filter((produto) => {
-    const correspondeCategoria = categoriaAtiva === "todos"
-      ? produtosFixos.includes(produto)
-      : produto.categoria === categoriaAtiva;
+  const filtrados = produtos.filter((produto) => {
+    const correspondeCategoria = categoriaAtiva === "todos" || produto.categoria === categoriaAtiva;
     const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
-    return produto.ativo !== false && correspondeCategoria && correspondeBusca;
+    return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
   });
 
   container.replaceChildren();
   vitrine.setAttribute("aria-busy", "false");
   resultado.textContent = filtrados.length
-    ? `${filtrados.length} ${filtrados.length === 1 ? "item na prévia" : "itens na prévia"}.`
-    : "Nenhum item encontrado nesta prévia.";
+    ? `${filtrados.length} ${filtrados.length === 1 ? "produto disponível" : "produtos disponíveis"} no catálogo.`
+    : "Nenhum produto encontrado nesta categoria.";
 
   if (!filtrados.length) {
     const mensagem = document.createElement("p");
     mensagem.className = "empty";
-    mensagem.textContent = "Nenhum produto nesta seleção. Tente outra categoria ou busca.";
+    mensagem.textContent = "Ainda não há produtos nesta seleção. Tente outra categoria.";
     container.append(mensagem);
     return;
   }
@@ -96,7 +50,7 @@ function renderizarProdutos() {
   const fragmento = document.createDocumentFragment();
   filtrados.forEach((produto) => {
     const card = document.createElement("article");
-    card.className = "produto-card preview-card";
+    card.className = "produto-card";
 
     let imagem;
     if (produto.imagem) {
@@ -110,12 +64,16 @@ function renderizarProdutos() {
       imagem = document.createElement("div");
       imagem.className = "imagem-produto image-placeholder";
       imagem.setAttribute("role", "img");
-      imagem.setAttribute("aria-label", `Foto original de ${produto.nome} ainda não fornecida`);
-      imagem.textContent = "Foto original em definição";
+      imagem.setAttribute("aria-label", `Foto de ${produto.nome} ainda não cadastrada`);
+      imagem.textContent = "Foto em breve";
     }
 
     const conteudo = document.createElement("div");
     conteudo.className = "produto-conteudo";
+
+    const categoria = document.createElement("p");
+    categoria.className = "categoria-produto";
+    categoria.textContent = produto.tituloCategoria;
 
     const titulo = document.createElement("h2");
     titulo.textContent = produto.nome;
@@ -124,36 +82,26 @@ function renderizarProdutos() {
     descricao.className = "preview-status";
     descricao.textContent = produto.descricao;
 
-    const categoria = document.createElement("p");
-    categoria.className = "categoria-produto";
-    categoria.textContent = produto.tituloCategoria;
+    const preco = document.createElement("strong");
+    preco.textContent = formatarDinheiro(produto.preco);
 
-    const detalhe = document.createElement("span");
-    detalhe.className = "preview-status";
-    detalhe.textContent = "Um toque especial para seus momentos";
-
-    conteudo.append(categoria, titulo, descricao, detalhe);
-    if (produto.id && produto.preco > 0) {
-      const preco = document.createElement("strong");
-      preco.textContent = formatarDinheiro(produto.preco);
-      const adicionar = document.createElement("button");
-      adicionar.type = "button";
-      adicionar.className = "cart-add";
+    const adicionar = document.createElement("button");
+    adicionar.type = "button";
+    adicionar.className = "cart-add";
+    if (produto.estoque > 0) {
       adicionar.textContent = "Adicionar ao carrinho";
       adicionar.addEventListener("click", () => adicionarAoCarrinho(produto));
-      conteudo.append(preco, adicionar);
-    } else if (produto.id) {
-      const aviso = document.createElement("span");
-      aviso.className = "preview-status";
-      aviso.textContent = "Preço sob consulta";
-      conteudo.append(aviso);
+    } else {
+      adicionar.textContent = "Esgotado";
+      adicionar.disabled = true;
     }
+
+    conteudo.append(categoria, titulo, descricao, preco, adicionar);
     card.append(imagem, conteudo);
     fragmento.append(card);
   });
   container.append(fragmento);
 }
-
 
 function salvarCarrinho() {
   localStorage.setItem("itpinkclub-carrinho", JSON.stringify(carrinho));
@@ -161,6 +109,10 @@ function salvarCarrinho() {
 }
 function adicionarAoCarrinho(produto) {
   const existente = carrinho.find(item => item.id === produto.id);
+  if (existente && existente.quantidade >= produto.estoque) {
+    window.alert("Você já adicionou todo o estoque disponível deste produto.");
+    return;
+  }
   if (existente) existente.quantidade += 1;
   else carrinho.push({ id: produto.id, nome: produto.nome, preco: produto.preco, imagem: produto.imagem, quantidade: 1 });
   salvarCarrinho();
@@ -197,7 +149,15 @@ function renderizarCarrinho() {
     const numero = document.createElement("span"); numero.textContent = item.quantidade;
     const mais = document.createElement("button");
     mais.type = "button"; mais.textContent = "+"; mais.setAttribute("aria-label", "Aumentar quantidade");
-    mais.addEventListener("click", () => { item.quantidade += 1; salvarCarrinho(); });
+    mais.addEventListener("click", () => {
+      const produtoAtual = produtos.find(produto => produto.id === item.id);
+      if (!produtoAtual || item.quantidade >= produtoAtual.estoque) {
+        window.alert("Não há mais unidades disponíveis deste produto.");
+        return;
+      }
+      item.quantidade += 1;
+      salvarCarrinho();
+    });
     controles.append(menos, numero, mais);
     linha.append(nome, controles);
     carrinhoItens.append(linha);
@@ -354,6 +314,7 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
       tituloCategoria: CATEGORIAS[dados.categoria] || "It Pink Club",
       descricao: String(dados.descricao || ""),
       preco: Number(dados.preco || 0),
+      estoque: Math.max(0, Number(dados.estoque || 0)),
       imagem: String(dados.imagem || ""),
       posicaoImagem: "center",
       destaque: dados.destaque === true,
