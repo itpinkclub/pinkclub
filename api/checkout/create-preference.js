@@ -78,7 +78,9 @@ module.exports = async function handler(req, res) {
       updated_at: now
     });
 
-    const deploymentHost = String(process.env.VERCEL_URL || "").replace(/^https?:\\/\\//, "").replace(/\\/$/, "");\n    if (!deploymentHost) throw new Error("VERCEL_URL não configurado.");\n    const origin = "https://" + deploymentHost;
+    const deploymentHost = String(process.env.VERCEL_URL || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!deploymentHost) throw new Error("VERCEL_URL não configurado.");
+    const origin = "https://" + deploymentHost;
     const preference = {
       items: products,
       payer: { name, email },
