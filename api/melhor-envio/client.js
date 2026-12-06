@@ -1,7 +1,8 @@
 const { readTokens, saveTokens } = require("./token-store");
 
 const API = "https://sandbox.melhorenvio.com.br";
-const CALLBACK = "https://pinkclub-git-itpinkclub-homepa-418010-itpinkclub-7968s-projects.vercel.app/api/melhor-envio/callback";
+const CALLBACK_HOST = String(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "").split("://").pop().split("/")[0];
+const CALLBACK = CALLBACK_HOST ? "https://" + CALLBACK_HOST + "/api/melhor-envio/callback" : "";
 
 async function getAccessToken() {
   const tokens = await readTokens();
