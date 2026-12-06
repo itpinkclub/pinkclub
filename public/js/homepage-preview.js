@@ -336,6 +336,7 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   });
   ajustarCarrinhoAoEstoque();
   renderizarProdutos();
+  renderizarCarrinho();
 }, (erro) => {
   console.error("Não foi possível carregar os produtos do catálogo.", erro);
   vitrine.setAttribute("aria-busy", "false");
