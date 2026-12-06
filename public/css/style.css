@@ -2549,3 +2549,14 @@ body{background:#fff2e9;color:#583326;font-family:"Cormorant Garamond",Georgia,s
 .hero-reference .hero-banner-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(73,39,28,.34) 0%,rgba(73,39,28,.20) 39%,rgba(73,39,28,0) 70%);pointer-events:none}
 .hero-reference .hero-editorial-copy{z-index:2}
 @media(max-width:680px){.hero-banner.hero-reference{aspect-ratio:1.45/1;min-height:0}.hero-reference .hero-banner-image{object-position:62% center}}
+
+/* Finaliza os botões dos cinco destaques e o cabeçalho da referência */
+.aroma-destaque-card .display-buy{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;margin-top:2px;padding:5px 13px;border:0;border-radius:24px;background:#f0d2c4;color:#583326;text-decoration:none;font:600 13px "Cormorant Garamond",Georgia,serif;cursor:pointer}
+.aroma-destaque-card .display-buy:disabled{opacity:.58;cursor:not-allowed}
+.announcement-centered span{font-size:14px;margin-right:4px}
+.logo{display:grid!important;grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;align-content:center;gap:0!important}
+.logo .lotus-mark{width:48px;height:35px;object-fit:contain;margin-bottom:0}
+.logo-name{font-family:"Cormorant Garamond",Georgia,serif!important;font-size:36px!important;font-weight:600!important;letter-spacing:-1.2px!important;line-height:.9!important}
+.logo-caption{display:block!important;margin-top:5px!important;font:500 9px "Cormorant Garamond",Georgia,serif!important;letter-spacing:2.5px!important}
+.category-card img{object-position:center}
+@media(max-width:680px){.logo{justify-items:start}.logo .lotus-mark{width:39px;height:28px}.logo-name{font-size:27px!important}.logo-caption{font-size:7px!important;letter-spacing:1.7px!important}}
