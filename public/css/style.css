@@ -2071,3 +2071,49 @@ body{background:#fff3eb;color:#4d281d;font-family:Georgia,serif}
  #newsletter-title,.newsletter-form,.newsletter-preview>.button{grid-column:1;grid-row:auto;justify-self:center}
  .site-footer{grid-template-columns:1fr;text-align:center}.footer-links,.site-footer small{grid-column:1;grid-row:auto;justify-content:center;text-align:center}
 }
+
+
+/* Ajustes finais da réplica editorial It Pink Club */
+:root{--rose-950:#4a352f;--rose-900:#4a352f;--rose-800:#a3655a;--rose-700:#b8786d;--rose-600:#b8786d;--rose-500:#c98d82;--rose-300:#dfb9b3;--rose-200:#efe1d8;--rose-100:#f7efea;--rose-50:#faf5f2;--ink:#4a352f;--muted:#6e564f;--white:#fffaf7;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Inter","Plus Jakarta Sans",Arial,sans-serif}
+body{background:#f7efea;color:#4a352f;font-family:var(--sans)}
+h1,h2,h3,.logo-name,.footer-logo{font-family:var(--serif)}
+.announcement-bar{background:#b8786d;color:#fffaf7}
+.announcement-inner{font-family:var(--sans);font-size:13px;letter-spacing:.025em}
+.site-header{background:#faf5f2}
+.primary-nav a{font-family:var(--sans);color:#4a352f;font-size:13px}
+.header-placeholder{display:grid;place-items:center;color:#4a352f;text-decoration:none}
+.category-strip.category-cards{background:#f7efea;gap:14px;padding:16px 2.2% 14px}
+.category-card{border-radius:4px;aspect-ratio:1.12/1}
+.category-card span{background:#faf5f2;color:#4a352f;font-family:var(--sans);font-weight:500}
+.collection-section{background:#f7efea;padding:15px 2.2% 22px}
+.collection-intro h2{font-family:var(--serif);font-size:clamp(29px,3vw,38px);font-weight:600;color:#4a352f}
+.collection-heading-rule{background:#d8c3b8}
+.products-grid{gap:14px}
+.produto-card{border:1px solid #eadbd3;border-radius:4px;background:#faf5f2;box-shadow:none}
+.imagem-produto{aspect-ratio:1/1;background:#efe1d8}
+.produto-conteudo{min-height:112px;padding:10px 10px 12px}
+.produto-card h2{font-family:var(--serif);font-size:19px;font-weight:600;color:#4a352f}
+.produto-conteudo>strong{font-family:var(--sans);font-size:14px;font-weight:600;color:#4a352f}
+.cart-add{min-height:34px;border-radius:30px;background:#b8786d;color:#fffaf7;font-family:var(--sans);font-size:12px;font-weight:500}
+.cart-add:hover{background:#a3655a}
+.story-section{background:#f7efea;gap:14px;padding:8px 2.2% 18px}
+.story-image{min-height:250px}
+.story-copy{background:#faf5f2;padding:24px 22px}
+.story-copy h2,.kit-promo h2{font-family:var(--serif);font-size:clamp(25px,2.5vw,34px);font-weight:600}
+.story-copy p,.kit-promo p{font-family:var(--sans);font-size:13px;line-height:1.6}
+.story-copy:after{font-family:cursive;font-size:27px}
+.story-copy .button{font-family:var(--sans)}
+.kit-promo{background:#dfb9b3}
+.kit-promo-image{background-image:url("../assets/story-itpink.webp")}
+.kit-promo-copy .button{font-family:var(--sans)}
+.benefits-strip{background:#faf5f2;border-top:1px solid #eadbd3;border-bottom:1px solid #eadbd3}
+.benefits-strip>div{color:#4a352f}
+.benefits-strip p{font-family:var(--sans);font-size:12px;line-height:1.4}
+.newsletter-preview{background:#b8786d;color:#fffaf7}
+#newsletter-title{font-family:var(--sans);font-size:14px;font-weight:500}
+.newsletter-form input,.newsletter-form button{font-family:var(--sans)}
+.social-links{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:7px;font:12px var(--sans)}
+.social-links a{color:#fffaf7;text-decoration:none;border-bottom:1px solid #fffaf7a8;padding-bottom:2px}
+.site-footer{background:#f7efea;color:#4a352f;font-family:var(--sans)}
+.footer-links{font-family:var(--sans)}
+@media(max-width:760px){.category-strip.category-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-card{aspect-ratio:1.15/1}.collection-section{padding:14px 10px 20px}.story-section{padding:0 10px 14px;gap:0}.story-copy{background:#faf5f2}.social-links{grid-column:1;grid-row:auto;flex-direction:row;justify-content:center;flex-wrap:wrap}}
