@@ -1848,3 +1848,107 @@ body {
 .checkout-message { min-height: 18px; margin: 0; color: #8d405a; font-size: .78rem; }
 .checkout-return { margin: 16px auto; width: min(900px, calc(100% - 32px)); padding: 16px 20px; border: 1px solid #e8cbd2; border-radius: 14px; background: #fff8f7; color: #68384a; text-align: center; font-size: .9rem; line-height: 1.5; }
 .cart-checkout:disabled { opacity: .65; cursor: wait; }
+
+
+/* Coleção de aromas em destaque — imagens institucionais, sem ação de compra */
+.category-item .category-image {
+  width: 38px;
+  height: 38px;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid #ead5d7;
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(101,67,74,.08);
+}
+.aromas-destaque {
+  width: min(100% - 64px, 1320px);
+  margin: 34px auto 20px;
+  padding: 30px clamp(18px, 3vw, 42px) 34px;
+  border: 1px solid #f0e2e1;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fffdfb, #f8eeee);
+  box-shadow: 0 10px 28px rgba(101,67,74,.045);
+}
+.aromas-destaque-heading {
+  margin: 0 auto 22px;
+  text-align: center;
+}
+.aromas-destaque-heading .eyebrow {
+  margin: 0 0 7px;
+  color: #a87580;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.aromas-destaque-heading h2 {
+  margin: 0;
+  color: #76515a;
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1;
+}
+.aromas-destaque-heading h2 em {
+  color: #b9828c;
+  font-weight: 500;
+}
+.aromas-destaque-heading > p:last-child {
+  margin: 9px 0 0;
+  color: #806a6d;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+}
+.aromas-destaque-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+.aroma-destaque-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #f0e2e1;
+  border-radius: 17px;
+  background: rgba(255,253,251,.9);
+  box-shadow: 0 5px 16px rgba(101,67,74,.05);
+}
+.aroma-destaque-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  object-fit: cover;
+  background: #fbf3f0;
+}
+.aroma-destaque-card h3 {
+  margin: 0;
+  padding: 12px 8px 14px;
+  color: #76515a;
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .aromas-destaque {
+    width: calc(100% - 28px);
+    margin: 20px auto 12px;
+    padding: 24px 14px 18px;
+    border-radius: 18px;
+  }
+  .aromas-destaque-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .aroma-destaque-card {
+    border-radius: 13px;
+  }
+  .aroma-destaque-card h3 {
+    padding: 9px 5px 11px;
+    font-size: 1.05rem;
+  }
+  .category-item .category-image {
+    width: 29px;
+    height: 29px;
+  }
+}
