@@ -2560,3 +2560,8 @@ body{background:#fff2e9;color:#583326;font-family:"Cormorant Garamond",Georgia,s
 .logo-caption{display:block!important;margin-top:5px!important;font:500 9px "Cormorant Garamond",Georgia,serif!important;letter-spacing:2.5px!important}
 .category-card img{object-position:center}
 @media(max-width:680px){.logo{justify-items:start}.logo .lotus-mark{width:39px;height:28px}.logo-name{font-size:27px!important}.logo-caption{font-size:7px!important;letter-spacing:1.7px!important}}
+
+
+/* Banner de referência: a arte já contém sua própria tipografia e chamada */
+.hero-reference .hero-banner-art:after{display:none!important}
+.hero-reference .hero-editorial-copy{display:none!important}
