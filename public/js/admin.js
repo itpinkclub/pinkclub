@@ -87,6 +87,7 @@ function dadosPublicos(produto) {
     descricao: produto.descricao || "",
     preco: Number(produto.preco || 0),
     imagem: produto.imagem || "",
+    estoque: Math.max(0, Number(produto.estoque || 0)),
     destaque: produto.destaque === true,
     ativo: produto.ativo !== false,
     updatedAt: produto.updatedAt || serverTimestamp()
