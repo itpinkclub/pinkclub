@@ -2482,3 +2482,68 @@ body {
 .story-highlights strong {
   line-height: 1.2;
 }
+
+/* Banner principal — acabamento blush suave, sem trocar a fotografia */
+.editorial-hero {
+  background: #f7e9ec;
+}
+.editorial-hero-copy {
+  color: #704653;
+}
+.editorial-hero-copy .eyebrow {
+  color: #a96f82;
+}
+.editorial-hero-copy h1 {
+  color: #704653;
+  text-wrap: balance;
+}
+.editorial-hero-copy h1 em {
+  color: #bd7890;
+}
+.editorial-hero-copy > p:not(.eyebrow) {
+  color: #80636d;
+}
+.editorial-hero-image:after {
+  background: linear-gradient(
+    90deg,
+    #f7e9ec 0%,
+    rgba(247, 233, 236, .88) 12%,
+    rgba(247, 233, 236, .34) 34%,
+    transparent 62%
+  );
+}
+.editorial-hero .button-outline {
+  background: #bd8294;
+  color: #fffaf9;
+  border: 1px solid #bd8294;
+  border-radius: 999px;
+}
+.editorial-hero .button-outline:hover {
+  background: #a96f82;
+  border-color: #a96f82;
+}
+@media (max-width: 560px) {
+  .editorial-hero-image:after {
+    background: linear-gradient(
+      0deg,
+      rgba(78, 48, 59, .76) 0%,
+      rgba(78, 48, 59, .34) 48%,
+      transparent 100%
+    );
+  }
+  .editorial-hero-copy {
+    color: #fffaf8;
+  }
+  .editorial-hero-copy .eyebrow,
+  .editorial-hero-copy h1,
+  .editorial-hero-copy h1 em,
+  .editorial-hero-copy > p:not(.eyebrow) {
+    color: #fffaf8;
+  }
+  .editorial-hero .button-outline {
+    background: rgba(189, 130, 148, .94);
+    color: #fffaf8;
+    border-color: rgba(255, 250, 248, .72);
+  }
+}
+
