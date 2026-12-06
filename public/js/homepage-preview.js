@@ -344,7 +344,7 @@ bannerCarousel.addEventListener("keydown", (evento) => {
 
 mostrarBanner(bannerAtivo);
 
-onSnapshot(collection(db, "itpinkclub_produtos"), (snapshot) => {
+onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   produtos = snapshot.docs.map((documento) => {
     const dados = documento.data();
     return {
