@@ -1976,3 +1976,98 @@ body { background:#fbf0e8; color:#603a2d; font-family:var(--serif); }
  .newsletter-form input { width:min(60%,250px); }
  .footer-links { gap:10px; font-size:12px; }
 }
+
+
+/* Reference-faithful storefront layout */
+:root{--rose-950:#4d281d;--rose-900:#573326;--rose-800:#a96355;--rose-700:#a96355;--rose-600:#b87365;--rose-500:#c98b7d;--rose-300:#ead0c3;--rose-200:#f1ded4;--rose-100:#f8e9e0;--rose-50:#fff4ec;--ink:#4d281d;--muted:#80665c;--white:#fff9f4}
+body{background:#fff3eb;color:#4d281d;font-family:Georgia,serif}
+.announcement-bar{background:#b87668;color:#fff7f0}
+.announcement-inner{min-height:31px;display:flex;justify-content:center;font-family:Georgia,serif;font-size:13px}
+.site-header{background:#f9e9df;border:0}
+.header-main{width:calc(100% - 64px);min-height:104px;grid-template-columns:220px 1fr 150px}
+.logo{grid-column:1;justify-self:start;color:#542e22}
+.logo-heart{width:64px;height:34px;margin-bottom:0}
+.logo-heart svg{stroke:currentColor;stroke-width:1.25;fill:none}
+.logo-name{font-size:35px;letter-spacing:-1.5px}
+.logo-caption{font-size:10px;letter-spacing:3px;color:#684437}
+.menu-toggle{display:none}
+.header-actions{grid-column:3}
+.primary-nav{position:static;width:auto;display:flex!important;flex-direction:row;justify-content:center;align-items:center;gap:27px;padding:0;border:0;background:transparent;box-shadow:none}
+.primary-nav a{padding:8px 0;border:0!important;border-radius:0;color:#4d281d;font-size:14px;font-weight:400;font-family:Georgia,serif}
+.primary-nav a:hover,.primary-nav .nav-current{background:none;color:#4d281d;text-decoration:underline;text-underline-offset:6px}
+.hero-banner{aspect-ratio:2.78/1;background:#7b4c38}
+.hero-banner-image{object-fit:cover;object-position:center}
+.hero-banner-control,.hero-banner-indicators{display:none}
+.category-strip.category-cards{width:100%;max-width:none;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;padding:14px 18px 10px;background:#fff3eb}
+.category-card{position:relative;display:block;height:auto;aspect-ratio:1.23/1;overflow:hidden;border-radius:9px;text-decoration:none;background:#ead2c5}
+.category-card img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .35s}
+.category-card:hover img{transform:scale(1.04)}
+.category-card span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;border-radius:30px;background:#fff3e9;color:#4d281d;font-size:13px;box-shadow:0 2px 8px #4d281d18}
+.category-card b{font-weight:400;margin-left:5px}
+.collection-section{width:100%;max-width:none;margin:0;padding:8px 18px 13px;display:grid;grid-template-columns:1fr;gap:10px}
+.collection-intro{display:flex;align-items:center;justify-content:center;gap:22px}
+.collection-heading-rule{height:1px;background:#9a6a56;flex:1;max-width:320px}
+.collection-intro h2{margin:0;color:#542e22;font-size:30px;line-height:1;font-weight:500;white-space:nowrap;letter-spacing:0}
+.products-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.produto-card{border:0;border-radius:9px;background:#f9e9df;box-shadow:0 2px 8px #76503c15}
+.produto-card:hover{transform:translateY(-2px)}
+.imagem-produto{aspect-ratio:1.15/1;padding:0;object-fit:cover;background:#f3dfd3}
+.produto-conteudo{min-height:95px;padding:6px 8px 9px;align-items:center;text-align:center}
+.categoria-produto,.preview-status{display:none}
+.produto-card h2{font-size:14px;font-weight:600;margin:0 0 4px;white-space:nowrap}
+.produto-conteudo>strong{font-family:Georgia,serif;font-size:14px;margin:5px 0}
+.cart-add{margin-top:auto;width:100%;border:0;border-radius:30px;padding:7px 5px;background:#edc9b9;color:#4d281d;font-family:Georgia,serif;font-size:12px;cursor:pointer}
+.cart-add:hover{background:#d9a897}
+.story-section{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0;background:#fff3eb}
+.story-image{grid-column:1;grid-row:1;min-height:230px}
+.story-image img{width:100%;height:100%;object-fit:cover}
+.story-copy{grid-column:1;grid-row:1;margin-left:50%;padding:30px 24px;background:#f8e9e0;display:flex;flex-direction:column;justify-content:center}
+.story-copy .eyebrow{display:none}
+.story-copy h2{font-size:27px;margin:0 0 8px;color:#542e22}
+.story-copy p{font-family:Georgia,serif;color:#4d281d;font-size:14px;line-height:1.45;margin:0 0 10px}
+.story-copy:after{content:"It Pink Club ♡";font-family:cursive;font-style:italic;font-size:22px;color:#8f6255;margin:2px 0 10px}
+.story-copy .button{min-height:34px;padding:7px 13px;border:1px solid #bd8a79;background:transparent;color:#4d281d;font-size:13px}
+.kit-promo{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;min-height:230px;background:#e8b9ad}
+.kit-promo-copy{padding:25px 18px;display:flex;flex-direction:column;justify-content:center}
+.kit-promo-copy h2{font-family:Georgia,serif;font-size:27px;font-weight:500;color:#542e22}
+.kit-promo-copy p{font-family:Georgia,serif;font-size:14px;color:#4d281d}
+.kit-promo-image{background-image:url("../assets/banner-itpink-special.webp");background-position:center;background-size:cover}
+.button-light{background:#fff0e7;color:#4d281d}
+.benefits-strip{min-height:78px;background:#fff3eb;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:10px 5%;gap:20px}
+.benefits-strip>div{display:flex;align-items:center;justify-content:center;gap:12px;color:#4d281d}
+.benefits-strip>div>span{font-size:24px}
+.benefits-strip p{font-family:Georgia,serif;font-size:13px;line-height:1.2;margin:0}
+.newsletter-preview{min-height:112px;background:#b87668;color:#fff4eb;display:grid;grid-template-columns:1.1fr 2fr 1fr;align-items:center;gap:20px;padding:18px 5%}
+.newsletter-preview .newsletter-icon,.footer-flourish{display:none}
+#newsletter-title{grid-column:2;grid-row:1;margin:0 0 8px;text-align:center;font-family:Georgia,serif;font-size:14px}
+.newsletter-form{grid-column:2;grid-row:2;display:flex;justify-content:center;gap:6px}
+.newsletter-form input{width:min(100%,260px);border:0;border-radius:25px;padding:10px 16px;background:#fff1e8;color:#4d281d;font-family:Georgia,serif}
+.newsletter-form button{border:0;border-radius:25px;padding:0 20px;background:#fff1e8;color:#4d281d;font-family:Georgia,serif}
+.newsletter-preview>.button{grid-column:3;grid-row:1/3;justify-self:end;background:transparent;color:#fff4eb}
+.site-footer{background:#f9e9df;color:#4d281d;padding:18px 5%;display:grid;grid-template-columns:1fr 2fr;gap:7px 20px;text-align:left}
+.footer-logo{font-family:Georgia,serif;font-size:25px;text-decoration:none}
+.site-footer>p{display:none}
+.footer-links{grid-column:1;grid-row:2;display:flex;flex-wrap:wrap;gap:16px;font-family:Georgia,serif;font-size:12px}
+.site-footer small{grid-column:2;grid-row:2;align-self:center;text-align:right;font-family:Georgia,serif}
+.mobile-nav{display:none}
+@media(max-width:760px){
+ .header-main{min-height:85px;grid-template-columns:40px 1fr 100px;width:calc(100% - 28px)}
+ .menu-toggle{display:grid}.logo{grid-column:2;justify-self:center}.logo-name{font-size:28px}.logo-heart{height:24px}
+ .primary-nav{position:absolute;left:12px;top:100%;width:min(260px,calc(100vw - 24px));display:none!important;flex-direction:column;background:#fff9f4;padding:8px;box-shadow:0 10px 30px #54302220}
+ .primary-nav:not([hidden]){display:flex!important}
+ .hero-banner{aspect-ratio:1.45/1}
+ .category-strip.category-cards{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}
+ .category-card:last-child{grid-column:1/-1}
+ .collection-section{padding:12px 10px}
+ .collection-heading-rule{max-width:none}
+ .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .produto-card:last-child{grid-column:auto}
+ .story-section{grid-template-columns:1fr}
+ .story-image{grid-column:1;grid-row:1;min-height:160px}
+ .story-copy{grid-column:1;grid-row:2;margin:0;padding:20px}
+ .kit-promo{grid-column:1;grid-row:3;min-height:190px}
+ .benefits-strip{grid-template-columns:repeat(2,1fr);padding:15px 8px}
+ .newsletter-preview{grid-template-columns:1fr;gap:10px;text-align:center}
+ #newsletter-title,.newsletter-form,.newsletter-preview>.button{grid-column:1;grid-row:auto;justify-self:center}
+ .site-footer{grid-template-columns:1fr;text-align:center}.footer-links,.site-footer small{grid-column:1;grid-row:auto;justify-content:center;text-align:center}
+}
