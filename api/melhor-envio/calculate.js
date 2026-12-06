@@ -4,6 +4,7 @@ const API = "https://sandbox.melhorenvio.com.br";
 const ORIGIN_POSTAL_CODE = "06768100";
 
 function authorized(req) {
+  if (process.env.VERCEL_ENV === "production") return res.status(503).json({ error: "A cotação de frete ainda não foi habilitada em produção." });
   const user = process.env.MELHOR_ENVIO_SETUP_USER || "";
   const password = process.env.MELHOR_ENVIO_SETUP_PASSWORD || "";
   const [scheme, encoded] = String(req.headers.authorization || "").split(" ");
