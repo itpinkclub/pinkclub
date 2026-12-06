@@ -2244,3 +2244,13 @@ body{background:#fbefe7;color:var(--brown);font-family:var(--serif)}
  .site-footer{flex-direction:column;align-items:center;text-align:center}
  .footer-links{justify-content:center}
 }
+
+
+/* A vitrine real permanece ativa para permitir comprar somente itens cadastrados */
+.collection-section{height:auto;overflow:visible;display:block;padding:10px 19px 24px}
+.collection-intro{display:block;margin:0 auto 8px}
+.collection-intro .collection-eyebrow,.collection-description,.search-label,.search-field,.results-message,.all-products{display:none!important}
+.collection-intro h2{margin:10px 0 14px;text-align:center;font-size:1.75rem;line-height:1}
+.products-grid{display:grid;grid-template-columns:minmax(180px,260px);justify-content:center;gap:14px}
+.preview-note{display:none}
+@media(max-width:560px){.collection-section{padding:8px 12px 18px}.products-grid{grid-template-columns:minmax(0,1fr);max-width:280px;margin:auto}}
