@@ -1,6 +1,7 @@
 const crypto = require("node:crypto");
 
-const CALLBACK = "https://pinkclub-git-itpinkclub-homepa-418010-itpinkclub-7968s-projects.vercel.app/api/melhor-envio/callback";
+const CALLBACK_HOST = String(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "").replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+const CALLBACK = CALLBACK_HOST ? "https://" + CALLBACK_HOST + "/api/melhor-envio/callback" : "";
 const BASE = "https://sandbox.melhorenvio.com.br";
 
 function safeEqual(a, b) {
@@ -38,6 +39,7 @@ module.exports = async function handler(req, res) {
 
   const clientId = process.env.MELHOR_ENVIO_CLIENT_ID;
   const stateSecret = process.env.MELHOR_ENVIO_OAUTH_STATE_SECRET;
+  if (!CALLBACK) return res.status(503).send("URL de retorno OAuth não configurada.");
   if (!clientId || !stateSecret) return res.status(503).send("Configuração OAuth incompleta.");
 
   const nonce = crypto.randomBytes(32).toString("hex");
