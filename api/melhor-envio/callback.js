@@ -44,25 +44,36 @@ module.exports = async function handler(req, res) {
   if (!clientId || !clientSecret) return page(res, 503, "Integração em configuração", "As credenciais do aplicativo ainda não estão disponíveis no ambiente de testes.");
 
   try {
+    // OAuth2 token routes are an exception to the API's application/json payload rule.
+    // Send the authorization-code exchange as form-urlencoded.
+    const tokenBody = new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: String(Number(clientId)),
+      client_secret: clientSecret,
+      redirect_uri: CALLBACK,
+      code: String(code)
+    });
     const tokenResponse = await fetch(API + "/oauth/token", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json", "User-Agent": "It Pink Club (itpinkclub@gmail.com)" },
-      body: JSON.stringify({
-        grant_type: "authorization_code",
-        client_id: Number(clientId),
-        client_secret: clientSecret,
-        redirect_uri: CALLBACK,
-        code: String(code)
-      })
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json",
+        "User-Agent": "It Pink Club (itpinkclub@gmail.com)"
+      },
+      body: tokenBody.toString()
     });
     const data = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !data.access_token || !data.refresh_token) {
       const providerError = typeof data.error === "string"
         ? data.error.replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 80)
         : "invalid_token_response";
+      const providerDescription = typeof data.error_description === "string"
+        ? data.error_description.replace(/[^a-zA-Z0-9 _.-]/g, "").slice(0, 120)
+        : "";
       console.error("[melhor-envio] token_exchange_rejected", {
         status: tokenResponse.status,
-        providerError
+        providerError,
+        providerDescription
       });
       return page(res, 502, "Não foi possível concluir a conexão", "O Melhor Envio não confirmou a autorização. Confira o aplicativo Sandbox e tente novamente mais tarde.");
     }
