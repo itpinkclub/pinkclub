@@ -1,7 +1,8 @@
 const crypto = require("node:crypto");
 const { saveTokens } = require("./token-store");
 
-const CALLBACK = "https://pinkclub-git-itpinkclub-homepa-418010-itpinkclub-7968s-projects.vercel.app/api/melhor-envio/callback";
+const CALLBACK_HOST = String(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "").replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+const CALLBACK = CALLBACK_HOST ? "https://" + CALLBACK_HOST + "/api/melhor-envio/callback" : "";
 const API = "https://sandbox.melhorenvio.com.br";
 
 function safeEqual(a, b) {
@@ -59,6 +60,7 @@ module.exports = async function handler(req, res) {
     return page(res, 400, "Não foi possível validar a autorização", "A assinatura de segurança não confere com a chave configurada. Nenhum código ou segredo foi exibido.");
   }
 
+  if (!CALLBACK) return page(res, 503, "Integração em configuração", "URL de retorno OAuth não configurada neste ambiente.");
   const clientId = process.env.MELHOR_ENVIO_CLIENT_ID;
   const clientSecret = process.env.MELHOR_ENVIO_CLIENT_SECRET;
   if (!clientId || !clientSecret) return page(res, 503, "Integração em configuração", "As credenciais do aplicativo ainda não estão disponíveis no ambiente de testes.");
