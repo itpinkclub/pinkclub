@@ -31,11 +31,25 @@ module.exports = async function handler(req, res) {
   const cookieState = cookie ? decodeURIComponent(cookie.slice("me_oauth_state=".length)) : "";
   const secret = process.env.MELHOR_ENVIO_OAUTH_STATE_SECRET || "";
   const parts = String(state || "").split(".");
-  if (!code || !state || parts.length !== 2 || !cookieState || !safeEqual(cookieState, state) || !secret) {
+  const baseChecks = {
+    codePresent: Boolean(code),
+    statePresent: Boolean(state),
+    statePartsValid: parts.length === 2,
+    cookiePresent: Boolean(cookieState),
+    cookieMatchesState: Boolean(cookieState && state && safeEqual(cookieState, state)),
+    stateSecretPresent: Boolean(secret)
+  };
+  if (!baseChecks.codePresent || !baseChecks.statePresent || !baseChecks.statePartsValid ||
+      !baseChecks.cookiePresent || !baseChecks.cookieMatchesState || !baseChecks.stateSecretPresent) {
+    console.error("[melhor-envio] oauth_state_validation_failed", baseChecks);
     return page(res, 400, "Não foi possível validar a autorização", "A validação de segurança falhou. Inicie a autorização novamente pelo painel da loja.");
   }
   const expected = crypto.createHmac("sha256", secret).update(parts[0]).digest("hex");
   if (!safeEqual(expected, parts[1])) {
+    console.error("[melhor-envio] oauth_state_signature_invalid", {
+      stateSignaturePresent: Boolean(parts[1]),
+      stateSignatureLength: parts[1].length
+    });
     return page(res, 400, "Não foi possível validar a autorização", "A validação de segurança falhou. Inicie a autorização novamente pelo painel da loja.");
   }
 
@@ -44,8 +58,6 @@ module.exports = async function handler(req, res) {
   if (!clientId || !clientSecret) return page(res, 503, "Integração em configuração", "As credenciais do aplicativo ainda não estão disponíveis no ambiente de testes.");
 
   try {
-    // OAuth2 token routes are an exception to the API's application/json payload rule.
-    // Send the authorization-code exchange as form-urlencoded.
     const tokenBody = new URLSearchParams({
       grant_type: "authorization_code",
       client_id: String(Number(clientId)),
