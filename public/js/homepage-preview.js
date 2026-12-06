@@ -232,6 +232,8 @@ async function confirmarRetornoCheckout() {
   window.history.replaceState({}, "", window.location.pathname + window.location.hash);
 }
 
+confirmarRetornoCheckout();
+
 carrinhoDialog.addEventListener("click", evento => {
   if (evento.target === carrinhoDialog) carrinhoDialog.close();
 });
