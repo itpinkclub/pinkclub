@@ -3,11 +3,11 @@ import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12
 
 let produtos = [];
 const IMAGENS_LOCAIS = Object.freeze({
-  "Honey Dreams": "/images/vela-honey-dreams.webp",
-  "Berry Love": "/images/vela-berry-love.webp",
-  "Vanilla Comfort": "/images/vela-vanilla-comfort.webp",
-  "Lavender Calm": "/images/vela-lavender-calm.webp",
-  "Cinnamon Soul": "/images/64a63b75-c6de-4d1a-96ac-d405f85bc71d.webp"
+  "Honey Dreams": "/assets/products/berry-love.webp",
+  "Berry Love": "/assets/products/berry-love.webp",
+  "Vanilla Comfort": "/assets/products/vanilla-comfort.webp",
+  "Lavender Calm": "/assets/products/lavender-calm.webp",
+  "Cinnamon Soul": "/assets/products/cinnamon-soul.webp"
 });
 let carrinho = JSON.parse(localStorage.getItem("itpinkclub-carrinho") || "[]");
 const carrinhoDialog = document.querySelector("#carrinho-dialog");
@@ -309,84 +309,87 @@ document.addEventListener("keydown", (evento) => {
 });
 
 const bannerCarousel = document.querySelector(".hero-banner");
-const bannerSlides = [...bannerCarousel.querySelectorAll(".hero-banner-slide")];
-const bannerIndicators = [...bannerCarousel.querySelectorAll(".hero-banner-indicator")];
-const bannerCtaSourceBounds = { left: .063, top: .628, width: .258, height: .089 };
-let bannerAtivo = 0;
-
-function posicionarCtaBanner(slide) {
-  const image = slide.querySelector(".hero-banner-image");
-  const art = slide.querySelector(".hero-banner-art");
-  const cta = slide.querySelector(".hero-banner-cta");
-  const artBounds = art.getBoundingClientRect();
-  if (!image.complete || !image.naturalWidth || !artBounds.width || !artBounds.height) {
-    return;
+if (bannerCarousel) {
+  const bannerSlides = [...bannerCarousel.querySelectorAll(".hero-banner-slide")];
+  const bannerIndicators = [...bannerCarousel.querySelectorAll(".hero-banner-indicator")];
+  const bannerCtaSourceBounds = { left: .063, top: .628, width: .258, height: .089 };
+  let bannerAtivo = 0;
+  
+  function posicionarCtaBanner(slide) {
+    const image = slide.querySelector(".hero-banner-image");
+    const art = slide.querySelector(".hero-banner-art");
+    const cta = slide.querySelector(".hero-banner-cta");
+    const artBounds = art.getBoundingClientRect();
+    if (!image.complete || !image.naturalWidth || !artBounds.width || !artBounds.height) {
+      return;
+    }
+  
+    const scale = Math.max(artBounds.width / image.naturalWidth, artBounds.height / image.naturalHeight);
+    const imageWidth = image.naturalWidth * scale;
+    const imageHeight = image.naturalHeight * scale;
+    const offsetX = (artBounds.width - imageWidth) * .5;
+    const offsetY = (artBounds.height - imageHeight) * .5;
+    const left = offsetX + bannerCtaSourceBounds.left * imageWidth;
+    const top = offsetY + bannerCtaSourceBounds.top * imageHeight;
+  
+    cta.style.left = `${left / artBounds.width * 100}%`;
+    cta.style.top = `${top / artBounds.height * 100}%`;
+    cta.style.width = `${bannerCtaSourceBounds.width * imageWidth / artBounds.width * 100}%`;
+    cta.style.height = `${bannerCtaSourceBounds.height * imageHeight / artBounds.height * 100}%`;
   }
-
-  const scale = Math.max(artBounds.width / image.naturalWidth, artBounds.height / image.naturalHeight);
-  const imageWidth = image.naturalWidth * scale;
-  const imageHeight = image.naturalHeight * scale;
-  const offsetX = (artBounds.width - imageWidth) * .5;
-  const offsetY = (artBounds.height - imageHeight) * .5;
-  const left = offsetX + bannerCtaSourceBounds.left * imageWidth;
-  const top = offsetY + bannerCtaSourceBounds.top * imageHeight;
-
-  cta.style.left = `${left / artBounds.width * 100}%`;
-  cta.style.top = `${top / artBounds.height * 100}%`;
-  cta.style.width = `${bannerCtaSourceBounds.width * imageWidth / artBounds.width * 100}%`;
-  cta.style.height = `${bannerCtaSourceBounds.height * imageHeight / artBounds.height * 100}%`;
-}
-
-function mostrarBanner(indice) {
-  bannerAtivo = (indice + bannerSlides.length) % bannerSlides.length;
-  bannerSlides.forEach((slide, index) => {
-    const ativo = index === bannerAtivo;
-    slide.hidden = !ativo;
-    slide.setAttribute("aria-hidden", String(!ativo));
+  
+  function mostrarBanner(indice) {
+    bannerAtivo = (indice + bannerSlides.length) % bannerSlides.length;
+    bannerSlides.forEach((slide, index) => {
+      const ativo = index === bannerAtivo;
+      slide.hidden = !ativo;
+      slide.setAttribute("aria-hidden", String(!ativo));
+    });
+    bannerIndicators.forEach((indicador, index) => {
+      indicador.setAttribute("aria-pressed", String(index === bannerAtivo));
+    });
+    posicionarCtaBanner(bannerSlides[bannerAtivo]);
+  }
+  
+  bannerSlides.forEach((slide) => {
+    slide.querySelector(".hero-banner-image").addEventListener("load", () => {
+      if (!slide.hidden) {
+        posicionarCtaBanner(slide);
+      }
+    });
   });
+  
+  window.addEventListener("resize", () => {
+    posicionarCtaBanner(bannerSlides[bannerAtivo]);
+  });
+  
+  bannerCarousel.querySelector(".hero-banner-previous").addEventListener("click", () => {
+    mostrarBanner(bannerAtivo - 1);
+  });
+  
+  bannerCarousel.querySelector(".hero-banner-next").addEventListener("click", () => {
+    mostrarBanner(bannerAtivo + 1);
+  });
+  
   bannerIndicators.forEach((indicador, index) => {
-    indicador.setAttribute("aria-pressed", String(index === bannerAtivo));
+    indicador.addEventListener("click", () => {
+      mostrarBanner(index);
+    });
   });
-  posicionarCtaBanner(bannerSlides[bannerAtivo]);
-}
-
-bannerSlides.forEach((slide) => {
-  slide.querySelector(".hero-banner-image").addEventListener("load", () => {
-    if (!slide.hidden) {
-      posicionarCtaBanner(slide);
+  
+  bannerCarousel.addEventListener("keydown", (evento) => {
+    if (evento.key === "ArrowLeft") {
+      evento.preventDefault();
+      mostrarBanner(bannerAtivo - 1);
+    } else if (evento.key === "ArrowRight") {
+      evento.preventDefault();
+      mostrarBanner(bannerAtivo + 1);
     }
   });
-});
-
-window.addEventListener("resize", () => {
-  posicionarCtaBanner(bannerSlides[bannerAtivo]);
-});
-
-bannerCarousel.querySelector(".hero-banner-previous").addEventListener("click", () => {
-  mostrarBanner(bannerAtivo - 1);
-});
-
-bannerCarousel.querySelector(".hero-banner-next").addEventListener("click", () => {
-  mostrarBanner(bannerAtivo + 1);
-});
-
-bannerIndicators.forEach((indicador, index) => {
-  indicador.addEventListener("click", () => {
-    mostrarBanner(index);
-  });
-});
-
-bannerCarousel.addEventListener("keydown", (evento) => {
-  if (evento.key === "ArrowLeft") {
-    evento.preventDefault();
-    mostrarBanner(bannerAtivo - 1);
-  } else if (evento.key === "ArrowRight") {
-    evento.preventDefault();
-    mostrarBanner(bannerAtivo + 1);
-  }
-});
-
-mostrarBanner(bannerAtivo);
+  
+  mostrarBanner(bannerAtivo);
+  
+}
 
 onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   produtos = snapshot.docs.map((documento) => {
