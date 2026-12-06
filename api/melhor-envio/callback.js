@@ -42,7 +42,13 @@ module.exports = async function handler(req, res) {
   if (!baseChecks.codePresent || !baseChecks.statePresent || !baseChecks.statePartsValid ||
       !baseChecks.cookiePresent || !baseChecks.cookieMatchesState || !baseChecks.stateSecretPresent) {
     console.error("[melhor-envio] oauth_state_validation_failed", baseChecks);
-    return page(res, 400, "Não foi possível validar a autorização", "A validação de segurança falhou. Inicie a autorização novamente pelo painel da loja.");
+    const diagnostic = !baseChecks.codePresent ? "Código de autorização ausente."
+      : !baseChecks.statePresent ? "Parâmetro de segurança ausente."
+      : !baseChecks.statePartsValid ? "Formato do parâmetro de segurança inválido."
+      : !baseChecks.cookiePresent ? "O navegador não enviou o cookie de segurança."
+      : !baseChecks.cookieMatchesState ? "O cookie recebido não corresponde à autorização atual."
+      : "A chave de validação não está configurada neste ambiente.";
+    return page(res, 400, "Não foi possível validar a autorização", "A validação de segurança falhou. Diagnóstico: " + diagnostic + " Nenhum código ou segredo foi exibido.");
   }
   const expected = crypto.createHmac("sha256", secret).update(parts[0]).digest("hex");
   if (!safeEqual(expected, parts[1])) {
@@ -50,7 +56,7 @@ module.exports = async function handler(req, res) {
       stateSignaturePresent: Boolean(parts[1]),
       stateSignatureLength: parts[1].length
     });
-    return page(res, 400, "Não foi possível validar a autorização", "A validação de segurança falhou. Inicie a autorização novamente pelo painel da loja.");
+    return page(res, 400, "Não foi possível validar a autorização", "A assinatura de segurança não confere com a chave configurada. Nenhum código ou segredo foi exibido.");
   }
 
   const clientId = process.env.MELHOR_ENVIO_CLIENT_ID;
