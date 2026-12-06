@@ -3,7 +3,6 @@ import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12
 
 let produtos = [];
 const IMAGENS_LOCAIS = Object.freeze({
-  "Honey Dreams": "/assets/products/berry-love.webp",
   "Berry Love": "/assets/products/berry-love.webp",
   "Vanilla Comfort": "/assets/products/vanilla-comfort.webp",
   "Lavender Calm": "/assets/products/lavender-calm.webp",
