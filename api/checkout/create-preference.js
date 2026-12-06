@@ -14,6 +14,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
+  if (process.env.VERCEL_ENV === "production") return res.status(503).json({ error: "O pagamento real ainda não foi habilitado para esta loja." });
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   if (!token || !/^TEST-/.test(token)) {
     return res.status(503).json({ error: "O Checkout está disponível somente com credenciais de teste no ambiente Preview." });
