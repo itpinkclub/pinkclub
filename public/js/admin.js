@@ -3,7 +3,6 @@ import { collection, doc, onSnapshot, serverTimestamp, writeBatch, getDocs } fro
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const ADMIN_UID = "WMp3gvu3zuegZLDAuqTPLQUDVJ62";
-const CLOUDINARY = Object.freeze({ cloudName: "emyi9k2e", uploadPreset: "itpinkclub" });
 const CATEGORIAS = Object.freeze({
   "velas": "Velas", "sabonetes": "Sabonetes", "sais-banho": "Sais de banho",
   "kits-casamento": "Kits — casamento", "kits-aniversario": "Kits — aniversário",
@@ -20,11 +19,38 @@ const valorTexto = (id) => $(id).value.trim();
 
 async function enviarImagem(arquivo) {
   if (!arquivo) return "";
+  if (!["image/jpeg", "image/png", "image/webp"].includes(arquivo.type)) {
+    throw new Error("Envie uma imagem JPG, PNG ou WEBP.");
+  }
   if (arquivo.size > 8 * 1024 * 1024) throw new Error("A imagem deve ter no máximo 8 MB.");
-  const dados = new FormData(); dados.append("file", arquivo); dados.append("upload_preset", CLOUDINARY.uploadPreset); dados.append("folder", "it-pink-club");
-  const resposta = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/image/upload`, { method: "POST", body: dados });
+  const usuario = auth.currentUser;
+  if (!usuario) throw new Error("Sua sessão expirou. Entre novamente no painel.");
+
+  const token = await usuario.getIdToken();
+  const assinaturaResponse = await fetch("/api/cloudinary/sign-upload", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + token, "Accept": "application/json" }
+  });
+  const assinatura = await assinaturaResponse.json().catch(() => ({}));
+  if (!assinaturaResponse.ok || !assinatura.signature) {
+    throw new Error(assinatura.error || "Não foi possível autorizar o envio da imagem.");
+  }
+
+  const dados = new FormData();
+  dados.append("file", arquivo);
+  dados.append("api_key", assinatura.apiKey);
+  dados.append("timestamp", String(assinatura.timestamp));
+  dados.append("folder", assinatura.folder);
+  dados.append("signature", assinatura.signature);
+
+  const resposta = await fetch(`https://api.cloudinary.com/v1_1/${assinatura.cloudName}/image/upload`, {
+    method: "POST",
+    body: dados
+  });
   const corpo = await resposta.json().catch(() => ({}));
-  if (!resposta.ok || !corpo.secure_url) throw new Error(corpo.error?.message || "Não foi possível enviar a imagem.");
+  if (!resposta.ok || !corpo.secure_url) {
+    throw new Error(corpo.error?.message || "Não foi possível enviar a imagem.");
+  }
   return corpo.secure_url;
 }
 function limparFormulario() {
