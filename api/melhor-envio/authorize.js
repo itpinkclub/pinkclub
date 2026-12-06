@@ -17,6 +17,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).send("Método não permitido.");
   }
 
+  if (process.env.VERCEL_ENV === "production") return res.status(503).send("A integração de frete ainda não foi habilitada em produção.");
   const user = process.env.MELHOR_ENVIO_SETUP_USER || "";
   const password = process.env.MELHOR_ENVIO_SETUP_PASSWORD || "";
   const auth = req.headers.authorization || "";
