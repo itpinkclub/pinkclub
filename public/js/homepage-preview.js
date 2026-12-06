@@ -31,11 +31,18 @@ let categoriaAtiva = "todos";
 
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
-  const filtrados = produtos.filter((produto) => {
-    const correspondeCategoria = categoriaAtiva === "todos" || produto.categoria === categoriaAtiva;
-    const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
-    return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
-  });
+  const ordemVelas = ["Honey Dreams", "Berry Love", "Vanilla Comfort", "Lavender Calm", "Cinnamon Soul"];
+  const filtrados = produtos
+    .filter((produto) => {
+      const correspondeCategoria = produto.categoria === "velas";
+      const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
+      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
+    })
+    .sort((a, b) => {
+      const posicaoA = ordemVelas.indexOf(a.nome);
+      const posicaoB = ordemVelas.indexOf(b.nome);
+      return (posicaoA < 0 ? 999 : posicaoA) - (posicaoB < 0 ? 999 : posicaoB);
+    });
 
   container.replaceChildren();
   vitrine.setAttribute("aria-busy", "false");
@@ -93,7 +100,7 @@ function renderizarProdutos() {
     adicionar.type = "button";
     adicionar.className = "cart-add";
     if (produto.estoque > 0) {
-      adicionar.textContent = "Adicionar ao carrinho";
+      adicionar.textContent = "🛒 Adicionar ao carrinho";
       adicionar.addEventListener("click", () => adicionarAoCarrinho(produto));
     } else {
       adicionar.textContent = "Esgotado";
@@ -255,6 +262,9 @@ botoesCategoria.forEach((botao) => {
 busca.addEventListener("input", renderizarProdutos);
 
 document.querySelector(".search-toggle").addEventListener("click", () => {
+  document.querySelector(".search-label").hidden = false;
+  document.querySelector(".search-field").hidden = false;
+  resultado.hidden = false;
   busca.scrollIntoView({ behavior: "smooth", block: "center" });
   busca.focus({ preventScroll: true });
 });
