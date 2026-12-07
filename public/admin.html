@@ -104,6 +104,15 @@
     </section>
   </main>
   <script type="module" src="js/admin.js?v=experiencia-21"></script>
+<script type="module">
+import {auth} from "./js/firebase.js";
+const button=document.querySelector('.ipc-nav [data-view="3"]'),notice=document.querySelector('[data-section=notice]');
+const panel=document.createElement('div');panel.hidden=true;notice.append(panel);
+const status=document.createElement('p'),refresh=document.createElement('button'),list=document.createElement('div');refresh.type='button';refresh.textContent='Atualizar pedidos';panel.append(refresh,status,list);
+let seq=0;
+async function load(){const n=++seq;list.replaceChildren();status.textContent='Consultando pedidos de teste…';try{const user=auth.currentUser;if(!user)throw Error();const r=await fetch('/api/account/admin-orders',{headers:{Authorization:'Bearer '+await user.getIdToken()},cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(n!==seq||auth.currentUser?.uid!==user.uid)return;status.textContent=data.orders.length?'Até 50 pedidos recentes · Sandbox':'Nenhum pedido de teste encontrado.';for(const o of data.orders){const row=document.createElement('p');row.style.cssText='padding:12px;border-bottom:1px solid #efdde4;overflow-wrap:anywhere';const labels={paid:'Pago',pending:'Pendente',preference_error:'Erro no checkout'};row.textContent=o.id+' · '+(labels[o.status]||o.status)+' · '+Number(o.amount).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' · '+(o.created_at||'');list.append(row);}}catch{if(n===seq)status.textContent='Não foi possível consultar os pedidos. Verifique sua sessão e a versão de testes.';}}
+document.querySelectorAll('.ipc-nav [data-view]').forEach(b=>b.addEventListener('click',()=>{const active=b===button;panel.hidden=!active;notice.querySelector('p').hidden=active;if(active)load();else{seq++;list.replaceChildren();}}));refresh.addEventListener('click',load);
+</script>
 <script>
 (()=>{const nav=document.querySelector('.ipc-nav'),buttons=[...nav.querySelectorAll('[data-view]')],overview=document.querySelector('[data-section=overview]'),products=document.querySelector('[data-section=products]'),notice=document.querySelector('[data-section=notice]');function select(b){const i=Number(b.dataset.view);buttons.forEach(x=>x.setAttribute('aria-current',String(x===b)));overview.hidden=i!==0&&i!==2;products.hidden=i!==1;notice.hidden=i<3;document.getElementById('ipc-module-title').textContent=b.textContent;}buttons.forEach(b=>b.addEventListener('click',()=>select(b)));const toggle=nav.querySelector('.ipc-nav-toggle');toggle.addEventListener('click',()=>{const open=nav.dataset.collapsed==='true';nav.dataset.collapsed=String(!open);toggle.setAttribute('aria-expanded',String(open));});})();
 </script></body>
