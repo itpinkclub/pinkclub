@@ -568,7 +568,7 @@ async function consultPixStatus() {
       body: JSON.stringify({ action: "payment_status", order_id: pixOrderId })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Não foi possível consultar o Pix.");
+    if (!response.ok) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível consultar o Pix no Asaas.");
     displayPixDetails(data);
     if (data.status === "approved") {
       pixPaymentStatus.textContent = "Pix confirmado! Seu pedido de teste foi aprovado. ♡";
@@ -593,13 +593,13 @@ async function consultPixStatus() {
     }
     pixQrAttempts += 1;
     if (pixQrAttempts >= 3) {
-      pixPaymentStatus.textContent = "O Mercado Pago não disponibilizou o QR Code Pix para esta conta de teste. Nenhuma cobrança foi confirmada. Você pode escolher cartão ou tentar o Pix novamente mais tarde.";
+      pixPaymentStatus.textContent = "O Asaas ainda não disponibilizou o QR Code Pix. Nenhuma cobrança foi confirmada. Você pode tentar novamente em instantes.";
       checkoutSubmit.disabled = false;
       checkoutSubmit.textContent = "Tentar Pix novamente";
       checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
       return;
     }
-    pixPaymentStatus.textContent = "O Mercado Pago ainda não retornou o QR Code. Fazendo mais uma consulta...";
+    pixPaymentStatus.textContent = "O Asaas ainda não retornou o QR Code. Fazendo mais uma consulta...";
     pixPollTimer = window.setTimeout(consultPixStatus, 5000);
   } catch (error) {
     pixPaymentStatus.textContent = error.message || "Não foi possível consultar o Pix. Tente novamente.";
@@ -618,7 +618,7 @@ async function createPixPayment(payload) {
     body: JSON.stringify({ ...payload, action: "pix_create" })
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.order_id) throw new Error(data.error || "Não foi possível gerar o Pix.");
+  if (!response.ok || !data.order_id) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível gerar o Pix no Asaas.");
   pixOrderId = data.order_id;
   pixQrAttempts = 0;
   checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = true; });
@@ -653,7 +653,7 @@ checkoutForm.addEventListener("submit", async evento => {
       body: JSON.stringify({ ...payload, action: "card_create" })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
+    if (!response.ok || !data.checkout_url) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível iniciar o pagamento pelo Asaas.");
     window.location.assign(data.checkout_url);
   } catch (erro) {
     const message = erro.message || "Não foi possível iniciar o pagamento.";
@@ -700,7 +700,7 @@ async function confirmarRetornoCheckout() {
   const aviso = document.createElement("div");
   aviso.className = "checkout-return";
   aviso.setAttribute("role", "status");
-  aviso.textContent = "Estamos verificando o retorno do Mercado Pago...";
+  aviso.textContent = "Estamos verificando o pagamento pelo Asaas...";
   document.querySelector("main").prepend(aviso);
   if (!orderId || !paymentId) { aviso.textContent = "O pagamento ainda não foi confirmado. Se você concluiu a operação, aguarde alguns instantes e entre em contato com a loja informando seu pedido."; return; }
   try {
@@ -719,7 +719,7 @@ async function confirmarRetornoCheckout() {
   aviso.append(document.createElement("br"), retry);
 }
 
-// Process the Mercado Pago redirect as soon as the storefront module loads.
+// Process the Asaas payment return as soon as the storefront module loads.
 confirmarRetornoCheckout();
 
 carrinhoDialog.addEventListener("click", evento => {
