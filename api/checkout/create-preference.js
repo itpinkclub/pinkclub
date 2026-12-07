@@ -15,8 +15,6 @@ async function paymentMethods(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
-  if (req.method === "POST" && req.body && req.body.action === "pix_create") return createPix(req, res);
-  if (req.method === "POST" && req.body && req.body.action === "pix_status") return pixStatus(req, res);
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   if (!token || !sandbox()) {
     return res.status(503).json({
@@ -224,6 +222,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
+  if (req.method === "POST" && req.body && req.body.action === "pix_create") return createPix(req, res);
+  if (req.method === "POST" && req.body && req.body.action === "pix_status") return pixStatus(req, res);
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   if (!token) return res.status(503).json({ error: "Configure o Access Token de teste do Mercado Pago na Vercel para habilitar o checkout." });
   if (!sandbox()) {
