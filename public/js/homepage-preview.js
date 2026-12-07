@@ -69,8 +69,70 @@ function el(tag,cls,txt){
   const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;
 }
 
-const categoryLabels={...CATEGORIAS,kits:"Kits presenteáveis"};
-const matchesCategory=(p,key)=>key==="kits"?["kits-casamento","kits-aniversario"].includes(p.categoria):p.categoria===key;
+const categoryLabels={...CATEGORIAS,kits:"Kits presenteáveis",favoritos:"Meus favoritos"};
+const matchesCategory=(p,key)=>key==="favoritos"?favoriteIds.has(p.id):key==="kits"?["kits-casamento","kits-aniversario"].includes(p.categoria):p.categoria===key;
+
+function readIdSet(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return new Set(Array.isArray(v)?v.filter(x=>typeof x==="string"):[]);}catch{return new Set();}}
+const favoriteIds=readIdSet("itpinkclub-favorites");
+const watchIds=readIdSet("itpinkclub-restock-watch");
+function persistIds(key,set){try{localStorage.setItem(key,JSON.stringify([...set]));}catch{}}
+function refreshFavoriteButtons(){
+  const count=document.querySelector("#ipc-favorite-count");if(count)count.textContent=String(favoriteIds.size);
+  document.querySelectorAll("[data-ipc-favorite]").forEach(btn=>{const saved=favoriteIds.has(btn.dataset.ipcFavorite);btn.textContent=saved?"♥ Salvo":"♡ Favoritar";btn.setAttribute("aria-pressed",String(saved));});
+}
+function favoriteButton(p,after){
+  const btn=el("button","ipc-favorite-button");btn.type="button";btn.dataset.ipcFavorite=p.id;
+  function paint(){const saved=favoriteIds.has(p.id);btn.textContent=saved?"♥ Salvo":"♡ Favoritar";btn.setAttribute("aria-pressed",String(saved));}
+  btn.addEventListener("click",()=>{if(favoriteIds.has(p.id))favoriteIds.delete(p.id);else favoriteIds.add(p.id);persistIds("itpinkclub-favorites",favoriteIds);paint();refreshFavoriteButtons();if(after)after();});
+  paint();return btn;
+}
+function watchButton(p){
+  const box=el("div","ipc-watch-box");const btn=el("button","ipc-favorite-button");btn.type="button";
+  const message=el("p","ipc-detail-delivery","O acompanhamento funciona neste navegador ao visitar a loja. Não envia e-mail nem WhatsApp.");
+  function paint(){const saved=watchIds.has(p.id);btn.textContent=saved?"✓ Acompanhando disponibilidade":"Avise-me quando voltar (neste navegador)";btn.setAttribute("aria-pressed",String(saved));}
+  btn.addEventListener("click",()=>{if(watchIds.has(p.id))watchIds.delete(p.id);else watchIds.add(p.id);persistIds("itpinkclub-restock-watch",watchIds);paint();});paint();box.append(btn,message);return box;
+}
+function showRestockNotices(){
+  refreshFavoriteButtons();
+  const ready=produtos.filter(p=>p.ativo!==false&&p.preco>0&&p.estoque>0&&watchIds.has(p.id));
+  if(!ready.length)return;
+  const existing=document.querySelector("#ipc-restock-notice");if(existing)existing.remove();
+  const banner=el("aside","ipc-restock-notice");banner.id="ipc-restock-notice";banner.setAttribute("role","status");
+  banner.append(el("strong","","Seus favoritos voltaram ao estoque: "));
+  for(const p of ready){const link=el("a","",p.nome);link.href=productHref(p);banner.append(link);}
+  const close=el("button","","Dispensar");close.type="button";close.addEventListener("click",()=>{ready.forEach(p=>watchIds.delete(p.id));persistIds("itpinkclub-restock-watch",watchIds);banner.remove();});banner.append(close);
+  document.querySelector(".site-header").after(banner);
+}
+function productShipping(p,qty){
+  const panel=el("details","ipc-detail-care ipc-product-shipping");panel.open=true;
+  panel.append(el("summary","","Calcular frete e prazo (teste)"));
+  const controls=el("div","ipc-product-shipping-controls");
+  const cep=el("input","");cep.type="text";cep.inputMode="numeric";cep.maxLength=9;cep.placeholder="00000-000";cep.setAttribute("aria-label","CEP de entrega");
+  const btn=el("button","","Calcular");btn.type="button";
+  const result=el("div","ipc-product-shipping-result");result.setAttribute("role","status");
+  let version=0;
+  const reset=()=>{version++;result.textContent="";};
+  cep.addEventListener("input",reset);qty.addEventListener("input",reset);
+  btn.addEventListener("click",async()=>{
+    const postal=cep.value.replace(/\D/g,""),quantity=Number(qty.value);
+    if(!/^\d{8}$/.test(postal)){result.textContent="Informe um CEP válido.";return;}
+    if(!Number.isInteger(quantity)||quantity<1||quantity>Math.min(20,p.estoque)){result.textContent="Confira a quantidade (máximo de 20 por produto).";return;}
+    const current=++version;btn.disabled=true;result.textContent="Consultando o Melhor Envio...";
+    try{
+      const response=await fetch("/api/checkout/shipping-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cep:postal,items:[{id:p.id,quantity}]})});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||!Array.isArray(data.rates))throw new Error(data.error||"Cotação disponível na versão de testes da Vercel.");
+      if(current!==version)return;
+      result.replaceChildren();
+      if(!data.rates.length){result.textContent="Nenhuma opção de entrega disponível.";return;}
+      for(const rate of data.rates){const row=el("p","");row.textContent=[rate.company,rate.name,formatarDinheiro(rate.price),rate.days?rate.days+" dias úteis":""].filter(Boolean).join(" — ");result.append(row);}
+      result.append(el("small","",data.provisional?"Simulação com medidas provisórias.":"Cotação de teste para este produto."));
+    }catch(e){if(current===version)result.textContent=e.message||"Não foi possível calcular o frete.";}finally{btn.disabled=false;}
+  });
+  controls.append(cep,btn);panel.append(controls,result);return panel;
+}
+refreshFavoriteButtons();
+
 function renderCategory(){
   const title=categoryLabels[categoryKey];
   if(!title){detailPage.append(el("h1","","Categoria não encontrada"));return;}
@@ -81,7 +143,7 @@ function renderCategory(){
   });
   const back=detailPage.querySelector(".ipc-detail-back");if(back){back.textContent="← Voltar ao início";back.href=homeHref("#inicio");}
   const head=el("div","ipc-category-heading");head.append(el("p","ipc-detail-kicker","COLEÇÃO IT PINK CLUB"),el("h1","",title));
-  const all=produtos.filter(p=>p.ativo!==false&&matchesCategory(p,categoryKey)&&p.preco>0);
+  const all=produtos.filter(p=>p.ativo!==false&&(categoryKey==="favoritos"||matchesCategory(p,categoryKey))&&p.preco>0);
   const tools=el("div","ipc-category-tools");
   const search=el("input","");search.type="search";search.placeholder="Buscar nesta categoria";search.setAttribute("aria-label","Buscar nesta categoria");
   const sort=el("select","");sort.setAttribute("aria-label","Ordenar produtos");
@@ -91,11 +153,11 @@ function renderCategory(){
   const grid=el("div","ipc-category-grid");
   function update(){
     const term=search.value.trim().toLocaleLowerCase("pt-BR");
-    const list=all.filter(p=>(p.nome+" "+p.descricao+" "+(p.atributos?.aroma||"")).toLocaleLowerCase("pt-BR").includes(term));
+    const list=all.filter(p=>matchesCategory(p,categoryKey)).filter(p=>(p.nome+" "+p.descricao+" "+(p.atributos?.aroma||"")).toLocaleLowerCase("pt-BR").includes(term));
     list.sort((a,b)=>sort.value==="low"?a.preco-b.preco:sort.value==="high"?b.preco-a.preco:sort.value==="name"?a.nome.localeCompare(b.nome,"pt-BR"):Number(b.destaque)-Number(a.destaque));
     count.textContent=list.length+" "+(list.length===1?"produto":"produtos");
     grid.replaceChildren();
-    if(!list.length){grid.append(el("p","ipc-category-empty",term?"Nenhum produto corresponde à busca.":"Em breve, novos produtos nesta categoria."));return;}
+    if(!list.length){grid.append(el("p","ipc-category-empty",term?"Nenhum produto corresponde à busca.":categoryKey==="favoritos"?"Salve seus produtos preferidos para encontrá-los aqui.":"Em breve, novos produtos nesta categoria."));return;}
     for(const p of list){
       const card=el("article","ipc-category-product");
       const link=el("a","ipc-category-photo");link.href=productHref(p);link.append(productPhoto(p));
@@ -103,7 +165,7 @@ function renderCategory(){
       const price=el("strong","",formatarDinheiro(p.preco));
       const status=el("p","ipc-detail-stock",p.estoque>0?"Disponível":"Esgotado");
       const btn=el("a","ipc-category-view","Ver produto");btn.href=productHref(p);
-      card.append(link,name,price,status,btn);grid.append(card);
+      card.append(link,name,price,status,btn,favoriteButton(p,categoryKey==="favoritos"?update:null));grid.append(card);
     }
   }
   search.addEventListener("input",update);sort.addEventListener("change",update);
@@ -159,7 +221,7 @@ function renderDetail(error=false){
   info.append(eyebrow,title);
   if(aroma)info.append(el("p","ipc-detail-aroma","Fragrância: "+aroma));
   info.append(price,availability,desc);
-  const specs=el("dl","ipc-detail-specs");for(const [key,label] of Object.entries({peso:"Conteúdo",tamanho:"Tamanho",embalagem:"Recipiente",tipo:"Ocasião",itens:"Itens inclusos",personalizacao:"Personalização",quantidadeMinima:"Quantidade mínima"})){const val=p.atributos?.[key];if(val){specs.append(el("dt","",label),el("dd","",String(val)));}}if(specs.children.length)info.append(specs);
+  const specs=el("dl","ipc-detail-specs");for(const [key,label] of Object.entries({peso:"Conteúdo",composicao:"Composição",tempoQueima:"Tempo de queima",tamanho:"Tamanho",embalagem:"Recipiente",tipo:"Ocasião",itens:"Itens inclusos",personalizacao:"Personalização",quantidadeMinima:"Quantidade mínima"})){const val=p.atributos?.[key];if(val){specs.append(el("dt","",label),el("dd","",String(val)));}}if(specs.children.length)info.append(specs);
   const purchase=el("div","ipc-detail-purchase");
   const qtyLabel=el("label","ipc-detail-qty","Quantidade");
   const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(Math.max(1,Math.floor(p.estoque||0)));qty.step="1";qty.value="1";qtyLabel.append(qty);
@@ -175,7 +237,13 @@ function renderDetail(error=false){
     salvarCarrinho();feedback.textContent="Produto adicionado ao carrinho.";carrinhoDialog.showModal();
   });
   purchase.append(qtyLabel,add);info.append(purchase,feedback);
-  info.append(el("p","ipc-detail-delivery","Frete e prazo de entrega consultados no checkout."));
+  const actions=el("div","ipc-product-actions");
+  if(p.id)actions.append(favoriteButton(p));
+  const share=el("a","ipc-product-share","Compartilhar pelo WhatsApp");share.href="https://wa.me/?text="+encodeURIComponent(p.nome+" | It Pink Club "+new URL(productHref(p),location.href).href);share.target="_blank";share.rel="noopener noreferrer";actions.append(share);info.append(actions);
+  if(available)info.append(productShipping(p,qty));
+  else if(p.id)info.append(watchButton(p));
+  info.append(el("p","ipc-detail-delivery","O frete final será recalculado no checkout."));
+  const reviews=el("details","ipc-detail-care");reviews.append(el("summary","","Avaliações de clientes"),el("p","","Ainda não há avaliações publicadas."));info.append(reviews);
   if(p.categoria==="velas"){
     const care=el("details","ipc-detail-care");care.append(el("summary","","Cuidados com sua vela"),el("p","","Use sobre uma superfície estável e resistente ao calor. Nunca deixe a vela acesa sem supervisão. Mantenha longe de crianças, animais e materiais inflamáveis."));info.append(care);
   }
@@ -275,6 +343,7 @@ function renderizarProdutos() {
     const detailsLink=el("a","ipc-card-detail-link","Ver detalhes");detailsLink.href=productHref(produto);detailsLink.setAttribute("aria-label","Ver detalhes de "+produto.nome);
     const photoLink=el("a","ipc-card-photo-link");photoLink.href=productHref(produto);photoLink.setAttribute("aria-label","Ver "+produto.nome);photoLink.append(imagem);
     conteudo.append(categoria, titulo, descricao, preco, detailsLink, adicionar);
+    if(produto.id)conteudo.append(favoriteButton(produto));
     card.append(photoLink, conteudo);
     fragmento.append(card);
   });
@@ -638,6 +707,7 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   renderizarProdutos();
   renderizarCarrinho();
   renderDetail();
+  showRestockNotices();
 }, (erro) => {
   renderDetail(true);
   console.error("Não foi possível carregar os produtos do catálogo.", erro);

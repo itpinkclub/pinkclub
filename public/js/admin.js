@@ -89,7 +89,7 @@ function dadosPublicos(produto) {
     preco: Number(produto.preco || 0),
     imagem: produto.imagem || "",
     fotos: Array.isArray(produto.fotos)?produto.fotos.slice(0,5):[],
-    atributos: Object.fromEntries(["aroma","peso","tamanho","embalagem","tipo","quantidadeMinima","itens","personalizacao"].filter(k=>produto.atributos?.[k]!=null).map(k=>[k,produto.atributos[k]])),
+    atributos: Object.fromEntries(["aroma","peso","tamanho","embalagem","tipo","quantidadeMinima","itens","personalizacao","composicao","tempoQueima"].filter(k=>produto.atributos?.[k]!=null).map(k=>[k,produto.atributos[k]])),
     estoque: Math.max(0, Number(produto.estoque || 0)),
     embalagemFrete: produto.embalagemFrete || null,
     destaque: produto.destaque === true,
@@ -131,6 +131,7 @@ function editar(p) {
   $("#frete-comprimento").value = pacote.length ?? "";
   const a = p.atributos || {};
   $("#aroma").value = a.aroma || ""; $("#peso").value = a.peso || ""; $("#tamanho").value = a.tamanho || "";
+  $("#composicao").value=a.composicao||"";$("#tempo-queima").value=a.tempoQueima||"";
   $("#embalagem").value = a.embalagem || ""; $("#tipo").value = a.tipo || ""; $("#quantidade-minima").value = a.quantidadeMinima || "";
   $("#itens").value = a.itens || ""; $("#personalizacao").value = a.personalizacao || "";
   $("#destaque").checked = p.destaque === true; $("#ativo").checked = p.ativo !== false;
@@ -181,7 +182,7 @@ form.addEventListener("submit", async e => {
       nome: valorTexto("#nome"), categoria: $("#categoria").value, sku: valorTexto("#sku"),
       descricao: valorTexto("#descricao"), preco, custo, estoque, estoqueMinimo,
       atributos: {
-        aroma: valorTexto("#aroma"), peso: valorTexto("#peso"), tamanho: valorTexto("#tamanho"),
+        aroma: valorTexto("#aroma"), peso: valorTexto("#peso"), tamanho: valorTexto("#tamanho"), composicao: valorTexto("#composicao"), tempoQueima: valorTexto("#tempo-queima"),
         embalagem: valorTexto("#embalagem"), tipo: valorTexto("#tipo"),
         quantidadeMinima: $("#quantidade-minima").value ? Math.max(1, numero("#quantidade-minima")) : null,
         itens: valorTexto("#itens"), personalizacao: valorTexto("#personalizacao")
