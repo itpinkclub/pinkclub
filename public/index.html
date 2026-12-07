@@ -39,10 +39,10 @@
         <a class="header-placeholder" href="#contato" aria-label="Fale com a It Pink Club">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21c0-4 3-7 7-7s7 3 7 7"></path></svg>
         </a>
-        <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2.4-8H6"></path><circle cx="9" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
+        <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l2 15H3L5 7Z M8 10V6a4 4 0 0 1 8 0v4"></path></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
       </div>
     </div>
-    <nav class="primary-nav" id="primary-nav" aria-label="Navegação principal">
+    <nav hidden class="primary-nav" id="primary-nav" aria-label="Navegação principal">
       <a href="#inicio" class="nav-current">Início</a>
       <a href="#colecao">Velas</a>
       <a href="#categorias">Sabonetes</a>
@@ -53,8 +53,8 @@
   </header>
 
   <main id="conteudo">
-    <section class="original-hero-banner" aria-label="It Pink Club — banner principal">
-  <img src="/assets/banner-itpink.png" alt="Banner original It Pink Club com vela aromática, morangos, macarons, flores e chamada para conhecer a coleção" fetchpriority="high">
+    <section class="original-hero-banner" aria-label="It Pink Club — banner principal"><a href="#colecao" aria-label="Conheça nossa coleção">
+  <img src="/assets/banner-itpink.png" alt="Banner original It Pink Club com vela aromática, morangos, macarons, flores e chamada para conhecer a coleção" fetchpriority="high"></a>
 </section>
 
     <nav class="category-strip category-cards" id="categorias" aria-label="Categorias">
@@ -106,10 +106,10 @@
     </section>
 
     <section class="benefits-strip" id="corporativo" aria-label="Benefícios It Pink Club">
-      <div><span aria-hidden="true">◇</span><p>Qualidade Artesanal<br>em Cada Detalhe</p></div>
-      <div><span aria-hidden="true">♧</span><p>Ingredientes<br>Selecionados</p></div>
-      <div><span aria-hidden="true">▣</span><p>Compra Segura</p></div>
-      <div><span aria-hidden="true">↗</span><p>Entrega para<br>todo o Brasil</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-5h10l4 5-9 13L3 8Zm0 0h18M7 3l5 18 5-18"/></svg><p>Qualidade Artesanal<br>em Cada Detalhe</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21C9 15 14 10 20 3M6 17C1 7 12 3 21 2c0 10-5 20-15 15Z"/></svg><p>Ingredientes<br>Selecionados</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V6a5 5 0 0 1 10 0v4M12 15v3"/></svg><p>Compra Segura</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h13v13H2zM15 8h4l3 4v5h-7M2 8h6M2 12h4"/><circle cx="6" cy="18" r="2" fill="#fbefe7"/><circle cx="18" cy="18" r="2" fill="#fbefe7"/></svg><p>Entrega para<br>todo o Brasil</p></div>
     </section>
     
   </main>
@@ -142,7 +142,7 @@
 
   <footer class="site-footer" id="contato">
     <div class="footer-main">
-      <a class="footer-logo" href="#inicio" aria-label="It Pink Club — início"><span class="footer-lotus" aria-hidden="true">✿</span><span>It Pink Club</span><small>AROMAS QUE ENCANTAM</small></a>
+      <a class="footer-logo" href="#inicio" aria-label="It Pink Club — início"><span class="footer-lotus" aria-hidden="true"><svg viewBox="0 0 100 36"><path d="M50 31C40 21 39 10 50 3C61 10 60 21 50 31Z"/><path d="M49 31C37 24 27 15 32 7C42 8 48 17 49 31Z"/><path d="M51 31C63 24 73 15 68 7C58 8 52 17 51 31Z"/><path d="M48 31C31 29 17 22 18 14C29 12 41 20 48 31Z"/><path d="M52 31C69 29 83 22 82 14C71 12 59 20 52 31Z"/><path d="M35 32Q50 35 65 32"/></svg></span><span>It Pink Club</span><small>AROMAS QUE ENCANTAM</small></a>
       <div class="footer-newsletter">
         <p>Receba novidades, lançamentos e ofertas exclusivas!</p>
         <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Obrigada!';"><input type="email" placeholder="Seu e-mail" aria-label="Seu e-mail" required><button type="submit">Inscrever-se</button></form>
