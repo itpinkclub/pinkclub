@@ -1,9 +1,14 @@
 name: It Pink Club Preview
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - itpinkclub-homepage-visual-test
+
+concurrency:
+  group: itpinkclub-pages-preview
+  cancel-in-progress: false
 
 permissions:
   contents: read
