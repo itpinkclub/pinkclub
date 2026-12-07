@@ -1,5 +1,5 @@
 const { getAdminDb } = require("./firebase-admin");
-const { getAccessToken } = require("../melhor-envio/client");
+const { getAccessToken } = require("../../lib/melhor-envio/client");
 const money = v => Math.round(Number(v)*100)/100;
 const shippingSandbox = () => process.env.ITPINK_SANDBOX_CHECKOUT === "enabled" && process.env.VERCEL_ENV !== "production" && (!process.env.VERCEL_GIT_COMMIT_REF || process.env.VERCEL_GIT_COMMIT_REF === "itpinkclub-homepage-visual-test");
 const sandbox = () => shippingSandbox() && /^TEST-/.test(process.env.MERCADO_PAGO_ACCESS_TOKEN || "");

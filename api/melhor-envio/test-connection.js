@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const { getAccessToken } = require("./client");
+const { getAccessToken } = require("../../lib/melhor-envio/client");
 
 const API = "https://sandbox.melhorenvio.com.br";
 

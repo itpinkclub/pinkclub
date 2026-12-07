@@ -1,5 +1,5 @@
 const crypto = require("node:crypto");
-const { saveTokens } = require("./token-store");
+const { saveTokens } = require("../../lib/melhor-envio/token-store");
 
 const CALLBACK = "https://pinkclub-git-itpinkclub-homepa-418010-itpinkclub-7968s-projects.vercel.app/api/melhor-envio/callback";
 const API = "https://sandbox.melhorenvio.com.br";
