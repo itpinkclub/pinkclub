@@ -1,4 +1,4 @@
-import { customerAuth as auth } from "./firebase.js";
+import { customerAuth as auth } from "./firebase.js?v=conta-31";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, signOut, browserSessionPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const $=id=>document.getElementById(id);
 const dialog=$("ipc-account-dialog"), form=$("ipc-account-form"), status=$("ipc-account-status"), guest=$("ipc-account-guest"), member=$("ipc-account-member");
@@ -10,10 +10,10 @@ function setMode(next){
   mode=next;
   for(const btn of dialog.querySelectorAll("[data-account-mode]"))btn.setAttribute("aria-pressed",String(btn.dataset.accountMode===mode));
   const signup=mode==="signup", recovering=mode==="reset";
-  $("ipc-account-name-label").hidden=!signup;form.elements.name.required=signup;
-  $("ipc-account-password-label").hidden=recovering;form.elements.password.required=!recovering;form.elements.password.disabled=recovering;
-  form.elements.password.autocomplete=signup?"new-password":"current-password";
-  form.elements.password.value="";
+  $("ipc-account-name-label").hidden=!signup;form.elements.namedItem("name").required=signup;
+  $("ipc-account-password-label").hidden=recovering;form.elements.namedItem("password").required=!recovering;form.elements.namedItem("password").disabled=recovering;
+  form.elements.namedItem("password").autocomplete=signup?"new-password":"current-password";
+  form.elements.namedItem("password").value="";
   submit.textContent=signup?"Criar minha conta":recovering?"Enviar link de recuperação":"Entrar";
   reset.textContent=recovering?"Voltar para entrar":"Esqueci minha senha";
   say("");
@@ -30,10 +30,10 @@ function render(){
   }
 }
 function open(){if(!dialog.open)dialog.showModal();if(!ready)say("Carregando sua conta...");else say("");render();}
-opener.addEventListener("click",e=>{e.preventDefault();open();});
-dialog.querySelector(".ipc-account-close").addEventListener("click",()=>dialog.close());
+
+
 dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
-dialog.addEventListener("close",()=>{form.elements.password.value="";if(new URLSearchParams(location.search).has("conta")){const url=new URL(location.href);url.searchParams.delete("conta");history.replaceState(null,"",url);}});
+dialog.addEventListener("close",()=>{form.elements.namedItem("password").value="";if(new URLSearchParams(location.search).has("conta")){const url=new URL(location.href);url.searchParams.delete("conta");history.replaceState(null,"",url);}});
 for(const btn of dialog.querySelectorAll("[data-account-mode]"))btn.addEventListener("click",()=>{if(!busy)setMode(btn.dataset.accountMode);});
 reset.addEventListener("click",()=>{if(!busy)setMode(mode==="reset"?"login":"reset");});
 function errorMessage(e){
@@ -50,7 +50,7 @@ function errorMessage(e){
 }
 form.addEventListener("submit",async e=>{
   e.preventDefault();if(busy||!ready)return;
-  const email=form.elements.email.value.trim(),password=form.elements.password.value,name=form.elements.name.value.trim();
+  const email=form.elements.namedItem("email").value.trim(),password=form.elements.namedItem("password").value,name=form.elements.name.value.trim();
   setBusy(true);say("Processando...");
   try{
     if(mode==="reset"){try{await sendPasswordResetEmail(auth,email);}catch(e){if(e.code!=="auth/user-not-found")throw e;}say("Se existir uma conta para esse e-mail, você receberá instruções para recuperar a senha.");}
@@ -60,13 +60,14 @@ form.addEventListener("submit",async e=>{
       user=result.user;render();
       try{await sendEmailVerification(result.user);say("Conta criada! Confira sua caixa de entrada para verificar o e-mail.");}catch{say("Conta criada. Use o botão de verificação para tentar enviar o e-mail novamente.");}
     }else{await signInWithEmailAndPassword(auth,email,password);say("Você entrou na sua conta.");}
-  }catch(e){say(errorMessage(e));}finally{form.elements.password.value="";setBusy(false);}
+  }catch(e){say(errorMessage(e));}finally{form.elements.namedItem("password").value="";setBusy(false);}
 });
 verify.addEventListener("click",async()=>{if(!user||busy)return;setBusy(true);try{await sendEmailVerification(user);say("E-mail de verificação enviado. Confira sua caixa de entrada.");}catch(e){say(errorMessage(e));}finally{setBusy(false);}});
 logout.addEventListener("click",async()=>{if(busy)return;setBusy(true);try{await signOut(auth);form.reset();setMode("login");say("Você saiu da conta.");}catch(e){say(errorMessage(e));}finally{setBusy(false);}});
+setMode("login");
+say("Carregando sua conta...");
 try{
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,current=>{user=current;ready=true;if(status.textContent==="Carregando sua conta...")say("");render();},()=>say("Não foi possível carregar a conta."));
 }catch{say("Não foi possível iniciar a sessão neste navegador.");}
-setMode("login");
-if(new URLSearchParams(location.search).has("conta"))open();
+

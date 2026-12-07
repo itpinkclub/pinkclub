@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=conta-30">
+  <link rel="stylesheet" href="css/style.css?v=conta-31">
 <style>
 body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
 body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
@@ -328,6 +328,15 @@ body .site-footer .footer-botanical{display:none!important}
     </div>
   </dialog>
   <script type="module" src="js/homepage-preview.js?v=cep-auto-22"></script>
-  <script type="module" src="js/customer-account.js?v=1"></script>
+  <script>
+  (() => {
+    const trigger=document.getElementById("ipc-account-open"), dialog=document.getElementById("ipc-account-dialog"), status=document.getElementById("ipc-account-status");
+    trigger.addEventListener("click",event=>{event.preventDefault();if(!dialog.open)dialog.showModal();});
+    dialog.querySelector(".ipc-account-close").addEventListener("click",()=>dialog.close());
+    status.textContent="Carregando sua conta...";
+    if(new URLSearchParams(location.search).has("conta")&&!dialog.open)dialog.showModal();
+    import("./js/customer-account.js?v=2").catch(()=>{status.textContent="Não foi possível carregar o acesso à conta. Atualize a página ou tente outro navegador.";});
+  })();
+  </script>
 </body>
 </html>
