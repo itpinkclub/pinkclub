@@ -2632,3 +2632,12 @@ body .site-footer .footer-lotus .ipc-lotus-image{width:100%;aspect-ratio:1.5;col
 /* Packaging-inspired script wordmark */
 .site-header .logo-name,.footer-logo>span:not(.footer-lotus){white-space:nowrap}
 .site-header .logo-name .ipc-club-script,.site-footer .footer-logo .ipc-club-script{font-family:"Pinyon Script","Snell Roundhand","Segoe Script",cursive!important;font-weight:400!important;font-style:normal!important;font-size:1.15em;letter-spacing:0;line-height:.85;display:inline-block;vertical-align:-.045em;padding-right:.04em}
+
+/* Two-line packaging-inspired brand signature. */
+body .site-header .logo .logo-name{display:flex;flex-direction:column;align-items:center;gap:0;font-family:"Cormorant Garamond",Georgia,serif!important;font-weight:600!important;letter-spacing:-.035em;line-height:.9;font-size:clamp(29px,2.7vw,38px)!important}
+body .site-header .logo-name .ipc-pink-line,.site-footer .ipc-footer-wordmark .ipc-pink-line{display:block;white-space:nowrap}
+body .site-header .logo-name .ipc-club-script,.site-footer .footer-logo .ipc-club-script{display:block;font-size:1.18em;line-height:.85;letter-spacing:0;vertical-align:baseline;padding:0 .08em .08em;margin-top:-.035em}
+body .site-header .logo-caption{margin-top:4px;font-size:8px;letter-spacing:.16em}
+body .site-footer .footer-logo .ipc-footer-wordmark{display:flex;flex-direction:column;align-items:center;justify-self:start;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:.9;letter-spacing:-.035em}
+body .site-footer .footer-logo .ipc-footer-wordmark .ipc-club-script{text-align:center!important}
+@media(max-width:760px){body .site-header .logo .logo-name{font-size:26px!important}body .site-header .logo-caption{font-size:6px;letter-spacing:.12em}}
