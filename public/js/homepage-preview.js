@@ -563,9 +563,9 @@ function displayPixDetails(data) {
 async function consultPixStatus() {
   if (!pixOrderId) return;
   try {
-    const response = await fetch("/api/checkout/create-preference", {
+    const response = await fetch("/api/checkout/asaas", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ action: "pix_status", order_id: pixOrderId })
+      body: JSON.stringify({ action: "payment_status", order_id: pixOrderId })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar o Pix.");
@@ -613,7 +613,7 @@ async function createPixPayment(payload) {
   pixPaymentCode.hidden = true;
   pixPaymentCopy.hidden = true;
   pixPaymentRetry.disabled = false;
-  const response = await fetch("/api/checkout/create-preference", {
+  const response = await fetch("/api/checkout/asaas", {
     method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ ...payload, action: "pix_create" })
   });
@@ -648,9 +648,9 @@ checkoutForm.addEventListener("submit", async evento => {
       checkoutMessage.textContent = "";
       return;
     }
-    const response = await fetch("/api/checkout/create-preference", {
+    const response = await fetch("/api/checkout/asaas", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ ...payload, action: "card_create" })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
@@ -672,7 +672,7 @@ checkoutForm.addEventListener("submit", async evento => {
 });
 checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => {
   input.addEventListener("change", () => {
-    checkoutSubmit.textContent = input.value === "pix" ? "Gerar Pix" : "Ir para o Mercado Pago";
+    checkoutSubmit.textContent = input.value === "pix" ? "Gerar Pix" : "Ir para o pagamento com cartão";
     checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
     if (input.value === "card") pixPaymentPanel.hidden = true;
   });
