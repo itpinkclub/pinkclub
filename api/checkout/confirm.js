@@ -1,4 +1,4 @@
-const { getAdminDb } = require("../_lib/firebase-admin");
+const { getAdminDb } = require("../../lib/shared/firebase-admin");
 
 const MP_API = "https://api.mercadopago.com";
 const ORDERS = "itpinkclub_pedidos_sandbox";

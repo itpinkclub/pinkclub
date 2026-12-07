@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
-const { quote, sandbox } = require("../_lib/shipping");
-const { getAdminDb } = require("../_lib/firebase-admin");
+const { quote, sandbox } = require("../../lib/shared/shipping");
+const { getAdminDb } = require("../../lib/shared/firebase-admin");
 
 const MP_API = "https://api.mercadopago.com";
 const CATALOG = "itpinkclub_catalogo";

@@ -1,4 +1,4 @@
-const { getAdminDb } = require("../_lib/firebase-admin");
+const { getAdminDb } = require("../../lib/shared/firebase-admin");
 const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
 const adminUid = "WMp3gvu3zuegZLDAuqTPLQUDVJ62";

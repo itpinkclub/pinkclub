@@ -1,4 +1,4 @@
-const {getAdminDb}=require("../_lib/firebase-admin");
+const {getAdminDb}=require("../../lib/shared/firebase-admin");
 const {getAuth}=require("firebase-admin/auth");
 module.exports=async(req,res)=>{
 res.setHeader("Cache-Control","no-store");
