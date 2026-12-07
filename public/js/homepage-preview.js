@@ -18,6 +18,14 @@ const checkoutDialog = document.querySelector("#checkout-dialog");
 const checkoutForm = document.querySelector("#checkout-form");
 const checkoutMessage = document.querySelector("#checkout-message");
 const checkoutSubmit = document.querySelector("#checkout-submit");
+const pixPaymentPanel = document.querySelector("#checkout-pix-payment");
+const pixPaymentStatus = document.querySelector("#checkout-pix-status");
+const pixPaymentImage = document.querySelector("#checkout-pix-image");
+const pixPaymentCode = document.querySelector("#checkout-pix-code");
+const pixPaymentCopy = document.querySelector("#checkout-pix-copy");
+const pixPaymentRetry = document.querySelector("#checkout-pix-retry");
+let pixOrderId = "";
+let pixPollTimer = null;
 const formatarDinheiro = (valor) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CATEGORIAS = Object.freeze({
@@ -529,29 +537,133 @@ document.querySelector("#carrinho-finalizar").addEventListener("click", () => {
 checkoutDialog.addEventListener("close",()=>{cancelCepRequests();resetShipping();});
 document.querySelector("#checkout-fechar").addEventListener("click", () => checkoutDialog.close());
 checkoutDialog.addEventListener("click", evento => { if (evento.target === checkoutDialog) checkoutDialog.close(); });
+function pixPayload(formData, selected) {
+  return {
+    items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })),
+    buyer: { name: formData.get("name"), email: formData.get("email"), phone: formData.get("phone") },
+    address: Object.fromEntries(["street","number","complement","district","city","state"].map(key => [key, formData.get(key)])),
+    shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal }
+  };
+}
+function displayPixDetails(data) {
+  if (data.qr_code_base64) {
+    pixPaymentImage.src = "data:image/jpeg;base64," + data.qr_code_base64;
+    pixPaymentImage.hidden = false;
+  }
+  if (data.qr_code) {
+    pixPaymentCode.value = data.qr_code;
+    pixPaymentCode.hidden = false;
+    pixPaymentCopy.hidden = false;
+  }
+  if (data.ticket_url) {
+    pixPaymentRetry.dataset.ticketUrl = data.ticket_url;
+  }
+}
+async function consultPixStatus() {
+  if (!pixOrderId) return;
+  try {
+    const response = await fetch("/api/checkout/pix-status", {
+      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ order_id: pixOrderId })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Não foi possível consultar o Pix.");
+    displayPixDetails(data);
+    if (data.status === "approved") {
+      pixPaymentStatus.textContent = "Pix confirmado! Seu pedido de teste foi aprovado. ♡";
+      checkoutMessage.textContent = "Pagamento confirmado com sucesso.";
+      checkoutSubmit.textContent = "Pagamento aprovado";
+      pixPaymentRetry.disabled = true;
+      sessionStorage.removeItem("itpinkclub-pix-order");
+      return;
+    }
+    if (["failed","canceled","refunded","charged_back"].includes(data.status)) {
+      pixPaymentStatus.textContent = data.message || "Este Pix não está mais disponível.";
+      checkoutSubmit.disabled = false;
+      checkoutSubmit.textContent = "Tentar outro pagamento";
+      return;
+    }
+    pixPaymentStatus.textContent = data.qr_code ? "Aguardando o pagamento. Assim que o Mercado Pago confirmar, atualizaremos o pedido aqui." : "Gerando o QR Code Pix. Aguarde um instante...";
+    pixPollTimer = window.setTimeout(consultPixStatus, 7000);
+  } catch (error) {
+    pixPaymentStatus.textContent = error.message || "Não foi possível consultar o Pix. Tente novamente.";
+    pixPollTimer = window.setTimeout(consultPixStatus, 12000);
+  }
+}
+async function createPixPayment(payload) {
+  pixPaymentPanel.hidden = false;
+  pixPaymentStatus.textContent = "Gerando seu Pix de teste...";
+  pixPaymentImage.hidden = true;
+  pixPaymentCode.hidden = true;
+  pixPaymentCopy.hidden = true;
+  pixPaymentRetry.disabled = false;
+  const response = await fetch("/api/checkout/create-pix", {
+    method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.order_id) throw new Error(data.error || "Não foi possível gerar o Pix.");
+  pixOrderId = data.order_id;
+  sessionStorage.setItem("itpinkclub-pix-order", pixOrderId);
+  displayPixDetails(data);
+  pixPaymentStatus.textContent = data.qr_code ? "Escaneie o QR Code ou copie o código Pix. Aguardando confirmação." : "Pix criado. Buscando o QR Code...";
+  checkoutSubmit.textContent = "Aguardando pagamento Pix...";
+  await consultPixStatus();
+}
 checkoutForm.addEventListener("submit", async evento => {
   evento.preventDefault();
   if (!carrinho.length) { checkoutMessage.textContent = "Seu carrinho está vazio."; return; }
-  const selected=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
-  if(!selected||shippingQuote.cep!==cepInput.value.replace(/\D/g,"")||shippingQuote.itemsKey!==JSON.stringify(checkoutItems())){resetShipping();checkoutMessage.textContent="Calcule novamente o frete.";return;}
+  const selected = shippingQuote?.rates.find(r => r.id === rateSelect.value);
+  if (!selected || shippingQuote.cep !== cepInput.value.replace(/\D/g, "") || shippingQuote.itemsKey !== JSON.stringify(checkoutItems())) {
+    resetShipping(); checkoutMessage.textContent = "Calcule novamente o frete."; return;
+  }
   checkoutSubmit.disabled = true;
   checkoutSubmit.textContent = "Preparando pagamento...";
   checkoutMessage.textContent = "Conferindo preços e estoque da loja...";
   try {
     const formData = new FormData(checkoutForm);
+    const payload = pixPayload(formData, selected);
+    const method = checkoutForm.querySelector('input[name="payment_method"]:checked')?.value || "card";
+    if (method === "pix") {
+      if (pixPollTimer) window.clearTimeout(pixPollTimer);
+      await createPixPayment(payload);
+      checkoutMessage.textContent = "";
+      return;
+    }
     const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })), buyer: { name: formData.get("name"), email: formData.get("email"), phone: formData.get("phone") }, address: Object.fromEntries(["street","number","complement","district","city","state"].map(key=>[key,formData.get(key)])), shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal } })
+      body: JSON.stringify(payload)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
     window.location.assign(data.checkout_url);
   } catch (erro) {
     checkoutMessage.textContent = erro.message || "Não foi possível iniciar o pagamento.";
-    checkoutSubmit.disabled = !shippingQuote?.rates.some(r=>r.id===rateSelect.value);
+    checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
     checkoutSubmit.textContent = "Tentar novamente";
   }
 });
+checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => {
+  input.addEventListener("change", () => {
+    checkoutSubmit.textContent = input.value === "pix" ? "Gerar Pix" : "Ir para o Mercado Pago";
+    checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
+    if (input.value === "card") pixPaymentPanel.hidden = true;
+  });
+});
+pixPaymentCopy.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(pixPaymentCode.value);
+    pixPaymentCopy.textContent = "Código copiado!";
+  } catch {
+    pixPaymentCode.focus(); pixPaymentCode.select();
+    pixPaymentStatus.textContent = "Selecione e copie o código Pix manualmente.";
+  }
+});
+pixPaymentRetry.addEventListener("click", () => {
+  if (pixPollTimer) window.clearTimeout(pixPollTimer);
+  consultPixStatus();
+});
+
 async function confirmarRetornoCheckout() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("checkout") !== "return") return;
