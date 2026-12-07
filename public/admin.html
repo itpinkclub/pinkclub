@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
-</head>
+<style>
+#painel:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}.admin-shell:has(#painel:not([hidden])){max-width:1600px}.ipc-nav{position:sticky;top:20px;align-self:start;background:white;border:1px solid #efdde4;border-radius:18px;padding:16px;display:grid;gap:5px}.ipc-nav img{width:44px;margin:auto}.ipc-nav button{background:transparent;color:#805064;text-align:left;border:0;border-radius:9px;padding:10px;font-size:13px}.ipc-nav button[aria-current=true]{background:#f8e3e9;color:#934e65}.ipc-main{min-width:0}.ipc-section[hidden]{display:none!important}.ipc-notice{padding:24px;background:white;border-radius:16px;margin-top:18px}.ipc-nav-toggle{display:none}@media(max-width:760px){#painel:not([hidden]){grid-template-columns:1fr;gap:12px}.ipc-nav{position:static}.ipc-nav-toggle{display:block}.ipc-nav[data-collapsed=true] button[data-view]{display:none}}
+</style></head>
 <body>
   <main class="admin-shell">
     <section id="login" class="auth-card">
@@ -23,19 +25,19 @@
       <p id="erro-login" class="mensagem" role="alert"></p>
     </section>
 
-    <section id="painel" hidden>
+    <section id="painel" hidden><nav class="ipc-nav" aria-label="Menu administrativo" data-collapsed="true"><img src="images/lotus.png" alt="It Pink Club"><button class="ipc-nav-toggle" type="button" aria-expanded="false">Menu</button><button type="button" data-view="0" aria-current="true">Visão geral</button><button type="button" data-view="1" aria-current="false">Produtos</button><button type="button" data-view="2" aria-current="false">Estoque</button><button type="button" data-view="3" aria-current="false">Pedidos</button><button type="button" data-view="4" aria-current="false">Categorias</button><button type="button" data-view="5" aria-current="false">Clientes</button><button type="button" data-view="6" aria-current="false">Marketing</button><button type="button" data-view="7" aria-current="false">Cupons</button><button type="button" data-view="8" aria-current="false">Carrinhos</button><button type="button" data-view="9" aria-current="false">Entregas</button><button type="button" data-view="10" aria-current="false">Financeiro</button><button type="button" data-view="11" aria-current="false">Relatórios</button><button type="button" data-view="12" aria-current="false">Configurações</button></nav><div class="ipc-main">
       <header class="admin-topo">
         <div><p class="eyebrow">Gestão da loja</p><h1>It Pink Club ♡</h1><p class="subtitulo">Produtos, preços e estoque em um só lugar.</p></div>
         <button id="sair" class="secundario" type="button">Sair</button>
       </header>
 
-      <section class="resumo-estoque" aria-label="Resumo do estoque">
+      <section class="resumo-estoque ipc-section" data-section="overview" aria-label="Resumo do estoque">
         <article class="resumo-card"><span>Produtos cadastrados</span><strong id="total-produtos">—</strong></article>
         <article class="resumo-card"><span>Produtos ativos</span><strong id="total-ativos">—</strong></article>
         <article class="resumo-card alerta"><span>Estoque baixo</span><strong id="total-baixo">—</strong></article>
       </section>
 
-      <div class="admin-grid">
+      <div class="admin-grid ipc-section" data-section="products" hidden>
         <section class="painel-card">
           <p class="eyebrow">Catálogo próprio</p><h2 id="form-titulo">Cadastrar produto</h2>
           <form id="form-produto">
@@ -98,8 +100,11 @@
           <div id="lista" class="lista-produtos" aria-live="polite"><p class="vazio">Carregando produtos...</p></div>
         </section>
       </div>
+<section class="ipc-notice ipc-section" data-section="notice" hidden><h2 id="ipc-module-title"></h2><p>Este módulo ainda não está integrado. Nenhum dado fictício será exibido.</p></section></div>
     </section>
   </main>
   <script type="module" src="js/admin.js?v=experiencia-21"></script>
-</body>
+<script>
+(()=>{const nav=document.querySelector('.ipc-nav'),buttons=[...nav.querySelectorAll('[data-view]')],overview=document.querySelector('[data-section=overview]'),products=document.querySelector('[data-section=products]'),notice=document.querySelector('[data-section=notice]');function select(b){const i=Number(b.dataset.view);buttons.forEach(x=>x.setAttribute('aria-current',String(x===b)));overview.hidden=i!==0&&i!==2;products.hidden=i!==1;notice.hidden=i<3;document.getElementById('ipc-module-title').textContent=b.textContent;}buttons.forEach(b=>b.addEventListener('click',()=>select(b)));const toggle=nav.querySelector('.ipc-nav-toggle');toggle.addEventListener('click',()=>{const open=nav.dataset.collapsed==='true';nav.dataset.collapsed=String(!open);toggle.setAttribute('aria-expanded',String(open));});})();
+</script></body>
 </html>
