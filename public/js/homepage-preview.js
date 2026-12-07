@@ -76,7 +76,9 @@ function renderizarProdutos() {
     if (produto.imagem) {
       imagem = document.createElement("img");
       imagem.className = "imagem-produto";
-      imagem.src = produto.imagem;
+      const fotoPadronizada = "/images/" + produto.nome.toLowerCase().replace(/\s+/g,"-") + "-bege.webp";
+      imagem.onerror = () => { imagem.onerror = null; imagem.src = produto.imagem; };
+      imagem.src = fotoPadronizada;
       imagem.alt = `${produto.tituloCategoria}: ${produto.nome} — It Pink Club`;
       imagem.loading = "lazy";
       imagem.style.objectPosition = produto.posicaoImagem;
