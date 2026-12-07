@@ -552,7 +552,7 @@ checkoutForm.addEventListener("submit", async evento => {
     checkoutSubmit.textContent = "Tentar novamente";
   }
 });
-async async function confirmarRetornoCheckout() {
+async function confirmarRetornoCheckout() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("checkout") !== "return") return;
   const orderId = params.get("order_id");
