@@ -656,7 +656,16 @@ checkoutForm.addEventListener("submit", async evento => {
     if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
     window.location.assign(data.checkout_url);
   } catch (erro) {
-    checkoutMessage.textContent = erro.message || "Não foi possível iniciar o pagamento.";
+    const message = erro.message || "Não foi possível iniciar o pagamento.";
+    checkoutMessage.textContent = message;
+    if (checkoutForm.querySelector('input[name="payment_method"]:checked')?.value === "pix") {
+      pixPaymentPanel.hidden = false;
+      pixPaymentStatus.textContent = message;
+      pixPaymentImage.hidden = true;
+      pixPaymentCode.hidden = true;
+      pixPaymentCopy.hidden = true;
+      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
+    }
     checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
     checkoutSubmit.textContent = "Tentar novamente";
   }
