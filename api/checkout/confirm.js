@@ -27,22 +27,21 @@ module.exports = async function handler(req, res) {
     if (!orderSnap.exists) return res.status(404).json({ error: "Pedido não encontrado." });
     const order = orderSnap.data();
     if (order.environment !== "sandbox") return res.status(403).json({ error: "Ambiente do pedido inválido." });
-    if (order.status === "paid") return res.status(200).json({ status: "approved", message: "Pagamento já confirmado." });
 
     const paymentResponse = await fetch(MP_API + "/v1/payments/" + encodeURIComponent(paymentId), {
       headers: { Authorization: "Bearer " + token, Accept: "application/json" }
     });
     const payment = await paymentResponse.json().catch(() => ({}));
-    if (!paymentResponse.ok || String(payment.external_reference || "") !== orderId) {
-      return res.status(409).json({ error: "O pagamento não corresponde a este pedido." });
+    if (!paymentResponse.ok || String(payment.external_reference || "") !== orderId || payment.live_mode !== false) {
+      return res.status(409).json({ error: "O pagamento não corresponde a este pedido de teste." });
     }
+    if (money(payment.transaction_amount) !== money(order.amount) || payment.currency_id !== "BRL") {
+      return res.status(409).json({ error: "O valor ou a moeda confirmada não corresponde ao pedido." });
+    }
+    if (order.status === "paid") return res.status(200).json({ status: "approved", message: "Pagamento já confirmado." });
     if (payment.status !== "approved") {
       return res.status(200).json({ status: String(payment.status || "unknown"), message: "Pagamento ainda não aprovado." });
     }
-    if (money(payment.transaction_amount) !== money(order.amount)) {
-      return res.status(409).json({ error: "O valor confirmado não corresponde ao pedido." });
-    }
-
     await db.runTransaction(async transaction => {
       const freshOrderSnap = await transaction.get(orderRef);
       if (!freshOrderSnap.exists) throw new Error("ORDER_MISSING");
