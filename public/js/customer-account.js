@@ -1,5 +1,7 @@
 import { customerAuth as auth } from "./firebase.js?v=conta-31";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, signOut, browserSessionPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// Localize Firebase verification and password recovery emails for the storefront.
+auth.languageCode = "pt-BR";
 const $=id=>document.getElementById(id);
 const dialog=$("ipc-account-dialog"), form=$("ipc-account-form"), status=$("ipc-account-status"), guest=$("ipc-account-guest"), member=$("ipc-account-member");
 const opener=$("ipc-account-open"), reset=$("ipc-account-reset"), submit=form.querySelector('[type="submit"]'), verify=$("ipc-account-verify"), logout=$("ipc-account-signout");
