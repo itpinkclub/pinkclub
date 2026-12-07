@@ -26,6 +26,7 @@ const pixPaymentCopy = document.querySelector("#checkout-pix-copy");
 const pixPaymentRetry = document.querySelector("#checkout-pix-retry");
 let pixOrderId = "";
 let pixPollTimer = null;
+let pixQrAttempts = 0;
 const formatarDinheiro = (valor) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CATEGORIAS = Object.freeze({
@@ -584,8 +585,22 @@ async function consultPixStatus() {
       checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
       return;
     }
-    pixPaymentStatus.textContent = data.qr_code ? "Aguardando o pagamento. Assim que o Mercado Pago confirmar, atualizaremos o pedido aqui." : "Gerando o QR Code Pix. Aguarde um instante...";
-    pixPollTimer = window.setTimeout(consultPixStatus, 7000);
+    if (data.qr_code || data.qr_code_base64) {
+      pixQrAttempts = 0;
+      pixPaymentStatus.textContent = "QR Code pronto. Escaneie ou copie o código Pix. Aguardando confirmação.";
+      pixPollTimer = window.setTimeout(consultPixStatus, 7000);
+      return;
+    }
+    pixQrAttempts += 1;
+    if (pixQrAttempts >= 3) {
+      pixPaymentStatus.textContent = "O Mercado Pago não disponibilizou o QR Code Pix para esta conta de teste. Nenhuma cobrança foi confirmada. Você pode escolher cartão ou tentar o Pix novamente mais tarde.";
+      checkoutSubmit.disabled = false;
+      checkoutSubmit.textContent = "Tentar Pix novamente";
+      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
+      return;
+    }
+    pixPaymentStatus.textContent = "O Mercado Pago ainda não retornou o QR Code. Fazendo mais uma consulta...";
+    pixPollTimer = window.setTimeout(consultPixStatus, 5000);
   } catch (error) {
     pixPaymentStatus.textContent = error.message || "Não foi possível consultar o Pix. Tente novamente.";
     pixPollTimer = window.setTimeout(consultPixStatus, 12000);
@@ -605,6 +620,7 @@ async function createPixPayment(payload) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.order_id) throw new Error(data.error || "Não foi possível gerar o Pix.");
   pixOrderId = data.order_id;
+  pixQrAttempts = 0;
   checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = true; });
   sessionStorage.setItem("itpinkclub-pix-order", pixOrderId);
   displayPixDetails(data);
@@ -663,6 +679,7 @@ pixPaymentCopy.addEventListener("click", async () => {
 });
 pixPaymentRetry.addEventListener("click", () => {
   if (pixPollTimer) window.clearTimeout(pixPollTimer);
+  pixQrAttempts = 0;
   consultPixStatus();
 });
 
