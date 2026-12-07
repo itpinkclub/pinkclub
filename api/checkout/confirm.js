@@ -1,8 +1,7 @@
 const { getAdminDb } = require("../_lib/firebase-admin");
 
 const MP_API = "https://api.mercadopago.com";
-const ORDERS = "itpinkclub_pedidos";
-const CATALOG = "itpinkclub_catalogo";
+const ORDERS = "itpinkclub_pedidos_sandbox";
 const money = value => Math.round(Number(value) * 100) / 100;
 
 module.exports = async function handler(req, res) {
@@ -51,23 +50,7 @@ module.exports = async function handler(req, res) {
       if (freshOrder.status === "paid") return;
       if (freshOrder.status !== "pending") throw new Error("ORDER_NOT_PENDING");
 
-      const productRefs = freshOrder.items.map(item => db.collection(CATALOG).doc(item.id));
-      const productSnaps = [];
-      for (const ref of productRefs) productSnaps.push(await transaction.get(ref));
-      for (let i = 0; i < productSnaps.length; i++) {
-        const snap = productSnaps[i];
-        const item = freshOrder.items[i];
-        if (!snap.exists || snap.data().ativo === false || Number(snap.data().estoque || 0) < item.quantity) {
-          throw new Error("STOCK_UNAVAILABLE");
-        }
-      }
-      for (let i = 0; i < productSnaps.length; i++) {
-        const item = freshOrder.items[i];
-        const data = productSnaps[i].data();
-        const remaining = Math.max(0, Number(data.estoque || 0) - item.quantity);
-        transaction.update(productRefs[i], { estoque: remaining, updatedAt: new Date().toISOString() });
-        transaction.update(db.collection("itpinkclub_produtos").doc(item.id), { estoque: remaining, updatedAt: new Date().toISOString() });
-      }
+      // Sandbox: never modify the live catalog or inventory.
       transaction.update(orderRef, {
         status: "paid",
         payment_id: paymentId,
