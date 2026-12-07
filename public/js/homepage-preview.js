@@ -567,10 +567,16 @@ async function confirmarRetornoCheckout() {
     const response = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId, payment_id: paymentId }) });
     const data = await response.json().catch(() => ({}));
     if (response.ok && data.status === "approved") {
-      carrinho = []; salvarCarrinho(); aviso.textContent = "Pagamento aprovado! Seu pedido foi confirmado. Obrigada por comprar na It Pink Club ♡";
+      aviso.textContent = "Pagamento de teste aprovado! Seu pedido foi confirmado. Obrigada por comprar na It Pink Club ♡";
+      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+      return;
     } else { aviso.textContent = data.error || data.message || "Pagamento ainda não aprovado. Você pode atualizar esta página em instantes."; }
   } catch { aviso.textContent = "Não foi possível consultar o pagamento agora. Atualize a página em instantes."; }
-  window.history.replaceState({}, "", window.location.pathname + window.location.hash);
+  aviso.append(document.createElement("br"), document.createTextNode("Pedido de teste: " + orderId));
+  const retry = document.createElement("button");
+  retry.type = "button"; retry.className = "cart-checkout"; retry.textContent = "Consultar pagamento novamente";
+  retry.addEventListener("click", () => window.location.reload());
+  aviso.append(document.createElement("br"), retry);
 }
 
 carrinhoDialog.addEventListener("click", evento => {
