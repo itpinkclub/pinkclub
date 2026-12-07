@@ -335,7 +335,7 @@ body .site-footer .footer-botanical{display:none!important}
     dialog.querySelector(".ipc-account-close").addEventListener("click",()=>dialog.close());
     status.textContent="Carregando sua conta...";
     if(new URLSearchParams(location.search).has("conta")&&!dialog.open)dialog.showModal();
-    import("./js/customer-account.js?v=2").catch(()=>{status.textContent="Não foi possível carregar o acesso à conta. Atualize a página ou tente outro navegador.";});
+    import("./js/customer-account.js?v=3").catch(()=>{status.textContent="Não foi possível carregar o acesso à conta. Atualize a página ou tente outro navegador.";});
   })();
   </script>
 </body>
