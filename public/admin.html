@@ -79,6 +79,9 @@
 
             <label>Foto principal<input id="imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
             <p id="imagem-atual" class="ajuda">Envie uma foto nítida do produto (máximo 8 MB).</p>
+            <label>Fotos adicionais (até 5)<input id="fotos-adicionais" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+            <p id="fotos-atuais" class="ajuda">Adicione fotos de outros ângulos ou detalhes do mesmo produto. Máximo 8 MB por foto.</p>
+            <label><input id="substituir-fotos" type="checkbox"> Substituir as fotos adicionais existentes</label>
             <div class="checks">
               <label><input id="destaque" type="checkbox"> Exibir em destaque</label>
               <label><input id="ativo" type="checkbox" checked> Produto ativo na loja</label>
@@ -95,6 +98,6 @@
       </div>
     </section>
   </main>
-  <script type="module" src="js/admin.js"></script>
+  <script type="module" src="js/admin.js?v=galeria-20"></script>
 </body>
 </html>

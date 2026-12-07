@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>if(new URLSearchParams(location.search).has("produto")||new URLSearchParams(location.search).has("previa"))document.documentElement.classList.add("ipc-detail-mode");</script>
+  <script>if(new URLSearchParams(location.search).has("produto")||new URLSearchParams(location.search).has("previa")||new URLSearchParams(location.search).has("categoria"))document.documentElement.classList.add("ipc-detail-mode");</script>
   <meta name="theme-color" content="#b8786d">
   <meta name="description" content="Conheça a prévia visual da nova loja It Pink Club, com velas aromáticas, sabonetes e produtos para momentos de cuidado.">
   <title>It Pink Club | Aromas que encantam</title>
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=produto-19">
+  <link rel="stylesheet" href="css/style.css?v=categorias-20">
 <style>
 body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
 body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
@@ -148,11 +148,11 @@ body .site-footer .footer-botanical{display:none!important}
     </div>
     <nav hidden class="primary-nav" id="primary-nav" aria-label="Navegação principal">
       <a href="#inicio" class="nav-current">Início</a>
-      <a href="#colecao">Velas</a>
-      <a href="#categorias">Sabonetes</a>
-      <a href="#categorias">Sais de Banho</a>
-      <a href="#kits">Kit Presenteável</a>
-      <a href="#corporativo">Corporativo</a>
+      <a href="?categoria=velas">Velas</a>
+      <a href="?categoria=sabonetes">Sabonetes</a>
+      <a href="?categoria=sais-banho">Sais de Banho</a>
+      <a href="?categoria=kits">Kit Presenteável</a>
+      <a href="?categoria=kits-corporativos">Corporativo</a>
     </nav>
   </header>
 
@@ -161,11 +161,11 @@ body .site-footer .footer-botanical{display:none!important}
     <section class="reference-hero" aria-label="Coleção de velas"><div class="reference-hero-photo"></div><div class="reference-hero-copy"><h1>Velas feitas para<br>despertar <em>sensações.</em></h1><p>Transforme seu ambiente com aromas<br>que acolhem, inspiram e encantam.</p><a href="#colecao">Conheça nossa coleção →</a></div></section>
 
     <nav class="category-strip category-cards" id="categorias" aria-label="Categorias">
-<a class="category-card" href="#colecao"><img src="/images/honey%20dream%20site.webp" alt="Velas aromáticas artesanais"><span>Velas <b>→</b></span></a>
-<a class="category-card" href="#colecao"><img src="/images/sabonete%20site.webp" alt="Sabonetes artesanais"><span>Sabonetes <b>→</b></span></a>
-<a class="category-card" href="#colecao"><img src="/images/sais%20de%20banho%20site.webp" alt="Sais de banho"><span>Sais de Banho <b>→</b></span></a>
-<a class="category-card" href="#kits"><img src="/images/caixa%20aniversario.webp" alt="Kit presenteável"><span>Kit Presenteável <b>→</b></span></a>
-<a class="category-card" href="#corporativo"><img src="/images/corporativo.webp" alt="Presentes corporativos"><span>Corporativo <b>→</b></span></a>
+<a class="category-card" href="?categoria=velas"><img src="/images/honey%20dream%20site.webp" alt="Velas aromáticas artesanais"><span>Velas <b>→</b></span></a>
+<a class="category-card" href="?categoria=sabonetes"><img src="/images/sabonete%20site.webp" alt="Sabonetes artesanais"><span>Sabonetes <b>→</b></span></a>
+<a class="category-card" href="?categoria=sais-banho"><img src="/images/sais%20de%20banho%20site.webp" alt="Sais de banho"><span>Sais de Banho <b>→</b></span></a>
+<a class="category-card" href="?categoria=kits"><img src="/images/caixa%20aniversario.webp" alt="Kit presenteável"><span>Kit Presenteável <b>→</b></span></a>
+<a class="category-card" href="?categoria=kits-corporativos"><img src="/images/corporativo.webp" alt="Presentes corporativos"><span>Corporativo <b>→</b></span></a>
 </nav>
 
     <section class="collection-section vitrine" id="colecao" aria-labelledby="collection-title" aria-busy="true">
@@ -202,7 +202,7 @@ body .site-footer .footer-botanical{display:none!important}
         <div class="gift-promo-copy">
           <h2>Kits Presenteáveis</h2>
           <p>O presente perfeito para qualquer ocasião.</p>
-          <a class="button button-outline" href="#colecao">Ver opções <span aria-hidden="true">→</span></a>
+          <a class="button button-outline" href="?categoria=kits">Ver opções <span aria-hidden="true">→</span></a>
         </div>
         <div class="gift-promo-image"><img src="/images/caixa%20aniversario.webp" alt="Composição de kit presenteável It Pink Club" loading="lazy"></div>
       </article>
@@ -288,6 +288,6 @@ body .site-footer .footer-botanical{display:none!important}
     <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
   </nav>
 
-  <script type="module" src="js/homepage-preview.js?v=produto-19"></script>
+  <script type="module" src="js/homepage-preview.js?v=categorias-20"></script>
 </body>
 </html>

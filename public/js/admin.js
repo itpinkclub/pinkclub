@@ -57,6 +57,7 @@ async function enviarImagem(arquivo) {
 function limparFormulario() {
   form.reset(); $("#id-produto").value = ""; $("#ativo").checked = true; $("#estoque").value = "0"; $("#estoque-minimo").value = "3";
   $("#form-titulo").textContent = "Cadastrar produto"; $("#imagem-atual").textContent = "Envie uma foto nítida do produto (máximo 8 MB).";
+  $("#fotos-atuais").textContent="Adicione fotos de outros ângulos ou detalhes do mesmo produto. Máximo 8 MB por foto.";
   $("#cancelar").hidden = true; mostrarMensagem("#mensagem-form", "");
 }
 function atualizarResumo(produtos) {
@@ -87,6 +88,8 @@ function dadosPublicos(produto) {
     descricao: produto.descricao || "",
     preco: Number(produto.preco || 0),
     imagem: produto.imagem || "",
+    fotos: Array.isArray(produto.fotos)?produto.fotos.slice(0,5):[],
+    atributos: Object.fromEntries(["aroma","peso","tamanho","embalagem","tipo","quantidadeMinima","itens","personalizacao"].filter(k=>produto.atributos?.[k]!=null).map(k=>[k,produto.atributos[k]])),
     estoque: Math.max(0, Number(produto.estoque || 0)),
     embalagemFrete: produto.embalagemFrete || null,
     destaque: produto.destaque === true,
@@ -132,6 +135,8 @@ function editar(p) {
   $("#itens").value = a.itens || ""; $("#personalizacao").value = a.personalizacao || "";
   $("#destaque").checked = p.destaque === true; $("#ativo").checked = p.ativo !== false;
   $("#imagem-atual").textContent = p.imagem ? "A foto atual será mantida se você não selecionar outra." : "Nenhuma foto cadastrada.";
+  $("#fotos-adicionais").value="";$("#substituir-fotos").checked=false;
+  $("#fotos-atuais").textContent=(Array.isArray(p.fotos)?p.fotos.length:0)+" foto(s) adicional(is) cadastrada(s).";
   $("#form-titulo").textContent = "Editar produto"; $("#cancelar").hidden = false;
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -158,7 +163,13 @@ form.addEventListener("submit", async e => {
     if (!Number.isFinite(preco) || preco <= 0) throw new Error("Informe um preço de venda maior que zero.");
     if (custo !== null && (!Number.isFinite(custo) || custo < 0)) throw new Error("Confira o custo informado.");
     if (![estoque, estoqueMinimo].every(n => Number.isInteger(n) && n >= 0)) throw new Error("Estoque e alerta devem ser números inteiros iguais ou maiores que zero.");
+    const previous=produtosAtuais.find(p=>p.id===id);
+    const existing=$("#substituir-fotos").checked?[]:(Array.isArray(previous?.fotos)?previous.fotos:[]);
+    const additional=Array.from($("#fotos-adicionais").files);
+    if(existing.length+additional.length>5)throw new Error("Limite de 5 fotos adicionais. Marque substituir para trocar as atuais.");
     const imagem = await enviarImagem(arquivo);
+    const fotos=[...existing];
+    for(const file of additional)fotos.push(await enviarImagem(file));
     const camposFrete = { weight: "#frete-peso", height: "#frete-altura", width: "#frete-largura", length: "#frete-comprimento" };
     const preenchidos = Object.values(camposFrete).filter(id => $(id).value !== "");
     if (preenchidos.length && preenchidos.length !== 4) throw new Error("Preencha todas as quatro medidas de envio ou deixe todas em branco.");
@@ -166,6 +177,7 @@ form.addEventListener("submit", async e => {
     if (embalagemFrete && Object.values(embalagemFrete).some(n => !Number.isFinite(n) || n <= 0)) throw new Error("As medidas de envio devem ser positivas.");
     const dados = {
       embalagemFrete,
+      fotos,
       nome: valorTexto("#nome"), categoria: $("#categoria").value, sku: valorTexto("#sku"),
       descricao: valorTexto("#descricao"), preco, custo, estoque, estoqueMinimo,
       atributos: {

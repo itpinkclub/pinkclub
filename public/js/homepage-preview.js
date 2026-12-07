@@ -37,7 +37,9 @@ const botoesCategoria = [...document.querySelectorAll("[data-categoria]")];
 let categoriaAtiva = "todos";
 
 const detailParams=new URLSearchParams(location.search);
-const detailMode=detailParams.has("produto")||detailParams.has("previa");
+const categoryKey=detailParams.get("categoria");
+const categoryMode=detailParams.has("categoria");
+const detailMode=detailParams.has("produto")||detailParams.has("previa")||categoryMode;
 const detailPage=document.querySelector("#ipc-product-page");
 const aromas=Object.freeze({"Honey Dreams":"Mel","Berry Love":"Frutas vermelhas","Vanilla Comfort":"Baunilha","Lavender Calm":"Lavanda","Cinnamon Soul":"Canela"});
 const slug=name=>String(name).trim().toLowerCase().replace(/\s+/g,"-");
@@ -56,7 +58,7 @@ function productPhoto(p){
   const img=document.createElement("img");
   img.alt=p.nome+" — It Pink Club";
   const fallback=p.imagem||"";
-  img.src=p.nome==="Honey Dreams"&&fallback?fallback:"/images/"+slug(p.nome)+"-bege.webp";
+  img.src=fallback||"/images/"+slug(p.nome)+"-bege.webp";
   img.onerror=()=>{
     if(fallback&&img.getAttribute("src")!==fallback){img.src=fallback;return;}
     const empty=document.createElement("div");empty.className="ipc-detail-no-photo";empty.textContent="Foto em breve";img.replaceWith(empty);
@@ -66,6 +68,70 @@ function productPhoto(p){
 function el(tag,cls,txt){
   const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;
 }
+
+const categoryLabels={...CATEGORIAS,kits:"Kits presenteáveis"};
+const matchesCategory=(p,key)=>key==="kits"?["kits-casamento","kits-aniversario"].includes(p.categoria):p.categoria===key;
+function renderCategory(){
+  const title=categoryLabels[categoryKey];
+  if(!title){detailPage.append(el("h1","","Categoria não encontrada"));return;}
+  document.title=title+" | It Pink Club";
+  document.querySelectorAll(".primary-nav a").forEach(a=>{
+    const active=new URL(a.href,location.href).searchParams.get("categoria")===categoryKey;
+    a.classList.toggle("nav-current",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  });
+  const back=detailPage.querySelector(".ipc-detail-back");if(back){back.textContent="← Voltar ao início";back.href=homeHref("#inicio");}
+  const head=el("div","ipc-category-heading");head.append(el("p","ipc-detail-kicker","COLEÇÃO IT PINK CLUB"),el("h1","",title));
+  const all=produtos.filter(p=>p.ativo!==false&&matchesCategory(p,categoryKey)&&p.preco>0);
+  const tools=el("div","ipc-category-tools");
+  const search=el("input","");search.type="search";search.placeholder="Buscar nesta categoria";search.setAttribute("aria-label","Buscar nesta categoria");
+  const sort=el("select","");sort.setAttribute("aria-label","Ordenar produtos");
+  for(const [v,t] of [["featured","Destaques"],["low","Menor preço"],["high","Maior preço"],["name","Nome A–Z"]])sort.add(new Option(t,v));
+  tools.append(search,sort);
+  const count=el("p","ipc-category-count");count.setAttribute("aria-live","polite");
+  const grid=el("div","ipc-category-grid");
+  function update(){
+    const term=search.value.trim().toLocaleLowerCase("pt-BR");
+    const list=all.filter(p=>(p.nome+" "+p.descricao+" "+(p.atributos?.aroma||"")).toLocaleLowerCase("pt-BR").includes(term));
+    list.sort((a,b)=>sort.value==="low"?a.preco-b.preco:sort.value==="high"?b.preco-a.preco:sort.value==="name"?a.nome.localeCompare(b.nome,"pt-BR"):Number(b.destaque)-Number(a.destaque));
+    count.textContent=list.length+" "+(list.length===1?"produto":"produtos");
+    grid.replaceChildren();
+    if(!list.length){grid.append(el("p","ipc-category-empty",term?"Nenhum produto corresponde à busca.":"Em breve, novos produtos nesta categoria."));return;}
+    for(const p of list){
+      const card=el("article","ipc-category-product");
+      const link=el("a","ipc-category-photo");link.href=productHref(p);link.append(productPhoto(p));
+      const name=el("a","ipc-category-name",p.nome);name.href=productHref(p);
+      const price=el("strong","",formatarDinheiro(p.preco));
+      const status=el("p","ipc-detail-stock",p.estoque>0?"Disponível":"Esgotado");
+      const btn=el("a","ipc-category-view","Ver produto");btn.href=productHref(p);
+      card.append(link,name,price,status,btn);grid.append(card);
+    }
+  }
+  search.addEventListener("input",update);sort.addEventListener("change",update);
+  detailPage.append(head,tools,count,grid);update();
+}
+function productGallery(p){
+  const wrapper=el("div","ipc-product-gallery");
+  const main=el("button","ipc-detail-photo ipc-zoom-trigger");main.type="button";main.setAttribute("aria-label","Ampliar foto do produto");
+  const initial=productPhoto(p);
+  const registered=[...new Set([p.imagem,...(p.fotos||[])].filter(Boolean))];
+  const slides=[initial,...registered.filter(src=>src!==initial.getAttribute("src")&&src!==p.imagem).map(src=>{const img=el("img","");img.src=src;img.alt=p.nome+" — foto adicional";return img;})];
+  // The first slide keeps the storefront's primary image/fallback.
+  let active=0;const thumbs=el("div","ipc-gallery-thumbs");
+  const zoom=el("dialog","ipc-photo-dialog");zoom.setAttribute("aria-label","Foto ampliada de "+p.nome);
+  const close=el("button","ipc-photo-close","×");close.type="button";close.setAttribute("aria-label","Fechar foto ampliada");
+  const large=el("img","");large.alt=p.nome+" — foto ampliada";
+  close.addEventListener("click",()=>zoom.close());zoom.addEventListener("click",e=>{if(e.target===zoom)zoom.close();});
+  zoom.append(close,large);
+  const controls=[];
+  function select(index){active=index;main.replaceChildren(slides[index]);controls.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));}
+  for(let i=0;i<slides.length;i++){const button=el("button","ipc-gallery-thumb");button.type="button";button.setAttribute("aria-label","Mostrar foto "+(i+1));const img=slides[i].cloneNode(false);img.alt="";if(i===0&&p.imagem)img.src=p.imagem;button.append(img);button.addEventListener("click",()=>select(i));controls.push(button);thumbs.append(button);}
+  main.addEventListener("click",()=>{const src=slides[active].currentSrc||slides[active].src;if(!src)return;large.src=src;zoom.showModal();});
+  select(0);wrapper.append(main);
+  if(slides.length>1)wrapper.append(thumbs);
+  wrapper.append(el("p","ipc-gallery-hint","Clique na foto para ampliar"),zoom);
+  return wrapper;
+}
+
 function renderDetail(error=false){
   if(!detailMode)return;
   detailPage.replaceChildren();
@@ -73,24 +139,27 @@ function renderDetail(error=false){
   const back=el("a","ipc-detail-back","← Voltar à coleção");back.href=homeHref("#colecao");
   detailPage.append(back);
   if(error){detailPage.append(el("p","ipc-detail-notice","Não foi possível consultar o catálogo. Atualize a página para tentar novamente."));return;}
+  if(categoryMode){renderCategory();return;}
   const id=detailParams.get("produto"), preview=detailParams.get("previa");
   const previewName=Object.keys(aromas).find(name=>slug(name)===preview);
   let p=id?produtos.find(x=>x.id===id&&x.ativo!==false):produtos.find(x=>x.ativo!==false&&previewName&&slug(x.nome)===preview);
   if(!p&&previewName&&!id)p={nome:previewName,tituloCategoria:"Velas aromáticas",categoria:"velas",imagem:IMAGENS_LOCAIS[previewName],descricao:"",preco:0,estoque:0,demonstracao:true};
   if(!p){detailPage.append(el("h1","","Produto não encontrado"),el("p","ipc-detail-notice","Este produto não está disponível no catálogo."));return;}
   document.title=p.nome+" | It Pink Club";
+  back.href=location.pathname+"?categoria="+encodeURIComponent(p.categoria);back.textContent="← Voltar à categoria";
   const layout=el("div","ipc-detail-layout");
-  const photo=el("div","ipc-detail-photo");photo.append(productPhoto(p));
+  const photo=productGallery(p);
   const info=el("div","ipc-detail-info");
   const eyebrow=el("p","ipc-detail-kicker",p.tituloCategoria+" • IT PINK CLUB");
   const title=el("h1","",p.nome);
-  const aroma=aromas[p.nome];
+  const aroma=p.atributos?.aroma||aromas[p.nome];
   const price=el("p","ipc-detail-price",p.preco>0?formatarDinheiro(p.preco):"Preço a confirmar");
   const availability=el("p","ipc-detail-stock",p.preco>0&&p.estoque>0?"Disponível":p.demonstracao||!p.preco?"Em breve":"Esgotado");
   const desc=el("p","ipc-detail-description",p.descricao||"A descrição completa será disponibilizada em breve.");
   info.append(eyebrow,title);
   if(aroma)info.append(el("p","ipc-detail-aroma","Fragrância: "+aroma));
   info.append(price,availability,desc);
+  const specs=el("dl","ipc-detail-specs");for(const [key,label] of Object.entries({peso:"Conteúdo",tamanho:"Tamanho",embalagem:"Recipiente",tipo:"Ocasião",itens:"Itens inclusos",personalizacao:"Personalização",quantidadeMinima:"Quantidade mínima"})){const val=p.atributos?.[key];if(val){specs.append(el("dt","",label),el("dd","",String(val)));}}if(specs.children.length)info.append(specs);
   const purchase=el("div","ipc-detail-purchase");
   const qtyLabel=el("label","ipc-detail-qty","Quantidade");
   const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(Math.max(1,Math.floor(p.estoque||0)));qty.step="1";qty.value="1";qtyLabel.append(qty);
@@ -557,7 +626,9 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
       descricao: String(dados.descricao || ""),
       preco: Number(dados.preco || 0),
       estoque: Math.max(0, Number(dados.estoque || 0)),
-      imagem: String(IMAGENS_LOCAIS[String(dados.nome || "")] || dados.imagem || ""),
+      imagem: String(dados.imagem || IMAGENS_LOCAIS[String(dados.nome || "")] || ""),
+      fotos: Array.isArray(dados.fotos)?dados.fotos.filter(x=>typeof x==="string").slice(0,5):[],
+      atributos: dados.atributos||{},
       posicaoImagem: "center",
       destaque: dados.destaque === true,
       ativo: dados.ativo !== false
