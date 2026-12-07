@@ -40,18 +40,29 @@ async function paymentMethods(req, res) {
       });
     }
 
-    const pix = methods.find(method =>
-      String(method.id || "").toLowerCase() === "pix" ||
-      (String(method.payment_type_id || "").toLowerCase() === "bank_transfer" &&
-       String(method.id || "").toLowerCase().includes("pix"))
+    const summarized = methods.map(method => ({
+      id: String(method.id || ""),
+      name: String(method.name || ""),
+      payment_type_id: String(method.payment_type_id || ""),
+      status: String(method.status || "unknown")
+    }));
+    const bankTransfers = summarized.filter(method =>
+      method.payment_type_id.toLowerCase() === "bank_transfer"
+    );
+    const pix = summarized.find(method =>
+      method.id.toLowerCase() === "pix" ||
+      (method.payment_type_id.toLowerCase() === "bank_transfer" &&
+       method.id.toLowerCase().includes("pix"))
     );
     return res.status(200).json({
       environment: "sandbox",
+      total_methods: summarized.length,
+      bank_transfer_methods: bankTransfers,
       pix: pix ? {
-        id: String(pix.id || ""),
-        payment_type_id: String(pix.payment_type_id || ""),
-        status: String(pix.status || "unknown"),
-        available: String(pix.status || "").toLowerCase() === "active"
+        id: pix.id,
+        payment_type_id: pix.payment_type_id,
+        status: pix.status,
+        available: pix.status.toLowerCase() === "active"
       } : {
         id: "pix",
         payment_type_id: "bank_transfer",
