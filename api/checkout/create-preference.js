@@ -98,9 +98,17 @@ async function createPix(req, res) {
   const address = Object.fromEntries(Object.entries(limits).map(([key, max]) => [key, String(inputAddress[key] || "").trim().slice(0, max)]));
   address.state = address.state.toUpperCase();
   const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
-  if (!/^\d{10,11}$/.test(phone) || !address.street || !address.number || !address.district || !address.city || !states.has(address.state)) {
-    return res.status(400).json({ error: "Informe telefone com DDD e endereço de entrega completos." });
-  }
+  const missing = [];
+  if (!/^\d{10,11}$/.test(phone)) missing.push("telefone com DDD");
+  if (!address.street) missing.push("rua/avenida");
+  if (!address.number) missing.push("número");
+  if (!address.district) missing.push("bairro");
+  if (!address.city) missing.push("cidade");
+  if (!states.has(address.state)) missing.push("UF");
+  if (missing.length) return res.status(400).json({
+    error: "Confira estes dados antes de gerar o Pix: " + missing.join(", ") + ".",
+    fields: missing
+  });
   const normalized = [], seen = new Set();
   for (const item of items) {
     const id = String(item && item.id || "").trim(), quantity = Number(item && item.quantity);
