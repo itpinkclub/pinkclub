@@ -62,7 +62,33 @@ body .editorial-promos p{font:400 16px/1.4 Georgia,serif!important;margin:0!impo
 body .editorial-promos .button{border:1px solid #b38a79!important;border-radius:25px!important;padding:8px 14px!important;font:14px Georgia,serif!important;min-height:0!important;color:#58382c!important;background:transparent!important}
 body .gift-promo .button{background:#fae5d7!important;border:0!important}
 @media(max-width:800px){body #produtos{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .editorial-promos{grid-template-columns:1fr!important}body .about-promo,body .gift-promo{min-height:200px!important}body .about-promo-image,body .gift-promo-image{min-height:200px!important}}
-</style></head>
+</style><style>
+.site-footer{width:100%;max-width:1440px;margin:0 auto;background:#b37365;color:#fff2e7;position:relative;overflow:hidden;font-family:Georgia,serif}
+.site-footer .footer-main{box-sizing:border-box;min-height:0;max-width:none;width:100%;padding:clamp(18px,2.5vw,38px) 2.2%;display:grid;grid-template-columns:32% 40% 1fr;gap:1%;align-items:center;background:#b37365}
+.site-footer .footer-logo{display:grid;grid-template-columns:clamp(48px,7vw,100px) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;justify-content:start;line-height:1;color:#fff2e7;font-size:clamp(22px,2.8vw,40px);white-space:nowrap}
+.site-footer .footer-lotus{grid-row:1/3;width:100%;height:auto;border-right:1px solid #f5d8c9;padding-right:10px}
+.site-footer .footer-lotus svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5}
+.site-footer .footer-logo small{grid-column:2;font-size:clamp(6px,.85vw,11px);letter-spacing:.16em;margin-top:5px}
+.site-footer .footer-newsletter{width:100%;text-align:left}
+.site-footer .footer-newsletter p{font:400 clamp(12px,1.35vw,19px)/1.2 Georgia,serif;margin:0 0 12px;color:#fff2e7}
+.site-footer .newsletter-form{display:flex;gap:6px;margin:0}
+.site-footer .newsletter-form input,.site-footer .newsletter-form button{font:400 clamp(11px,1.2vw,16px) Georgia,serif;border:0;border-radius:999px;background:#fce8dc;color:#59372f;padding:12px 18px;min-height:0}
+.site-footer .newsletter-form input{flex:2;min-width:0;width:0}
+.site-footer .newsletter-form button{flex:1;white-space:nowrap}
+.site-footer .social-links{display:grid;grid-template-columns:repeat(2,26px);gap:12px;justify-content:center;align-items:center;text-align:center;color:#fff2e7}
+.site-footer .social-links span{grid-column:1/-1;font:400 clamp(12px,1.35vw,18px) Georgia,serif}
+.site-footer .social-links a{display:block;width:26px;height:26px;color:#fff2e7}
+.site-footer .social-links svg{width:100%;height:100%}
+.site-footer .footer-bottom{min-height:0;box-sizing:border-box;background:#f8e1d4;color:#59372f;padding:clamp(20px,3vw,44px) 9%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:20px;position:relative}
+.site-footer .footer-links{display:flex;gap:0;align-items:center;flex-wrap:wrap;z-index:1}
+.site-footer .footer-links a{font:400 clamp(10px,1.05vw,14px) Georgia,serif;color:#59372f;padding:0 12px;border-right:1px solid #b99a8b;white-space:nowrap}
+.site-footer .footer-links a:first-child{padding-left:0}.site-footer .footer-links a:last-child{border:0}
+.site-footer .footer-bottom>small{font:400 clamp(9px,.9vw,12px) Georgia,serif;z-index:1;white-space:nowrap}
+.site-footer .footer-botanical{position:absolute;bottom:-8px;width:clamp(70px,10vw,145px);height:auto;fill:none;stroke:#a77563;stroke-width:.8;opacity:.65;pointer-events:none}
+.site-footer .footer-botanical-left{left:-12px}.site-footer .footer-botanical-right{right:-12px}
+@media(max-width:760px){.site-footer .footer-main{grid-template-columns:1fr;justify-items:center;gap:22px;padding:25px 20px}.site-footer .footer-newsletter{max-width:420px;text-align:center}.site-footer .footer-bottom{flex-direction:column;padding:24px 15px;gap:15px}.site-footer .footer-links{justify-content:center;row-gap:10px}.site-footer .footer-bottom>small{white-space:normal;text-align:center}}
+</style>
+</head>
 <body id="inicio">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
@@ -196,7 +222,7 @@ body .gift-promo .button{background:#fae5d7!important;border:0!important}
         <p>Receba novidades, lançamentos e ofertas exclusivas!</p>
         <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Obrigada!';"><input type="email" placeholder="Seu e-mail" aria-label="Seu e-mail" required><button type="submit">Inscrever-se</button></form>
       </div>
-      <div class="social-links" aria-label="Redes sociais"><span>Siga-nos</span><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Instagram da It Pink Club">Instagram</a><a href="https://tiktok.com/@itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="TikTok da It Pink Club">TikTok</a></div>
+      <div class="social-links" aria-label="Redes sociais"><span>Siga-nos</span><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Instagram da It Pink Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://tiktok.com/@itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="TikTok da It Pink Club"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2h3c.4 3 2 4.5 5 5v3c-2 0-3.6-.7-5-1.8V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg></a></div>
     </div>
     <div class="footer-bottom">
       <svg class="footer-botanical footer-botanical-left" viewBox="0 0 150 100" aria-hidden="true"><path d="M8 94C35 70 44 47 53 8M32 72C12 70 8 57 12 48c14 2 22 10 20 24ZM43 50C25 43 25 29 32 21c13 7 18 17 11 29ZM52 30C42 14 49 3 59 1c8 13 7 23-7 29ZM28 78C38 61 53 57 64 62 56 77 44 82 28 78Z"/></svg>
