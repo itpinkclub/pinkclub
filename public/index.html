@@ -23,6 +23,15 @@ body .site-header .primary-nav{order:1!important;position:static!important;inset
 body .site-header .primary-nav a{font-size:14px!important;white-space:nowrap!important}
 body .site-header .header-actions{order:2!important;position:static!important;transform:none!important;flex:none!important}
 }
+ 
+.reference-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(290px,34.4vw,480px);background:#926a51;color:#fff8ef;display:flex;align-items:center}
+.reference-hero-photo{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#79523c 0%,#926a51 29%,transparent 68%),url('/images/honey%20dream%20site.webp') right center/65% auto no-repeat}
+.reference-hero-copy{padding:0 6%;width:60%}
+.reference-hero-copy h1{font:400 clamp(32px,4.5vw,65px)/1.06 Georgia,serif;margin:0 0 18px;color:inherit}
+.reference-hero-copy p{font:400 clamp(16px,1.9vw,24px)/1.35 Georgia,serif;margin:0 0 24px}
+.reference-hero-copy a{display:inline-block;background:#b8786d;color:#fff8ef;padding:12px 23px;border-radius:16px;text-decoration:none;font:16px Georgia,serif}
+@media(min-width:901px){body .site-header{min-height:104px!important;padding:8px 4.6%!important}body .site-header .logo-name{font-style:normal!important;font-size:clamp(30px,3.4vw,42px)!important}body .site-header .primary-nav{gap:clamp(12px,2vw,26px)!important}.category-strip.category-cards,.collection-section{max-width:1440px!important;margin-inline:auto!important}.category-card{aspect-ratio:1.08!important}.category-card span{min-width:56%;text-align:center}.collection-intro h2{font-size:clamp(27px,2.7vw,38px)}}
+@media(max-width:600px){.reference-hero{height:340px}.reference-hero-photo{background-size:auto,auto 100%;background-position:center,right center}.reference-hero-copy{width:90%}.reference-hero-copy h1{font-size:32px}.reference-hero-copy p{font-size:16px}}
 </style>
 </head>
 <body id="inicio">
@@ -66,9 +75,7 @@ body .site-header .header-actions{order:2!important;position:static!important;tr
   </header>
 
   <main id="conteudo">
-    <section class="original-hero-banner" aria-label="It Pink Club — banner principal"><a href="#colecao" aria-label="Conheça nossa coleção">
-  <img src="/assets/banner-itpink.png" alt="Banner original It Pink Club com vela aromática, morangos, macarons, flores e chamada para conhecer a coleção" fetchpriority="high"></a>
-</section>
+    <section class="reference-hero" aria-label="Coleção de velas"><div class="reference-hero-photo"></div><div class="reference-hero-copy"><h1>Velas feitas para<br>despertar <em>sensações.</em></h1><p>Transforme seu ambiente com aromas<br>que acolhem, inspiram e encantam.</p><a href="#colecao">Conheça nossa coleção →</a></div></section>
 
     <nav class="category-strip category-cards" id="categorias" aria-label="Categorias">
 <a class="category-card" href="#colecao"><img src="/images/honey%20dream%20site.webp" alt="Velas aromáticas artesanais"><span>Velas <b>→</b></span></a>
