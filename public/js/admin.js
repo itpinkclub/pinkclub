@@ -88,6 +88,7 @@ function dadosPublicos(produto) {
     preco: Number(produto.preco || 0),
     imagem: produto.imagem || "",
     estoque: Math.max(0, Number(produto.estoque || 0)),
+    embalagemFrete: produto.embalagemFrete || null,
     destaque: produto.destaque === true,
     ativo: produto.ativo !== false,
     updatedAt: produto.updatedAt || serverTimestamp()
@@ -120,6 +121,11 @@ function editar(p) {
   $("#categoria").value = CATEGORIAS[categoriaAntiga] ? categoriaAntiga : "velas";
   $("#sku").value = p.sku || ""; $("#preco").value = p.preco ?? ""; $("#custo").value = p.custo ?? "";
   $("#estoque").value = p.estoque ?? 0; $("#estoque-minimo").value = p.estoqueMinimo ?? 3; $("#descricao").value = p.descricao || "";
+  const pacote = p.embalagemFrete || {};
+  $("#frete-peso").value = pacote.weight ?? "";
+  $("#frete-altura").value = pacote.height ?? "";
+  $("#frete-largura").value = pacote.width ?? "";
+  $("#frete-comprimento").value = pacote.length ?? "";
   const a = p.atributos || {};
   $("#aroma").value = a.aroma || ""; $("#peso").value = a.peso || ""; $("#tamanho").value = a.tamanho || "";
   $("#embalagem").value = a.embalagem || ""; $("#tipo").value = a.tipo || ""; $("#quantidade-minima").value = a.quantidadeMinima || "";
@@ -153,7 +159,13 @@ form.addEventListener("submit", async e => {
     if (custo !== null && (!Number.isFinite(custo) || custo < 0)) throw new Error("Confira o custo informado.");
     if (![estoque, estoqueMinimo].every(n => Number.isInteger(n) && n >= 0)) throw new Error("Estoque e alerta devem ser números inteiros iguais ou maiores que zero.");
     const imagem = await enviarImagem(arquivo);
+    const camposFrete = { weight: "#frete-peso", height: "#frete-altura", width: "#frete-largura", length: "#frete-comprimento" };
+    const preenchidos = Object.values(camposFrete).filter(id => $(id).value !== "");
+    if (preenchidos.length && preenchidos.length !== 4) throw new Error("Preencha todas as quatro medidas de envio ou deixe todas em branco.");
+    const embalagemFrete = preenchidos.length ? Object.fromEntries(Object.entries(camposFrete).map(([key,id]) => [key, Number($(id).value)])) : null;
+    if (embalagemFrete && Object.values(embalagemFrete).some(n => !Number.isFinite(n) || n <= 0)) throw new Error("As medidas de envio devem ser positivas.");
     const dados = {
+      embalagemFrete,
       nome: valorTexto("#nome"), categoria: $("#categoria").value, sku: valorTexto("#sku"),
       descricao: valorTexto("#descricao"), preco, custo, estoque, estoqueMinimo,
       atributos: {
