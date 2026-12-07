@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>if(new URLSearchParams(location.search).has("produto")||new URLSearchParams(location.search).has("previa"))document.documentElement.classList.add("ipc-detail-mode");</script>
   <meta name="theme-color" content="#b8786d">
   <meta name="description" content="Conheça a prévia visual da nova loja It Pink Club, com velas aromáticas, sabonetes e produtos para momentos de cuidado.">
   <title>It Pink Club | Aromas que encantam</title>
@@ -10,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=checkout-18">
+  <link rel="stylesheet" href="css/style.css?v=produto-19">
 <style>
 body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
 body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
@@ -156,6 +157,7 @@ body .site-footer .footer-botanical{display:none!important}
   </header>
 
   <main id="conteudo">
+    <section id="ipc-product-page" class="ipc-product-page" hidden aria-busy="true"><p role="status">Carregando produto…</p></section>
     <section class="reference-hero" aria-label="Coleção de velas"><div class="reference-hero-photo"></div><div class="reference-hero-copy"><h1>Velas feitas para<br>despertar <em>sensações.</em></h1><p>Transforme seu ambiente com aromas<br>que acolhem, inspiram e encantam.</p><a href="#colecao">Conheça nossa coleção →</a></div></section>
 
     <nav class="category-strip category-cards" id="categorias" aria-label="Categorias">
@@ -286,6 +288,6 @@ body .site-footer .footer-botanical{display:none!important}
     <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
   </nav>
 
-  <script type="module" src="js/homepage-preview.js?v=checkout-18"></script>
+  <script type="module" src="js/homepage-preview.js?v=produto-19"></script>
 </body>
 </html>

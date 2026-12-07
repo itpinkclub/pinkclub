@@ -36,6 +36,91 @@ const busca = document.querySelector("#pesquisa");
 const botoesCategoria = [...document.querySelectorAll("[data-categoria]")];
 let categoriaAtiva = "todos";
 
+const detailParams=new URLSearchParams(location.search);
+const detailMode=detailParams.has("produto")||detailParams.has("previa");
+const detailPage=document.querySelector("#ipc-product-page");
+const aromas=Object.freeze({"Honey Dreams":"Mel","Berry Love":"Frutas vermelhas","Vanilla Comfort":"Baunilha","Lavender Calm":"Lavanda","Cinnamon Soul":"Canela"});
+const slug=name=>String(name).trim().toLowerCase().replace(/\s+/g,"-");
+const homeHref=hash=>location.pathname+(hash||"");
+function productHref(p){
+  const params=new URLSearchParams(p.id&&!p.demonstracao?{produto:p.id}:{previa:slug(p.nome)});
+  return location.pathname+"?"+params.toString();
+}
+if(detailMode){
+  detailPage.hidden=false;
+  document.querySelectorAll(".site-header a[href^='#'],.site-footer a[href^='#']").forEach(a=>{
+    if(a.getAttribute("href")!=="#contato")a.href=homeHref(a.getAttribute("href"));
+  });
+}
+function productPhoto(p){
+  const img=document.createElement("img");
+  img.alt=p.nome+" — It Pink Club";
+  const fallback=p.imagem||"";
+  img.src=p.nome==="Honey Dreams"&&fallback?fallback:"/images/"+slug(p.nome)+"-bege.webp";
+  img.onerror=()=>{
+    if(fallback&&img.getAttribute("src")!==fallback){img.src=fallback;return;}
+    const empty=document.createElement("div");empty.className="ipc-detail-no-photo";empty.textContent="Foto em breve";img.replaceWith(empty);
+  };
+  return img;
+}
+function el(tag,cls,txt){
+  const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;
+}
+function renderDetail(error=false){
+  if(!detailMode)return;
+  detailPage.replaceChildren();
+  detailPage.setAttribute("aria-busy","false");
+  const back=el("a","ipc-detail-back","← Voltar à coleção");back.href=homeHref("#colecao");
+  detailPage.append(back);
+  if(error){detailPage.append(el("p","ipc-detail-notice","Não foi possível consultar o catálogo. Atualize a página para tentar novamente."));return;}
+  const id=detailParams.get("produto"), preview=detailParams.get("previa");
+  const previewName=Object.keys(aromas).find(name=>slug(name)===preview);
+  let p=id?produtos.find(x=>x.id===id&&x.ativo!==false):produtos.find(x=>x.ativo!==false&&previewName&&slug(x.nome)===preview);
+  if(!p&&previewName&&!id)p={nome:previewName,tituloCategoria:"Velas aromáticas",categoria:"velas",imagem:IMAGENS_LOCAIS[previewName],descricao:"",preco:0,estoque:0,demonstracao:true};
+  if(!p){detailPage.append(el("h1","","Produto não encontrado"),el("p","ipc-detail-notice","Este produto não está disponível no catálogo."));return;}
+  document.title=p.nome+" | It Pink Club";
+  const layout=el("div","ipc-detail-layout");
+  const photo=el("div","ipc-detail-photo");photo.append(productPhoto(p));
+  const info=el("div","ipc-detail-info");
+  const eyebrow=el("p","ipc-detail-kicker",p.tituloCategoria+" • IT PINK CLUB");
+  const title=el("h1","",p.nome);
+  const aroma=aromas[p.nome];
+  const price=el("p","ipc-detail-price",p.preco>0?formatarDinheiro(p.preco):"Preço a confirmar");
+  const availability=el("p","ipc-detail-stock",p.preco>0&&p.estoque>0?"Disponível":p.demonstracao||!p.preco?"Em breve":"Esgotado");
+  const desc=el("p","ipc-detail-description",p.descricao||"A descrição completa será disponibilizada em breve.");
+  info.append(eyebrow,title);
+  if(aroma)info.append(el("p","ipc-detail-aroma","Fragrância: "+aroma));
+  info.append(price,availability,desc);
+  const purchase=el("div","ipc-detail-purchase");
+  const qtyLabel=el("label","ipc-detail-qty","Quantidade");
+  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max=String(Math.max(1,Math.floor(p.estoque||0)));qty.step="1";qty.value="1";qtyLabel.append(qty);
+  const available=Boolean(p.id&&p.preco>0&&p.estoque>0&&!p.demonstracao);
+  qty.disabled=!available;
+  const add=el("button","cart-add ipc-detail-add",available?"Adicionar ao carrinho":availability.textContent);add.type="button";add.disabled=!available;
+  const feedback=el("p","ipc-detail-feedback");feedback.setAttribute("role","status");
+  add.addEventListener("click",()=>{
+    const n=Number(qty.value), current=carrinho.find(x=>x.id===p.id), fresh=produtos.find(x=>x.id===p.id&&x.ativo!==false);
+    if(!fresh||!Number.isInteger(n)||n<1||n+(current?.quantidade||0)>fresh.estoque){feedback.textContent="Quantidade acima do estoque disponível.";return;}
+    if(current){current.quantidade+=n;current.preco=fresh.preco;}
+    else carrinho.push({id:fresh.id,nome:fresh.nome,preco:fresh.preco,imagem:fresh.imagem,quantidade:n});
+    salvarCarrinho();feedback.textContent="Produto adicionado ao carrinho.";carrinhoDialog.showModal();
+  });
+  purchase.append(qtyLabel,add);info.append(purchase,feedback);
+  info.append(el("p","ipc-detail-delivery","Frete e prazo de entrega consultados no checkout."));
+  if(p.categoria==="velas"){
+    const care=el("details","ipc-detail-care");care.append(el("summary","","Cuidados com sua vela"),el("p","","Use sobre uma superfície estável e resistente ao calor. Nunca deixe a vela acesa sem supervisão. Mantenha longe de crianças, animais e materiais inflamáveis."));info.append(care);
+  }
+  layout.append(photo,info);detailPage.append(layout);
+  const related=produtos.filter(x=>x.ativo!==false&&x.id!==p.id&&x.categoria===p.categoria&&x.preco>0).slice(0,4);
+  if(related.length){
+    const section=el("section","ipc-detail-related");section.append(el("h2","","Você também pode gostar"));
+    const grid=el("div","ipc-related-grid");
+    for(const item of related){const link=el("a","ipc-related-card");link.href=productHref(item);link.append(productPhoto(item),el("strong","",item.nome),el("span","",formatarDinheiro(item.preco)));grid.append(link);}
+    section.append(grid);detailPage.append(section);
+  }
+}
+
+
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
   const ordemVelas = ["Honey Dreams", "Berry Love", "Vanilla Comfort", "Lavender Calm", "Cinnamon Soul"];
@@ -98,7 +183,7 @@ function renderizarProdutos() {
     categoria.textContent = produto.tituloCategoria;
 
     const titulo = document.createElement("h2");
-    titulo.textContent = produto.nome;
+    const tituloLink=document.createElement("a");tituloLink.href=productHref(produto);tituloLink.textContent=produto.nome;titulo.append(tituloLink);
 
     const descricao = document.createElement("p");
     descricao.className = "preview-status";
@@ -118,8 +203,10 @@ function renderizarProdutos() {
       adicionar.disabled = true;
     }
 
-    conteudo.append(categoria, titulo, descricao, preco, adicionar);
-    card.append(imagem, conteudo);
+    const detailsLink=el("a","ipc-card-detail-link","Ver detalhes");detailsLink.href=productHref(produto);detailsLink.setAttribute("aria-label","Ver detalhes de "+produto.nome);
+    const photoLink=el("a","ipc-card-photo-link");photoLink.href=productHref(produto);photoLink.setAttribute("aria-label","Ver "+produto.nome);photoLink.append(imagem);
+    conteudo.append(categoria, titulo, descricao, preco, detailsLink, adicionar);
+    card.append(photoLink, conteudo);
     fragmento.append(card);
   });
   container.append(fragmento);
@@ -336,6 +423,7 @@ botoesCategoria.forEach((botao) => {
 busca.addEventListener("input", renderizarProdutos);
 
 document.querySelector(".search-toggle").addEventListener("click", () => {
+  if(detailMode){location.href=homeHref("#colecao");return;}
   document.querySelector(".search-label").hidden = false;
   document.querySelector(".search-field").hidden = false;
   resultado.hidden = false;
@@ -478,7 +566,9 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   ajustarCarrinhoAoEstoque();
   renderizarProdutos();
   renderizarCarrinho();
+  renderDetail();
 }, (erro) => {
+  renderDetail(true);
   console.error("Não foi possível carregar os produtos do catálogo.", erro);
   vitrine.setAttribute("aria-busy", "false");
   resultado.textContent = "Não foi possível carregar os produtos agora.";
