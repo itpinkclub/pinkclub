@@ -581,6 +581,7 @@ async function consultPixStatus() {
       pixPaymentStatus.textContent = data.message || "Este Pix não está mais disponível.";
       checkoutSubmit.disabled = false;
       checkoutSubmit.textContent = "Tentar outro pagamento";
+      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
       return;
     }
     pixPaymentStatus.textContent = data.qr_code ? "Aguardando o pagamento. Assim que o Mercado Pago confirmar, atualizaremos o pedido aqui." : "Gerando o QR Code Pix. Aguarde um instante...";
@@ -604,6 +605,7 @@ async function createPixPayment(payload) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.order_id) throw new Error(data.error || "Não foi possível gerar o Pix.");
   pixOrderId = data.order_id;
+  checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = true; });
   sessionStorage.setItem("itpinkclub-pix-order", pixOrderId);
   displayPixDetails(data);
   pixPaymentStatus.textContent = data.qr_code ? "Escaneie o QR Code ou copie o código Pix. Aguardando confirmação." : "Pix criado. Buscando o QR Code...";
