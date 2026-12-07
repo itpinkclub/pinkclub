@@ -436,53 +436,86 @@ function resetShipping(){
 }
 const addressLookup=document.querySelector("#checkout-address-lookup");
 const addressStatus=document.querySelector("#checkout-address-status");
-let addressVersion=0;
-cepInput.addEventListener("input",()=>{
-  resetShipping(); addressVersion++;
+let addressVersion=0, addressController=null, quoteController=null, autoCepTimer=null;
+const postalDigits=()=>cepInput.value.replace(/\D/g,"").slice(0,8);
+let lastPostal=postalDigits();
+function cancelCepRequests(){
+  clearTimeout(autoCepTimer);addressVersion++;
+  addressController?.abort();quoteController?.abort();
+  addressController=null;quoteController=null;
+  addressLookup.disabled=false;quoteButton.disabled=false;
+}
+function formatCep(){
+  const cep=postalDigits();
+  cepInput.value=cep.length>5?cep.slice(0,5)+"-"+cep.slice(5):cep;
+  return cep;
+}
+function scheduleCepLookup(){
+  clearTimeout(autoCepTimer);
+  if(postalDigits().length!==8)return;
+  autoCepTimer=setTimeout(()=>{buscarEndereco();consultarFrete();},350);
+}
+function handleCepChange(){
+  const cep=formatCep();
+  if(cep===lastPostal)return;
+  lastPostal=cep;
+  cancelCepRequests();resetShipping();
   for(const key of ["street","number","complement","district","city","state"]) checkoutForm.elements.namedItem(key).value="";
-  addressStatus.textContent="";
-});
-addressLookup.addEventListener("click",async()=>{
-  const cep=cepInput.value.replace(/\D/g,"");
-  if(!/^\d{8}$/.test(cep)){addressStatus.textContent="Informe um CEP válido.";return;}
+  addressStatus.textContent=cep.length===8?"Consultando endereço e frete automaticamente...":"";
+  scheduleCepLookup();
+}
+cepInput.addEventListener("input",handleCepChange);
+cepInput.addEventListener("change",handleCepChange);
+async function buscarEndereco(){
+  const cep=postalDigits();
+  if(cep.length!==8){addressStatus.textContent="Informe um CEP válido.";return;}
+  addressController?.abort();
+  const controller=new AbortController();addressController=controller;
   const version=++addressVersion;
+  const timeout=setTimeout(()=>controller.abort(),8000);
   addressLookup.disabled=true;
   addressStatus.textContent="Buscando endereço...";
   try{
-    const response=await fetch("https://viacep.com.br/ws/"+cep+"/json/",{signal:AbortSignal.timeout(8000)});
+    const response=await fetch("https://viacep.com.br/ws/"+cep+"/json/",{signal:controller.signal});
     const data=await response.json();
-    if(!response.ok||data.erro) throw new Error("CEP não localizado.");
-    if(version!==addressVersion)return;
+    if(!response.ok||data.erro)throw new Error("CEP não localizado.");
+    if(version!==addressVersion||cep!==postalDigits())return;
     for(const [key,value] of Object.entries({street:data.logradouro,district:data.bairro,city:data.localidade,state:data.uf})){
       const field=checkoutForm.elements.namedItem(key);
-      if(!field.value) field.value=String(value||"");
+      if(!field.value)field.value=String(value||"");
     }
-    addressStatus.textContent="Confira o endereço e preencha os campos restantes.";
-  }catch(e){if(version===addressVersion)addressStatus.textContent="Não foi possível localizar o endereço. Você pode preenchê-lo manualmente.";}
-  finally{addressLookup.disabled=false;}
-});
+    const incomplete=["street","district","city","state"].some(key=>!checkoutForm.elements.namedItem(key).value);
+    addressStatus.textContent=incomplete?"Endereço localizado. Complete os campos restantes.":"Endereço localizado! Confira os dados e informe o número.";
+  }catch(e){if(version===addressVersion)addressStatus.textContent="Não foi possível localizar o endereço. Você pode preenchê-lo manualmente ou tentar novamente.";}
+  finally{clearTimeout(timeout);if(version===addressVersion){addressLookup.disabled=false;addressController=null;}}
+}
+addressLookup.addEventListener("click",()=>{clearTimeout(autoCepTimer);buscarEndereco();if(!shippingQuote&&!quoteController)consultarFrete();});
 rateSelect.addEventListener("change",()=>{
   const rate=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
   checkoutSubmit.disabled=!rate;
   shippingSummary.textContent=rate?"Subtotal: "+formatarDinheiro(shippingQuote.subtotal)+" | Frete: "+formatarDinheiro(rate.price)+" | Total: "+formatarDinheiro(shippingQuote.subtotal+rate.price)+(shippingQuote.provisional?" — medidas provisórias de teste.":""):"Selecione uma entrega.";
 });
-quoteButton.addEventListener("click",async()=>{
-  resetShipping(); const version=quoteVersion;
-  const cep=cepInput.value.replace(/\D/g,"");
-  if(!/^\d{8}$/.test(cep)){shippingSummary.textContent="Informe um CEP válido.";return;}
-  quoteButton.disabled=true; shippingSummary.textContent="Consultando o Melhor Envio...";
+async function consultarFrete(){
+  quoteController?.abort();resetShipping();
+  const version=quoteVersion,cep=postalDigits();
+  if(cep.length!==8){shippingSummary.textContent="Informe um CEP válido.";return;}
+  const controller=new AbortController();quoteController=controller;
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  quoteButton.disabled=true;shippingSummary.textContent="Consultando o Melhor Envio...";
   try{
     const items=checkoutItems();
-    const response=await fetch("/api/checkout/shipping-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,cep})});
+    const response=await fetch("/api/checkout/shipping-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,cep}),signal:controller.signal});
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!Array.isArray(data.rates))throw new Error(data.error||"Frete indisponível. Use a versão de testes da Vercel.");
-    if(version!==quoteVersion)return;
+    if(version!==quoteVersion||cep!==postalDigits())return;
     shippingQuote={...data,itemsKey:JSON.stringify(items)};
     if(!data.rates.length){shippingSummary.textContent="Nenhuma opção de entrega disponível para este CEP.";return;}
     rateSelect.replaceChildren(new Option("Selecione uma opção",""),...data.rates.map(r=>new Option([r.company,r.name,formatarDinheiro(r.price),r.days?r.days+" dias úteis":""].filter(Boolean).join(" — "),r.id)));
-    rateSelect.disabled=false; shippingSummary.textContent=data.provisional?"Cotação de teste com medidas provisórias.":"Cotação de teste. Selecione a entrega.";
-  }catch(e){if(version===quoteVersion)shippingSummary.textContent=e.message;}finally{quoteButton.disabled=false;}
-});
+    rateSelect.disabled=false;shippingSummary.textContent=data.provisional?"Cotação de teste com medidas provisórias.":"Cotação de teste. Selecione a entrega.";
+  }catch(e){if(version===quoteVersion)shippingSummary.textContent=e.name==="AbortError"?"A consulta demorou demais. Tente calcular novamente.":e.message;}
+  finally{clearTimeout(timeout);if(version===quoteVersion){quoteButton.disabled=false;quoteController=null;}}
+}
+quoteButton.addEventListener("click",()=>{clearTimeout(autoCepTimer);if(!addressController&&!checkoutForm.elements.namedItem("city").value)buscarEndereco();consultarFrete();});
 document.querySelector("#carrinho-toggle").addEventListener("click", () => carrinhoDialog.showModal());
 document.querySelector("#carrinho-fechar").addEventListener("click", () => carrinhoDialog.close());
 document.querySelector("#carrinho-finalizar").addEventListener("click", () => {
@@ -491,7 +524,9 @@ document.querySelector("#carrinho-finalizar").addEventListener("click", () => {
   checkoutMessage.textContent = "";
   resetShipping();
   checkoutDialog.showModal();
+  if(postalDigits().length===8)scheduleCepLookup();
 });
+checkoutDialog.addEventListener("close",()=>{cancelCepRequests();resetShipping();});
 document.querySelector("#checkout-fechar").addEventListener("click", () => checkoutDialog.close());
 checkoutDialog.addEventListener("click", evento => { if (evento.target === checkoutDialog) checkoutDialog.close(); });
 checkoutForm.addEventListener("submit", async evento => {

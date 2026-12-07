@@ -242,8 +242,9 @@ body .site-footer .footer-botanical{display:none!important}
       <label>Telefone com DDD<input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="16" required placeholder="(00) 00000-0000"></label>
       <fieldset class="checkout-address">
         <legend>Endereço de entrega</legend>
-        <label>CEP de entrega<input name="cep" id="checkout-cep" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
-        <button class="checkout-address-link" id="checkout-address-lookup" type="button">Buscar endereço pelo CEP</button>
+        <label>CEP de entrega<input name="cep" id="checkout-cep" aria-describedby="checkout-cep-help" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
+        <p id="checkout-cep-help" class="checkout-address-status">Digite os 8 números do CEP para buscar o endereço e o frete automaticamente.</p>
+        <button class="checkout-address-link" id="checkout-address-lookup" type="button">Buscar endereço novamente</button>
         <p id="checkout-address-status" class="checkout-address-status" role="status" aria-live="polite"></p>
         <label>Rua / avenida<input name="street" autocomplete="address-line1" required maxlength="120"></label>
         <div class="checkout-address-row">
@@ -256,7 +257,7 @@ body .site-footer .footer-botanical{display:none!important}
           <label>UF<select name="state" autocomplete="address-level1" required><option value="">Selecione</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select></label>
         </div>
       </fieldset>
-      <button class="cart-checkout" type="button" id="checkout-quote">Calcular frete de teste</button>
+      <button class="cart-checkout" type="button" id="checkout-quote">Recalcular frete de teste</button>
       <label>Escolha a entrega<select id="checkout-rate" required disabled style="width:100%;padding:10px;border:1px solid #c69c8d;border-radius:8px"><option value="">Consulte o CEP primeiro</option></select></label>
       <p id="checkout-shipping-summary" role="status" aria-live="polite"></p>
       <p class="checkout-sandbox-note">Ambiente de testes: use apenas dados fictícios de comprador e entrega. Nenhuma cobrança real será feita.</p>
@@ -289,6 +290,6 @@ body .site-footer .footer-botanical{display:none!important}
     <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
   </nav>
 
-  <script type="module" src="js/homepage-preview.js?v=experiencia-21"></script>
+  <script type="module" src="js/homepage-preview.js?v=cep-auto-22"></script>
 </body>
 </html>
