@@ -1,10 +1,11 @@
 const { getAdminDb } = require("./firebase-admin");
 const { getAccessToken } = require("../melhor-envio/client");
 const money = v => Math.round(Number(v)*100)/100;
-const sandbox = () => process.env.VERCEL_ENV === "preview" && /^TEST-/.test(process.env.MERCADO_PAGO_ACCESS_TOKEN || "");
+const shippingSandbox = () => process.env.ITPINK_SANDBOX_CHECKOUT === "enabled" && process.env.VERCEL_ENV !== "production" && (!process.env.VERCEL_GIT_COMMIT_REF || process.env.VERCEL_GIT_COMMIT_REF === "itpinkclub-homepage-visual-test");
+const sandbox = () => shippingSandbox() && /^TEST-/.test(process.env.MERCADO_PAGO_ACCESS_TOKEN || "");
 function fail(message,status=400){throw Object.assign(new Error(message),{status});}
 async function quote(items, postalCode){
-  if(!sandbox()) fail("Cotação disponível somente no ambiente de testes.",503);
+  if(!shippingSandbox()) fail("Cotação disponível somente na versão de testes configurada.",503);
   const cep=String(postalCode||"").replace(/\D/g,"");
   if(!/^\d{8}$/.test(cep)) fail("Informe um CEP de 8 dígitos.");
   if(!Array.isArray(items)||!items.length||items.length>20) fail("Carrinho inválido.");
