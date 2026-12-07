@@ -1,0 +1,10 @@
+import { customerAuth as auth } from "./firebase.js";
+import { verifyPasswordResetCode, confirmPasswordReset, checkActionCode, applyActionCode } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode");
+history.replaceState(null,"",location.pathname);
+const title=document.getElementById("title"),status=document.getElementById("status"),form=document.getElementById("reset"),verify=document.getElementById("verify");
+const invalid=()=>{status.textContent="Este link é inválido ou expirou. Volte à loja e solicite um novo e-mail.";form.hidden=true;verify.hidden=true;};
+async function start(){if(!code)return invalid();try{if(mode==="resetPassword"){title.textContent="Vamos recuperar sua senha?";await verifyPasswordResetCode(auth,code);status.textContent="Escolha uma nova senha para sua conta.";form.hidden=false;}else if(mode==="verifyEmail"){title.textContent="Confirme seu e-mail";const info=await checkActionCode(auth,code);if(info.operation!=="VERIFY_EMAIL")return invalid();status.textContent="Tudo pronto para confirmar seu endereço de e-mail.";verify.hidden=false;}else invalid();}catch{invalid();}}
+form.addEventListener("submit",async e=>{e.preventDefault();const p=document.getElementById("password"),c=document.getElementById("confirm"),b=form.querySelector("button");if(p.value!==c.value){status.textContent="As senhas precisam ser iguais.";return;}b.disabled=true;try{await confirmPasswordReset(auth,code,p.value);form.reset();form.hidden=true;title.textContent="Senha redefinida!";status.textContent="Sua nova senha foi salva. Você já pode entrar na loja.";}catch(e){if(["auth/weak-password","auth/password-does-not-meet-requirements"].includes(e.code))status.textContent="Escolha uma senha mais forte.";else invalid();}finally{b.disabled=false;}});
+verify.addEventListener("click",async()=>{verify.disabled=true;try{await applyActionCode(auth,code);verify.hidden=true;title.textContent="E-mail confirmado!";status.textContent="Sua conta está pronta para você aproveitar a It Pink Club.";}catch{invalid();}finally{verify.disabled=false;}});
+start();
