@@ -80,7 +80,7 @@ async function createCharge(req, res, billingType) {
     const payment = await asaas("/payments", "POST", {
       customer: customer.id, billingType, value: amount, dueDate: today(),
       description: "Pedido It Pink Club", externalReference: orderId,
-      ...(process.env.VERCEL_URL ? { callback: { successUrl: "https://" + String(process.env.VERCEL_URL).replace(/^https?:\\/\\//, "").replace(/\\/$/, "") + "/?checkout=return&order_id=" + encodeURIComponent(orderId), autoRedirect: true } } : {})
+      ...(process.env.VERCEL_URL ? { callback: { successUrl: "https://" + String(process.env.VERCEL_URL).replace(/\/$/, "") + "/?checkout=return&order_id=" + encodeURIComponent(orderId), autoRedirect: true } } : {})
     });
     await orderRef.update({
       asaas_customer_id: String(customer.id), asaas_payment_id: String(payment.id),
