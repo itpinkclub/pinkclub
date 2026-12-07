@@ -43,7 +43,7 @@ function renderizarProdutos() {
     .filter((produto) => {
       const correspondeCategoria = produto.categoria === "velas";
       const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
-      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0 && ordemVelas.includes(produto.nome);
+      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
     })
     .sort((a, b) => {
       const posicaoA = ordemVelas.indexOf(a.nome);
