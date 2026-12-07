@@ -12,6 +12,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
+  if (!token) return res.status(503).json({ error: "Configure o Access Token de teste do Mercado Pago na Vercel." });
   if (!/^TEST-/.test(token)) return res.status(503).json({ error: "Confirmação disponível somente no Sandbox." });
 
   const orderId = String(req.body && req.body.order_id || "").trim();
