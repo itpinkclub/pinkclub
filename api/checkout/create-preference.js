@@ -16,6 +16,7 @@ module.exports = async function handler(req, res) {
   }
 
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
+  if (!token) return res.status(503).json({ error: "Configure o Access Token de teste do Mercado Pago na Vercel para habilitar o checkout." });
   if (!sandbox()) {
     return res.status(503).json({ error: "O Checkout está disponível somente com credenciais de teste no ambiente Preview." });
   }
