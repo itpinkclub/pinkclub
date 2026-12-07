@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
 
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
   if (!token) return res.status(503).json({ error: "Access Token de teste do Mercado Pago não configurado." });
-  if (!/^TEST-/.test(token)) return res.status(503).json({ error: "Webhook habilitado somente no Sandbox." });
+  if (!/^APP_USR-/.test(token)) return res.status(503).json({ error: "Webhook habilitado somente com credenciais de teste APP_USR." });
 
   const paymentId = String(
     req.query && (req.query["data.id"] || req.query.id) ||
