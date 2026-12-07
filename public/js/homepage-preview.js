@@ -198,12 +198,46 @@ function renderizarCarrinho() {
     carrinhoItens.append(linha);
   });
 }
+const cepInput=document.querySelector("#checkout-cep");
+const quoteButton=document.querySelector("#checkout-quote");
+const rateSelect=document.querySelector("#checkout-rate");
+const shippingSummary=document.querySelector("#checkout-shipping-summary");
+let shippingQuote=null, quoteVersion=0;
+const checkoutItems=()=>carrinho.map(item=>({id:item.id,quantity:item.quantidade}));
+function resetShipping(){
+  quoteVersion++; shippingQuote=null; rateSelect.replaceChildren(new Option("Consulte o CEP primeiro",""));
+  rateSelect.disabled=true; checkoutSubmit.disabled=true; shippingSummary.textContent="";
+}
+cepInput.addEventListener("input",resetShipping);
+rateSelect.addEventListener("change",()=>{
+  const rate=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
+  checkoutSubmit.disabled=!rate;
+  shippingSummary.textContent=rate?"Subtotal: "+formatarDinheiro(shippingQuote.subtotal)+" | Frete: "+formatarDinheiro(rate.price)+" | Total: "+formatarDinheiro(shippingQuote.subtotal+rate.price)+(shippingQuote.provisional?" — medidas provisórias de teste.":""):"Selecione uma entrega.";
+});
+quoteButton.addEventListener("click",async()=>{
+  resetShipping(); const version=quoteVersion;
+  const cep=cepInput.value.replace(/\D/g,"");
+  if(!/^\d{8}$/.test(cep)){shippingSummary.textContent="Informe um CEP válido.";return;}
+  quoteButton.disabled=true; shippingSummary.textContent="Consultando o Melhor Envio...";
+  try{
+    const items=checkoutItems();
+    const response=await fetch("/api/checkout/shipping-quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items,cep})});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!Array.isArray(data.rates))throw new Error(data.error||"Frete indisponível. Use a versão de testes da Vercel.");
+    if(version!==quoteVersion)return;
+    shippingQuote={...data,itemsKey:JSON.stringify(items)};
+    if(!data.rates.length){shippingSummary.textContent="Nenhuma opção de entrega disponível para este CEP.";return;}
+    rateSelect.replaceChildren(new Option("Selecione uma opção",""),...data.rates.map(r=>new Option([r.company,r.name,formatarDinheiro(r.price),r.days?r.days+" dias úteis":""].filter(Boolean).join(" — "),r.id)));
+    rateSelect.disabled=false; shippingSummary.textContent=data.provisional?"Cotação de teste com medidas provisórias.":"Cotação de teste. Selecione a entrega.";
+  }catch(e){if(version===quoteVersion)shippingSummary.textContent=e.message;}finally{quoteButton.disabled=false;}
+});
 document.querySelector("#carrinho-toggle").addEventListener("click", () => carrinhoDialog.showModal());
 document.querySelector("#carrinho-fechar").addEventListener("click", () => carrinhoDialog.close());
 document.querySelector("#carrinho-finalizar").addEventListener("click", () => {
   if (!carrinho.length) return;
   carrinhoDialog.close();
   checkoutMessage.textContent = "";
+  resetShipping();
   checkoutDialog.showModal();
 });
 document.querySelector("#checkout-fechar").addEventListener("click", () => checkoutDialog.close());
@@ -211,6 +245,8 @@ checkoutDialog.addEventListener("click", evento => { if (evento.target === check
 checkoutForm.addEventListener("submit", async evento => {
   evento.preventDefault();
   if (!carrinho.length) { checkoutMessage.textContent = "Seu carrinho está vazio."; return; }
+  const selected=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
+  if(!selected||shippingQuote.cep!==cepInput.value.replace(/\D/g,"")||shippingQuote.itemsKey!==JSON.stringify(checkoutItems())){resetShipping();checkoutMessage.textContent="Calcule novamente o frete.";return;}
   checkoutSubmit.disabled = true;
   checkoutSubmit.textContent = "Preparando pagamento...";
   checkoutMessage.textContent = "Conferindo preços e estoque da loja...";
@@ -218,14 +254,14 @@ checkoutForm.addEventListener("submit", async evento => {
     const formData = new FormData(checkoutForm);
     const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })), buyer: { name: formData.get("name"), email: formData.get("email") } })
+      body: JSON.stringify({ items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })), buyer: { name: formData.get("name"), email: formData.get("email") }, shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal } })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");
     window.location.assign(data.checkout_url);
   } catch (erro) {
     checkoutMessage.textContent = erro.message || "Não foi possível iniciar o pagamento.";
-    checkoutSubmit.disabled = false;
+    checkoutSubmit.disabled = !shippingQuote?.rates.some(r=>r.id===rateSelect.value);
     checkoutSubmit.textContent = "Tentar novamente";
   }
 });

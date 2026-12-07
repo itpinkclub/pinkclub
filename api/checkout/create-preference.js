@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const { quote, sandbox } = require("../_lib/shipping");
 const { getAdminDb } = require("../_lib/firebase-admin");
 
 const MP_API = "https://api.mercadopago.com";
@@ -15,7 +16,7 @@ module.exports = async function handler(req, res) {
   }
 
   const token = process.env.MERCADO_PAGO_ACCESS_TOKEN || "";
-  if (!token || !/^TEST-/.test(token)) {
+  if (!sandbox()) {
     return res.status(503).json({ error: "O Checkout está disponível somente com credenciais de teste no ambiente Preview." });
   }
 
@@ -65,6 +66,13 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    const requested = body.shipping || {};
+    const quoted = await quote(normalized, requested.cep);
+    const rate = quoted.rates.find(r=>r.id===String(requested.id||""));
+    if (!rate || rate.price!==Number(requested.price) || quoted.subtotal!==money(total) || quoted.subtotal!==Number(requested.subtotal)) {
+      return res.status(409).json({error:"O valor dos produtos ou do frete mudou. Calcule novamente antes de pagar."});
+    }
+    const shipping = {...rate, cep:quoted.cep, provisional:quoted.provisional, environment:"sandbox"};
     const orderId = crypto.randomUUID();
     const now = new Date().toISOString();
     await db.collection(ORDERS).doc(orderId).create({
@@ -73,7 +81,8 @@ module.exports = async function handler(req, res) {
       buyer: { name, email },
       items: normalized,
       item_snapshot: products,
-      amount: money(total),
+      shipping,
+      amount: money(total + rate.price),
       created_at: now,
       updated_at: now
     });
@@ -83,6 +92,7 @@ module.exports = async function handler(req, res) {
     const origin = "https://" + deploymentHost;
     const preference = {
       items: products,
+      shipments: { cost: rate.price, mode: "not_specified" },
       payer: { name, email },
       external_reference: orderId,
       notification_url: origin + "/api/checkout/webhook",
@@ -117,6 +127,7 @@ module.exports = async function handler(req, res) {
     });
     return res.status(200).json({ checkout_url: result.init_point, order_id: orderId, environment: "sandbox" });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({error:error.message});
     console.error("[checkout] create_failed", { type: error && error.name ? String(error.name).slice(0, 60) : "Error" });
     return res.status(500).json({ error: "Não foi possível iniciar o checkout. Verifique a configuração do servidor." });
   }

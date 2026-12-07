@@ -236,9 +236,13 @@ body .site-footer .footer-botanical{display:none!important}
       <div class="cart-heading"><div><p class="eyebrow">Quase lá</p><h2 id="checkout-title">Finalizar pedido ♡</h2></div><button class="cart-close" id="checkout-fechar" type="button" aria-label="Fechar">×</button></div>
       <label>Nome completo<input name="name" type="text" autocomplete="name" required maxlength="100"></label>
       <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+      <label>CEP de entrega<input name="cep" id="checkout-cep" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
+      <button class="cart-checkout" type="button" id="checkout-quote">Calcular frete de teste</button>
+      <label>Escolha a entrega<select id="checkout-rate" required disabled style="width:100%;padding:10px;border:1px solid #c69c8d;border-radius:8px"><option value="">Consulte o CEP primeiro</option></select></label>
+      <p id="checkout-shipping-summary" role="status" aria-live="polite"></p>
       <p class="checkout-sandbox-note">Você será direcionada ao ambiente de testes do Mercado Pago. Nenhuma cobrança real será feita.</p>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
-      <button class="cart-checkout" id="checkout-submit" type="submit">Ir para o Mercado Pago</button>
+      <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Ir para o Mercado Pago</button>
     </form>
   </dialog>
 
