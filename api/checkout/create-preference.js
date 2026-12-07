@@ -3,7 +3,7 @@ const { quote, sandbox } = require("../../lib/shared/shipping");
 const { getAdminDb } = require("../../lib/shared/firebase-admin");
 
 const API = "https://api-sandbox.asaas.com/v3";
-const ASAAS_ASAAS_ORDERS = "itpinkclub_pedidos_sandbox";
+const ASAAS_ORDERS = "itpinkclub_pedidos_sandbox";
 const asaasMoney = value => Math.round(Number(value) * 100) / 100;
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
@@ -64,7 +64,7 @@ async function createCharge(req, res, billingType) {
   if (!rate || rate.price !== Number(requested.price) || quoted.subtotal !== asaasMoney(subtotal) || quoted.subtotal !== Number(requested.subtotal)) return res.status(409).json({ error: "O valor dos produtos ou do frete mudou. Calcule novamente antes de pagar." });
 
   const orderId = crypto.randomUUID(), amount = asaasMoney(subtotal + rate.price), now = new Date().toISOString();
-  const orderRef = db.collection(ASAAS_ASAAS_ORDERS).doc(orderId);
+  const orderRef = db.collection(ASAAS_ORDERS).doc(orderId);
   await orderRef.create({
     status: "pending", environment: "sandbox", provider: "asaas", payment_method: billingType === "PIX" ? "pix" : "card",
     buyer: { name, email, phone }, items: normalized, item_snapshot: products,
@@ -105,7 +105,7 @@ async function createCharge(req, res, billingType) {
 async function paymentStatus(req, res) {
   const orderId = String(req.body && req.body.order_id || "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({ error: "Pedido inválido." });
-  const db = getAdminDb(), ref = db.collection(ASAAS_ASAAS_ORDERS).doc(orderId), snap = await ref.get();
+  const db = getAdminDb(), ref = db.collection(ASAAS_ORDERS).doc(orderId), snap = await ref.get();
   if (!snap.exists) return res.status(404).json({ error: "Pedido não encontrado." });
   const order = snap.data();
   if (order.provider !== "asaas" || order.environment !== "sandbox" || !order.asaas_payment_id) return res.status(403).json({ error: "Este pedido não pertence ao Asaas Sandbox." });
