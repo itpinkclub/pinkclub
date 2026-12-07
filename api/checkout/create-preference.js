@@ -103,6 +103,13 @@ module.exports = async function handler(req, res) {
       items: products,
       shipments: { cost: rate.price, mode: "not_specified" },
       payer: { name, email },
+      payment_methods: {
+        // Keep Pix (bank_transfer) and credit cards available; remove boleto and debit cards.
+        excluded_payment_types: [
+          { id: "ticket" },
+          { id: "debit_card" }
+        ]
+      },
       external_reference: orderId,
       notification_url: origin + "/api/checkout/webhook",
       back_urls: {
