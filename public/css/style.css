@@ -1802,7 +1802,7 @@ body {
   background: #f3dce0;
   color: var(--rose-900);
   font-weight: 600;
-  cursor: not-allowed;
+  cursor: pointer;
 }
 .cart-add {
   width: 100%;
@@ -1847,7 +1847,9 @@ body {
 .checkout-sandbox-note { margin: 0; padding: 12px; border-radius: 10px; background: #fff4e9; color: #80552e; font-size: .75rem; line-height: 1.5; }
 .checkout-message { min-height: 18px; margin: 0; color: #8d405a; font-size: .78rem; }
 .checkout-return { margin: 16px auto; width: min(900px, calc(100% - 32px)); padding: 16px 20px; border: 1px solid #e8cbd2; border-radius: 14px; background: #fff8f7; color: #68384a; text-align: center; font-size: .9rem; line-height: 1.5; }
-.cart-checkout:disabled { opacity: .65; cursor: wait; }
+.cart-checkout:disabled { opacity: .65; cursor: not-allowed; }
+.cart-checkout:not(:disabled):hover { filter: brightness(.96); }
+.cart-checkout:focus-visible { outline: 2px solid var(--rose-700); outline-offset: 3px; }
 
 
 /* REPRODUÇÃO DA REFERÊNCIA APROVADA — IT PINK CLUB */

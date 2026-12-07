@@ -155,6 +155,7 @@ function renderizarCarrinho() {
   const subtotal = carrinho.reduce((total, item) => total + item.preco * item.quantidade, 0);
   carrinhoContagem.textContent = quantidade;
   carrinhoSubtotal.textContent = formatarDinheiro(subtotal);
+  document.querySelector("#carrinho-finalizar").disabled = !carrinho.length;
   carrinhoItens.replaceChildren();
   if (!carrinho.length) {
     const vazio = document.createElement("p");
