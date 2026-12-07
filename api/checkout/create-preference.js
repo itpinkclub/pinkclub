@@ -97,7 +97,7 @@ async function createPix(req, res) {
   const limits = { street: 120, number: 20, complement: 80, district: 80, city: 80, state: 2 };
   const address = Object.fromEntries(Object.entries(limits).map(([key, max]) => [key, String(inputAddress[key] || "").trim().slice(0, max)]));
   address.state = address.state.toUpperCase();
-  const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SE TO".split(" "));
+  const states = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
   if (!/^\d{10,11}$/.test(phone) || !address.street || !address.number || !address.district || !address.city || !states.has(address.state)) {
     return res.status(400).json({ error: "Informe telefone com DDD e endereço de entrega completos." });
   }
