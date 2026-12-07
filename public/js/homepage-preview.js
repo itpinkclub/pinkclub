@@ -43,7 +43,7 @@ function renderizarProdutos() {
     .filter((produto) => {
       const correspondeCategoria = produto.categoria === "velas";
       const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
-      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
+      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0 && ordemVelas.includes(produto.nome);
     })
     .sort((a, b) => {
       const posicaoA = ordemVelas.indexOf(a.nome);
@@ -98,7 +98,7 @@ function renderizarProdutos() {
 
     const descricao = document.createElement("p");
     descricao.className = "preview-status";
-    descricao.textContent = produto.descricao;
+    descricao.textContent = ({"Honey Dreams":"Mel","Berry Love":"Frutas Vermelhas","Vanilla Comfort":"Baunilha","Lavender Calm":"Lavanda","Cinnamon Soul":"Canela"})[produto.nome] || produto.descricao;
 
     const preco = document.createElement("strong");
     preco.textContent = formatarDinheiro(produto.preco);
