@@ -3,7 +3,7 @@ import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12
 
 let produtos = [];
 const IMAGENS_LOCAIS = Object.freeze({
-  "Honey Dreams": "/images/honey%20dream%20site.webp",
+  "Honey Dreams": "/images/honey%202.png",
   "Berry Love": "/assets/products/berry-love.webp",
   "Vanilla Comfort": "/assets/products/vanilla-comfort.webp",
   "Lavender Calm": "/assets/products/lavender-calm.webp",
@@ -78,7 +78,7 @@ function renderizarProdutos() {
       imagem.className = "imagem-produto";
       const fotoPadronizada = "/images/" + produto.nome.toLowerCase().replace(/\s+/g,"-") + "-bege.webp";
       imagem.onerror = () => { imagem.onerror = null; imagem.src = produto.imagem; };
-      imagem.src = fotoPadronizada;
+      imagem.src = normalizar(produto.nome) === "honey dreams" ? IMAGENS_LOCAIS["Honey Dreams"] : fotoPadronizada;
       imagem.alt = `${produto.tituloCategoria}: ${produto.nome} — It Pink Club`;
       imagem.loading = "lazy";
       imagem.style.objectPosition = produto.posicaoImagem;
