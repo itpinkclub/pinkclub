@@ -562,9 +562,9 @@ function displayPixDetails(data) {
 async function consultPixStatus() {
   if (!pixOrderId) return;
   try {
-    const response = await fetch("/api/checkout/pix-status", {
+    const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ order_id: pixOrderId })
+      body: JSON.stringify({ action: "pix_status", order_id: pixOrderId })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Não foi possível consultar o Pix.");
@@ -597,9 +597,9 @@ async function createPixPayment(payload) {
   pixPaymentCode.hidden = true;
   pixPaymentCopy.hidden = true;
   pixPaymentRetry.disabled = false;
-  const response = await fetch("/api/checkout/create-pix", {
+  const response = await fetch("/api/checkout/create-preference", {
     method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, action: "pix_create" })
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.order_id) throw new Error(data.error || "Não foi possível gerar o Pix.");
