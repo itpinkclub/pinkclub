@@ -696,15 +696,14 @@ async function confirmarRetornoCheckout() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("checkout") !== "return") return;
   const orderId = params.get("order_id");
-  const paymentId = params.get("payment_id") || params.get("collection_id");
   const aviso = document.createElement("div");
   aviso.className = "checkout-return";
   aviso.setAttribute("role", "status");
   aviso.textContent = "Estamos verificando o pagamento pelo Asaas...";
   document.querySelector("main").prepend(aviso);
-  if (!orderId || !paymentId) { aviso.textContent = "O pagamento ainda não foi confirmado. Se você concluiu a operação, aguarde alguns instantes e entre em contato com a loja informando seu pedido."; return; }
+  if (!orderId) { aviso.textContent = "Não foi possível identificar o pedido para consultar o pagamento."; return; }
   try {
-    const response = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId, payment_id: paymentId }) });
+    const response = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId }) });
     const data = await response.json().catch(() => ({}));
     if (response.ok && data.status === "approved") {
       aviso.textContent = "Pagamento de teste aprovado! Seu pedido foi confirmado. Obrigada por comprar na It Pink Club ♡";
