@@ -2537,3 +2537,11 @@ body{background:#fbefe7;color:#59372f}
 .footer-bottom{flex-direction:row;min-height:80px;padding:20px 8%}
 }
 @media(max-width:900px){.category-strip.category-cards{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}.editorial-promos{grid-template-columns:1fr}.collection-intro{width:100%}}
+
+/* Reference category photography and clean collection heading */
+.collection-intro [hidden]{display:none!important}
+.collection-intro{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;position:relative}
+.collection-intro .collection-heading-rule{display:none}
+.collection-intro h2{display:flex;align-items:center;gap:24px;width:100%;white-space:nowrap;margin:0}
+.collection-intro h2::before,.collection-intro h2::after{content:"";height:1px;background:#987b6b;flex:1}
+.category-card img{width:100%;height:100%;object-fit:cover;object-position:center}
