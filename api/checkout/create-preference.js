@@ -3,7 +3,7 @@ const { getAdminDb } = require("../_lib/firebase-admin");
 
 const MP_API = "https://api.mercadopago.com";
 const CATALOG = "itpinkclub_catalogo";
-const ORDERS = "itpinkclub_pedidos";
+const ORDERS = "itpinkclub_pedidos_sandbox";
 const money = value => Math.round(Number(value) * 100) / 100;
 
 module.exports = async function handler(req, res) {
@@ -58,7 +58,7 @@ module.exports = async function handler(req, res) {
       total += price * item.quantity;
       products.push({
         id: item.id,
-        name: String(product.nome || "Produto").slice(0, 120),
+        title: String(product.nome || "Produto").slice(0, 120),
         quantity: item.quantity,
         unit_price: price,
         currency_id: "BRL"
@@ -78,7 +78,9 @@ module.exports = async function handler(req, res) {
       updated_at: now
     });
 
-    const deploymentHost = String(process.env.VERCEL_URL || "").replace(/^https?:\\/\\//, "").replace(/\\/$/, "");\n    if (!deploymentHost) throw new Error("VERCEL_URL não configurado.");\n    const origin = "https://" + deploymentHost;
+    const deploymentHost = String(process.env.VERCEL_URL || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+    if (!deploymentHost) throw new Error("VERCEL_URL não configurado.");
+    const origin = "https://" + deploymentHost;
     const preference = {
       items: products,
       payer: { name, email },
