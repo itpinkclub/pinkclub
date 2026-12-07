@@ -222,8 +222,8 @@ async function pixStatus(req, res) {
 }
 
 const API = "https://api-sandbox.asaas.com/v3";
-const ORDERS = "itpinkclub_pedidos_sandbox";
-const money = value => Math.round(Number(value) * 100) / 100;
+const ASAAS_ORDERS = "itpinkclub_pedidos_sandbox";
+const asaasMoney = value => Math.round(Number(value) * 100) / 100;
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 async function asaas(path, method = "GET", body) {
@@ -273,17 +273,17 @@ async function createCharge(req, res, billingType) {
   for (const item of normalized) {
     const snap = await db.collection("itpinkclub_catalogo").doc(item.id).get();
     if (!snap.exists) return res.status(409).json({ error: "Um produto do carrinho não está mais disponível." });
-    const product = snap.data(), price = money(product.preco), stock = Math.max(0, Number(product.estoque || 0));
+    const product = snap.data(), price = asaasMoney(product.preco), stock = Math.max(0, Number(product.estoque || 0));
     if (product.ativo === false || !Number.isFinite(price) || price <= 0 || stock < item.quantity) return res.status(409).json({ error: "Estoque insuficiente ou produto indisponível: " + String(product.nome || "Produto").slice(0, 80) });
     subtotal += price * item.quantity;
     products.push({ id: item.id, title: String(product.nome || "Produto").slice(0, 120), quantity: item.quantity, unit_price: price });
   }
   const requested = body.shipping || {}, quoted = await quote(normalized, requested.cep);
   const rate = quoted.rates.find(r => r.id === String(requested.id || ""));
-  if (!rate || rate.price !== Number(requested.price) || quoted.subtotal !== money(subtotal) || quoted.subtotal !== Number(requested.subtotal)) return res.status(409).json({ error: "O valor dos produtos ou do frete mudou. Calcule novamente antes de pagar." });
+  if (!rate || rate.price !== Number(requested.price) || quoted.subtotal !== asaasMoney(subtotal) || quoted.subtotal !== Number(requested.subtotal)) return res.status(409).json({ error: "O valor dos produtos ou do frete mudou. Calcule novamente antes de pagar." });
 
-  const orderId = crypto.randomUUID(), amount = money(subtotal + rate.price), now = new Date().toISOString();
-  const orderRef = db.collection(ORDERS).doc(orderId);
+  const orderId = crypto.randomUUID(), amount = asaasMoney(subtotal + rate.price), now = new Date().toISOString();
+  const orderRef = db.collection(ASAAS_ORDERS).doc(orderId);
   await orderRef.create({
     status: "pending", environment: "sandbox", provider: "asaas", payment_method: billingType === "PIX" ? "pix" : "card",
     buyer: { name, email, phone }, items: normalized, item_snapshot: products,
@@ -324,12 +324,12 @@ async function createCharge(req, res, billingType) {
 async function paymentStatus(req, res) {
   const orderId = String(req.body && req.body.order_id || "").trim();
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({ error: "Pedido inválido." });
-  const db = getAdminDb(), ref = db.collection(ORDERS).doc(orderId), snap = await ref.get();
+  const db = getAdminDb(), ref = db.collection(ASAAS_ORDERS).doc(orderId), snap = await ref.get();
   if (!snap.exists) return res.status(404).json({ error: "Pedido não encontrado." });
   const order = snap.data();
   if (order.provider !== "asaas" || order.environment !== "sandbox" || !order.asaas_payment_id) return res.status(403).json({ error: "Este pedido não pertence ao Asaas Sandbox." });
   const payment = await asaas("/payments/" + encodeURIComponent(order.asaas_payment_id));
-  if (String(payment.externalReference || "") !== orderId || money(payment.value) !== money(order.amount)) return res.status(409).json({ error: "A cobrança consultada não corresponde ao pedido." });
+  if (String(payment.externalReference || "") !== orderId || asaasMoney(payment.value) !== asaasMoney(order.amount)) return res.status(409).json({ error: "A cobrança consultada não corresponde ao pedido." });
   const status = String(payment.status || "PENDING");
   if (["CONFIRMED", "RECEIVED"].includes(status)) await ref.update({ status: "paid", payment_status: status, paid_at: order.paid_at || new Date().toISOString(), updated_at: new Date().toISOString() });
   else await ref.update({ payment_status: status, updated_at: new Date().toISOString() });
@@ -349,10 +349,10 @@ async function webhook(req, res) {
   const event = req.body || {}, payment = event.payment || {};
   const orderId = String(payment.externalReference || "");
   if (!/^[0-9a-f-]{36}$/i.test(orderId) || !payment.id) return res.status(200).json({ received: true, ignored: true });
-  const db = getAdminDb(), ref = db.collection(ORDERS).doc(orderId), snap = await ref.get();
+  const db = getAdminDb(), ref = db.collection(ASAAS_ORDERS).doc(orderId), snap = await ref.get();
   if (!snap.exists) return res.status(200).json({ received: true, ignored: true });
   const order = snap.data();
-  if (order.provider !== "asaas" || order.environment !== "sandbox" || money(payment.value) !== money(order.amount)) return res.status(403).json({ error: "Cobrança não corresponde ao pedido." });
+  if (order.provider !== "asaas" || order.environment !== "sandbox" || asaasMoney(payment.value) !== asaasMoney(order.amount)) return res.status(403).json({ error: "Cobrança não corresponde ao pedido." });
   const status = String(payment.status || "");
   const update = { asaas_payment_id: String(payment.id), payment_status: status, updated_at: new Date().toISOString() };
   if (["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"].includes(String(event.event || "")) || ["CONFIRMED","RECEIVED"].includes(status)) { update.status = "paid"; update.paid_at = new Date().toISOString(); }
@@ -425,7 +425,7 @@ module.exports = async function handler(req, res) {
       const snap = await db.collection(CATALOG).doc(item.id).get();
       if (!snap.exists) return res.status(409).json({ error: "Um produto do carrinho não está mais disponível." });
       const product = snap.data();
-      const price = money(product.preco);
+      const price = asaasMoney(product.preco);
       const stock = Math.max(0, Number(product.estoque || 0));
       if (product.ativo === false || !Number.isFinite(price) || price <= 0 || stock < item.quantity) {
         return res.status(409).json({ error: "Estoque insuficiente ou produto indisponível: " + String(product.nome || "Produto").slice(0, 80) });
@@ -449,7 +449,7 @@ module.exports = async function handler(req, res) {
     const shipping = {...rate, cep:quoted.cep, address, provisional:quoted.provisional, environment:"sandbox"};
     const orderId = crypto.randomUUID();
     const now = new Date().toISOString();
-    await db.collection(ORDERS).doc(orderId).create({
+    await db.collection(ASAAS_ORDERS).doc(orderId).create({
       status: "pending",
       environment: "sandbox",
       buyer: { name, email, phone },
@@ -498,11 +498,11 @@ module.exports = async function handler(req, res) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.init_point) {
-      await db.collection(ORDERS).doc(orderId).update({ status: "preference_error", updated_at: new Date().toISOString() });
+      await db.collection(ASAAS_ORDERS).doc(orderId).update({ status: "preference_error", updated_at: new Date().toISOString() });
       console.error("[checkout] preference_rejected", { status: response.status });
       return res.status(502).json({ error: "O Mercado Pago não conseguiu iniciar o pagamento de teste." });
     }
-    await db.collection(ORDERS).doc(orderId).update({
+    await db.collection(ASAAS_ORDERS).doc(orderId).update({
       preference_id: String(result.id || ""),
       updated_at: new Date().toISOString()
     });
