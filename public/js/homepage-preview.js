@@ -563,7 +563,7 @@ function displayPixDetails(data) {
 async function consultPixStatus() {
   if (!pixOrderId) return;
   try {
-    const response = await fetch("/api/checkout/asaas", {
+    const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ action: "payment_status", order_id: pixOrderId })
     });
@@ -613,7 +613,7 @@ async function createPixPayment(payload) {
   pixPaymentCode.hidden = true;
   pixPaymentCopy.hidden = true;
   pixPaymentRetry.disabled = false;
-  const response = await fetch("/api/checkout/asaas", {
+  const response = await fetch("/api/checkout/create-preference", {
     method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
     body: JSON.stringify({ ...payload, action: "pix_create" })
   });
@@ -648,7 +648,7 @@ checkoutForm.addEventListener("submit", async evento => {
       checkoutMessage.textContent = "";
       return;
     }
-    const response = await fetch("/api/checkout/asaas", {
+    const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({ ...payload, action: "card_create" })
     });
