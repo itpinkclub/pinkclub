@@ -2655,3 +2655,28 @@ body .editorial-promos #kits.ipc-gift-banner .gift-promo-copy .button span{font:
 @media(min-width:1051px){body .editorial-promos{align-items:stretch!important}body .editorial-promos .about-promo{height:auto!important;max-height:none!important;min-height:0!important}body .editorial-promos .about-promo-image{min-height:0!important}}
 @media(max-width:1050px){body .editorial-promos{grid-template-columns:1fr!important}body .editorial-promos #kits.ipc-gift-banner{max-width:100%!important}}
 @media(max-width:480px){body .editorial-promos #kits.ipc-gift-banner .gift-promo-copy .button{min-height:30px!important}}
+
+/* Customer account: isolated preview authentication */
+.ipc-account-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 28px));max-height:90dvh;overflow-y:auto;padding:0;border:0;border-radius:20px;background:#fff9f4;color:#603a2d;box-shadow:0 20px 80px #42251e40}
+.ipc-account-dialog::backdrop{background:#53322970;backdrop-filter:blur(2px)}
+.ipc-account-panel{padding:clamp(20px,5vw,32px);position:relative;font:14px/1.5 Arial,sans-serif}
+.ipc-account-panel [hidden]{display:none!important}
+.ipc-account-panel h2{font:600 38px/1.05 "Cormorant Garamond",Georgia,serif;margin:8px 0}
+.ipc-account-panel h3{font:600 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:14px 0 6px}
+.ipc-account-close{position:absolute;right:18px;top:18px;border:0;border-radius:50%;width:34px;height:34px;background:#f4e1d8;color:#603a2d;font-size:23px;cursor:pointer}
+.ipc-account-intro{color:#80675d;margin:8px 0 16px}
+.ipc-account-test{background:#f8e9db;border-radius:8px;padding:10px;color:#745344;font-size:12px}
+.ipc-account-tabs{display:flex;gap:8px;margin:20px 0 16px}
+.ipc-account-tabs button{flex:1;border:1px solid #d5ada0;border-radius:20px;background:transparent;color:#603a2d;padding:10px;cursor:pointer}
+.ipc-account-tabs button[aria-pressed=true]{background:#ead0c5;border-color:#ad6c60}
+#ipc-account-form{display:grid;gap:13px}
+#ipc-account-form label{display:grid;gap:5px;font-weight:500}
+#ipc-account-form input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #d5bdb6;border-radius:8px;background:white;color:#603a2d;font:14px Arial,sans-serif}
+.ipc-account-primary{width:100%;border:0;border-radius:25px;background:#ad6c60;color:white;padding:13px;font-weight:600;cursor:pointer}
+.ipc-account-text{border:0;background:transparent;color:#8d5145;text-decoration:underline;padding:10px 0;cursor:pointer}
+.ipc-account-panel button:disabled{opacity:.6;cursor:wait}
+#ipc-account-status{font-size:13px;color:#795247;margin:12px 0}
+#ipc-account-status:empty{display:none}
+.ipc-account-links{display:grid;gap:8px;margin:18px 0}
+.ipc-account-links a,.ipc-account-links>span{border:1px solid #ead4ca;border-radius:10px;padding:12px;color:#603a2d;text-decoration:none}
+.ipc-account-links small{display:block;color:#80675d;font-size:12px}

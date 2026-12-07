@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=kits-ref-28">
+  <link rel="stylesheet" href="css/style.css?v=conta-30">
 <style>
 body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
 body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
@@ -141,7 +141,7 @@ body .site-footer .footer-botanical{display:none!important}
         <button class="search-toggle" type="button" aria-label="Ir para a busca">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
         </button>
-        <a class="header-placeholder" href="#contato" aria-label="Fale com a It Pink Club">
+        <a class="header-placeholder" id="ipc-account-open" href="?conta=1" aria-label="Minha conta It Pink Club" title="Minha conta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21c0-4 3-7 7-7s7 3 7 7"></path></svg>
         </a>
         <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l2 15H3L5 7Z M8 10V6a4 4 0 0 1 8 0v4"></path></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
@@ -292,6 +292,42 @@ body .site-footer .footer-botanical{display:none!important}
     <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
   </nav>
 
+  <dialog id="ipc-account-dialog" class="ipc-account-dialog" aria-labelledby="ipc-account-title">
+    <div class="ipc-account-panel">
+      <button type="button" class="ipc-account-close" aria-label="Fechar minha conta">×</button>
+      <p class="ipc-detail-kicker">IT PINK CLUB</p>
+      <h2 id="ipc-account-title">Minha Conta ♡</h2>
+      <p class="ipc-account-intro">Seu cantinho na It Pink Club.</p>
+      <p class="ipc-account-test">Área de testes. Utilize um e-mail seu e uma senha exclusiva de teste. Não cadastre dados de clientes reais.</p>
+      <p id="ipc-account-status" role="status" aria-live="polite"></p>
+      <div id="ipc-account-guest" hidden>
+        <div class="ipc-account-tabs" role="group" aria-label="Acesso à conta">
+          <button type="button" data-account-mode="login" aria-pressed="true">Entrar</button>
+          <button type="button" data-account-mode="signup" aria-pressed="false">Criar conta</button>
+        </div>
+        <form id="ipc-account-form">
+          <label id="ipc-account-name-label" hidden>Nome<input name="name" autocomplete="given-name" maxlength="80"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+          <label id="ipc-account-password-label">Senha<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label>
+          <button type="submit" class="ipc-account-primary">Entrar</button>
+        </form>
+        <button type="button" class="ipc-account-text" id="ipc-account-reset">Esqueci minha senha</button>
+      </div>
+      <div id="ipc-account-member" hidden>
+        <h3 id="ipc-account-greeting"></h3>
+        <p id="ipc-account-email"></p>
+        <p id="ipc-account-verification"></p>
+        <button type="button" id="ipc-account-verify" class="ipc-account-text" hidden>Enviar e-mail de verificação</button>
+        <nav class="ipc-account-links" aria-label="Minha conta">
+          <a href="?categoria=favoritos">♡ Meus favoritos <small>Salvos neste navegador</small></a>
+          <span>Meus pedidos <small>Em desenvolvimento</small></span>
+          <span>Meus endereços <small>Em desenvolvimento</small></span>
+        </nav>
+        <button type="button" id="ipc-account-signout" class="ipc-account-primary">Sair da conta</button>
+      </div>
+    </div>
+  </dialog>
   <script type="module" src="js/homepage-preview.js?v=cep-auto-22"></script>
+  <script type="module" src="js/customer-account.js?v=1"></script>
 </body>
 </html>

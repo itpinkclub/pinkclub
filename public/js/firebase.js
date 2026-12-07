@@ -15,3 +15,7 @@ const firebaseConfig = Object.freeze({
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+
+// Separate named auth app: customer sessions do not replace the admin session.
+const customerApp = initializeApp(firebaseConfig, "itpink-customer-preview");
+export const customerAuth = getAuth(customerApp);
