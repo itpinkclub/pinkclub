@@ -35,7 +35,34 @@ body .site-header .header-actions{order:2!important;position:static!important;tr
 .reference-hero-photo{background:linear-gradient(90deg,rgba(64,35,22,.46),transparent 65%),url('/images/banner%20itpink%20novo.webp') center 48%/cover no-repeat,#926a51}
 @media(max-width:600px){.reference-hero-photo{background-position:center,65% center;background-size:cover}}
 </style>
-</head>
+<style>
+body #colecao.collection-section{display:block!important;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:12px 1.8% 20px!important;background:#fbefe7!important}
+body #colecao .collection-intro{display:flex!important;align-items:center!important;justify-content:center!important;gap:24px!important;width:100%!important;max-width:none!important;margin:0 0 14px!important;padding:0!important;text-align:center!important;flex-wrap:wrap}
+body #colecao .collection-intro:before,body #colecao .collection-intro:after{content:"";height:1px;background:#a58b78;flex:1;max-width:32%}
+body #colecao .collection-heading-rule{display:none!important}
+body #colecao [hidden]{display:none!important}
+body #collection-title{font:400 clamp(24px,2.5vw,38px)/1.2 Georgia,serif!important;margin:0!important;color:#533729!important}
+body #produtos{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important}
+body #produtos .produto-card{display:flex!important;flex-direction:column!important;min-width:0!important;padding:0!important;overflow:hidden!important;border:1px solid #f1dfd4!important;border-radius:8px!important;background:#f9e9df!important;box-shadow:none!important}
+body #produtos .imagem-produto{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1.18!important;object-fit:cover!important;border-radius:7px 7px 0 0!important}
+body #produtos .produto-conteudo{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:5px!important;padding:8px 5px 12px!important;flex:1}
+body #produtos .categoria-produto{display:none!important}
+body #produtos h2{font:600 clamp(13px,1.25vw,19px)/1.2 Georgia,serif!important;margin:0!important;color:#503427!important}
+body #produtos .preview-status{font:400 13px Georgia,serif!important;color:#806355!important;margin:0!important;min-height:18px!important}
+body #produtos strong{font:400 16px Georgia,serif!important;margin:7px 0 0!important;color:#503427!important}
+body #produtos .cart-add{background:#ebc7b9!important;color:#59382c!important;border:0!important;border-radius:24px!important;padding:7px 10px!important;font:400 clamp(10px,1vw,14px) Georgia,serif!important;width:auto!important;min-height:0!important;margin-top:auto!important}
+body .editorial-promos{display:grid!important;grid-template-columns:1.2fr 1fr!important;gap:5px!important;max-width:1440px!important;margin:0 auto!important;padding:0!important}
+body .about-promo,body .gift-promo{display:grid!important;grid-template-columns:1fr 1fr!important;min-height:240px!important;overflow:hidden!important;border-radius:0!important;background:#f5e0d3!important}
+body .gift-promo{background:#dca49a!important}
+body .about-promo-image,body .gift-promo-image{width:100%!important;height:100%!important;min-height:240px!important;position:relative!important}
+body .about-promo-image img,body .gift-promo-image img{width:100%!important;height:100%!important;position:absolute!important;inset:0!important;object-fit:cover!important}
+body .about-promo-copy,body .gift-promo-copy{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:clamp(16px,2.5vw,36px)!important;gap:10px!important;color:#58382c!important}
+body .editorial-promos h2{font:400 clamp(22px,2.3vw,34px)/1.1 Georgia,serif!important;margin:0!important;color:inherit!important}
+body .editorial-promos p{font:400 16px/1.4 Georgia,serif!important;margin:0!important;color:inherit!important}
+body .editorial-promos .button{border:1px solid #b38a79!important;border-radius:25px!important;padding:8px 14px!important;font:14px Georgia,serif!important;min-height:0!important;color:#58382c!important;background:transparent!important}
+body .gift-promo .button{background:#fae5d7!important;border:0!important}
+@media(max-width:800px){body #produtos{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .editorial-promos{grid-template-columns:1fr!important}body .about-promo,body .gift-promo{min-height:200px!important}body .about-promo-image,body .gift-promo-image{min-height:200px!important}}
+</style></head>
 <body id="inicio">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
