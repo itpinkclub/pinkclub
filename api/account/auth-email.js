@@ -51,7 +51,13 @@ module.exports=async(req,res)=>{
     });
     if(!permitted)return res.status(429).json({error:"Limite de teste atingido. Tente novamente mais tarde."});
     const link=action==="verify"?await auth.generateEmailVerificationLink(account.email):await auth.generatePasswordResetLink(account.email);
-    const localized=new URL(link);localized.searchParams.set("lang","pt-BR");
+    const original=new URL(link);
+    const host=process.env.VERCEL_BRANCH_URL||process.env.VERCEL_URL;
+    if(!host||!/^[a-z0-9-]+\.vercel\.app$/i.test(host))return res.status(503).json({error:"Endereço de teste indisponível."});
+    const localized=new URL("https://"+host+"/auth-action.html");
+    const mode=original.searchParams.get("mode"),code=original.searchParams.get("oobCode");
+    if(mode!==(action==="verify"?"verifyEmail":"resetPassword")||!code)throw new Error("Invalid action link");
+    localized.searchParams.set("mode",mode);localized.searchParams.set("oobCode",code);localized.searchParams.set("lang","pt-BR");
     const message=template(action,account.displayName,localized.toString());
     const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({from:process.env.ITPINK_EMAIL_FROM,to:[account.email],...message}),signal:AbortSignal.timeout(10000)});
     if(!response.ok){console.error("[custom-email] provider status",response.status);return res.status(502).json({error:"Não foi possível enviar o e-mail personalizado. Confira a configuração do serviço."});}
