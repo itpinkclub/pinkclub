@@ -2628,3 +2628,7 @@ html.ipc-detail-mode main > :not(#ipc-product-page){display:none!important}
 .site-header .lotus-mark .ipc-lotus-image{width:48px;height:28px;-webkit-mask-size:48px 48px;mask-size:48px 48px}
 body .site-footer .footer-lotus .ipc-lotus-image{width:100%;aspect-ratio:1.5;color:#fff1e5;-webkit-mask-size:100% auto;mask-size:100% auto}
 @media(max-width:760px){.site-header .logo-heart.lotus-mark{height:24px}.site-header .lotus-mark .ipc-lotus-image{height:24px;-webkit-mask-size:40px 40px;mask-size:40px 40px}}
+
+/* Packaging-inspired script wordmark */
+.site-header .logo-name,.footer-logo>span:not(.footer-lotus){white-space:nowrap}
+.site-header .logo-name .ipc-club-script,.site-footer .footer-logo .ipc-club-script{font-family:"Pinyon Script","Snell Roundhand","Segoe Script",cursive!important;font-weight:400!important;font-style:normal!important;font-size:1.15em;letter-spacing:0;line-height:.85;display:inline-block;vertical-align:-.045em;padding-right:.04em}
