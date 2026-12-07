@@ -17,7 +17,7 @@ async function asaas(path, method = "GET", body) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message = Array.isArray(data.errors) ? data.errors.map(e => e.description || e.code).filter(Boolean).join("; ") : "";
+    const message = Array.isArray(data.errors) ? data.errors.map(e => String(e.description || e.code || "")).filter(Boolean).join("; ") : "";
     console.error("[asaas] api_rejected", { path, status: response.status, codes: (data.errors || []).map(e => String(e.code || "").slice(0, 60)) });
     throw Object.assign(new Error(message || "O Asaas não conseguiu processar a cobrança de teste."), { status: response.status >= 500 ? 502 : 400 });
   }
@@ -79,7 +79,8 @@ async function createCharge(req, res, billingType) {
     });
     const payment = await asaas("/payments", "POST", {
       customer: customer.id, billingType, value: amount, dueDate: today(),
-      description: "Pedido It Pink Club", externalReference: orderId
+      description: "Pedido It Pink Club", externalReference: orderId,
+      ...(process.env.VERCEL_URL ? { callback: { successUrl: "https://" + String(process.env.VERCEL_URL).replace(/^https?:\\/\\//, "").replace(/\\/$/, "") + "/?checkout=return&order_id=" + encodeURIComponent(orderId), autoRedirect: true } } : {})
     });
     await orderRef.update({
       asaas_customer_id: String(customer.id), asaas_payment_id: String(payment.id),
