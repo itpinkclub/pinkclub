@@ -39,11 +39,13 @@ let categoriaAtiva = "todos";
 function renderizarProdutos() {
   const termo = busca.value.trim().toLocaleLowerCase("pt-BR");
   const ordemVelas = ["Honey Dreams", "Berry Love", "Vanilla Comfort", "Lavender Calm", "Cinnamon Soul"];
-  const filtrados = produtos
+  const normalizar = nome => String(nome).trim().toLowerCase();
+  const vitrineProdutos = ordemVelas.map(nome => produtos.find(p => normalizar(p.nome) === normalizar(nome) && p.ativo !== false && p.preco > 0) || {nome, categoria:"velas", tituloCategoria:"Velas aromáticas", descricao:"", preco:0, estoque:0, imagem:IMAGENS_LOCAIS[nome], posicaoImagem:"center", ativo:true, demonstracao:true});
+  const filtrados = vitrineProdutos
     .filter((produto) => {
       const correspondeCategoria = produto.categoria === "velas";
       const correspondeBusca = `${produto.nome} ${produto.tituloCategoria} ${produto.descricao}`.toLocaleLowerCase("pt-BR").includes(termo);
-      return produto.ativo !== false && correspondeCategoria && correspondeBusca && produto.preco > 0;
+      return produto.ativo !== false && correspondeCategoria && correspondeBusca && (produto.preco > 0 || produto.demonstracao);
     })
     .sort((a, b) => {
       const posicaoA = ordemVelas.indexOf(a.nome);
@@ -101,7 +103,7 @@ function renderizarProdutos() {
     descricao.textContent = ({"Honey Dreams":"Mel","Berry Love":"Frutas Vermelhas","Vanilla Comfort":"Baunilha","Lavender Calm":"Lavanda","Cinnamon Soul":"Canela"})[produto.nome] || produto.descricao;
 
     const preco = document.createElement("strong");
-    preco.textContent = formatarDinheiro(produto.preco);
+    preco.textContent = produto.demonstracao ? "Preço a confirmar" : formatarDinheiro(produto.preco);
 
     const adicionar = document.createElement("button");
     adicionar.type = "button";
@@ -110,7 +112,7 @@ function renderizarProdutos() {
       adicionar.textContent = "🛒 Adicionar ao carrinho";
       adicionar.addEventListener("click", () => adicionarAoCarrinho(produto));
     } else {
-      adicionar.textContent = "Esgotado";
+      adicionar.textContent = produto.demonstracao ? "Em breve" : "Esgotado";
       adicionar.disabled = true;
     }
 
