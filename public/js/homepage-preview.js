@@ -209,7 +209,33 @@ function resetShipping(){
   quoteVersion++; shippingQuote=null; rateSelect.replaceChildren(new Option("Consulte o CEP primeiro",""));
   rateSelect.disabled=true; checkoutSubmit.disabled=true; shippingSummary.textContent="";
 }
-cepInput.addEventListener("input",resetShipping);
+const addressLookup=document.querySelector("#checkout-address-lookup");
+const addressStatus=document.querySelector("#checkout-address-status");
+let addressVersion=0;
+cepInput.addEventListener("input",()=>{
+  resetShipping(); addressVersion++;
+  for(const key of ["street","number","complement","district","city","state"]) checkoutForm.elements.namedItem(key).value="";
+  addressStatus.textContent="";
+});
+addressLookup.addEventListener("click",async()=>{
+  const cep=cepInput.value.replace(/\D/g,"");
+  if(!/^\d{8}$/.test(cep)){addressStatus.textContent="Informe um CEP válido.";return;}
+  const version=++addressVersion;
+  addressLookup.disabled=true;
+  addressStatus.textContent="Buscando endereço...";
+  try{
+    const response=await fetch("https://viacep.com.br/ws/"+cep+"/json/",{signal:AbortSignal.timeout(8000)});
+    const data=await response.json();
+    if(!response.ok||data.erro) throw new Error("CEP não localizado.");
+    if(version!==addressVersion)return;
+    for(const [key,value] of Object.entries({street:data.logradouro,district:data.bairro,city:data.localidade,state:data.uf})){
+      const field=checkoutForm.elements.namedItem(key);
+      if(!field.value) field.value=String(value||"");
+    }
+    addressStatus.textContent="Confira o endereço e preencha os campos restantes.";
+  }catch(e){if(version===addressVersion)addressStatus.textContent="Não foi possível localizar o endereço. Você pode preenchê-lo manualmente.";}
+  finally{addressLookup.disabled=false;}
+});
 rateSelect.addEventListener("change",()=>{
   const rate=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
   checkoutSubmit.disabled=!rate;
@@ -255,7 +281,7 @@ checkoutForm.addEventListener("submit", async evento => {
     const formData = new FormData(checkoutForm);
     const response = await fetch("/api/checkout/create-preference", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })), buyer: { name: formData.get("name"), email: formData.get("email") }, shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal } })
+      body: JSON.stringify({ items: carrinho.map(item => ({ id: item.id, quantity: item.quantidade })), buyer: { name: formData.get("name"), email: formData.get("email"), phone: formData.get("phone") }, address: Object.fromEntries(["street","number","complement","district","city","state"].map(key=>[key,formData.get(key)])), shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal } })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.checkout_url) throw new Error(data.error || "Não foi possível iniciar o pagamento.");

@@ -2571,3 +2571,15 @@ body{background:#fbefe7;color:#59372f}
 .site-header .primary-nav a{font-size:14px}
 }
 @media(max-width:900px){.original-hero-banner img{max-height:none}.original-hero-banner{max-width:100%}}
+
+/* Checkout: delivery address fields */
+.checkout-address{margin:0;min-width:0;padding:14px;border:1px solid #ead4ca;border-radius:12px;display:grid;gap:12px}
+.checkout-address legend{padding:0 6px;color:var(--rose-900);font-weight:600}
+.checkout-address-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.checkout-address select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #e8cbd2;border-radius:10px;background:#fff;color:#3f2630;font:inherit}
+.checkout-address-link{border:0;background:transparent;text-align:left;color:var(--rose-800);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:0}
+.checkout-address-link:disabled{opacity:.65;cursor:wait}
+.checkout-address-status{font-size:.78rem;margin:0;color:var(--muted)}
+.checkout-address-status:empty{display:none}
+.checkout-dialog{overflow-y:auto}
+@media(max-width:360px){.checkout-address-row{grid-template-columns:1fr}}

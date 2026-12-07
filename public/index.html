@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=checkout-17">
+  <link rel="stylesheet" href="css/style.css?v=checkout-18">
 <style>
 body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
 body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
@@ -236,11 +236,27 @@ body .site-footer .footer-botanical{display:none!important}
       <div class="cart-heading"><div><p class="eyebrow">Quase lá</p><h2 id="checkout-title">Finalizar pedido ♡</h2></div><button class="cart-close" id="checkout-fechar" type="button" aria-label="Fechar">×</button></div>
       <label>Nome completo<input name="name" type="text" autocomplete="name" required maxlength="100"></label>
       <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
-      <label>CEP de entrega<input name="cep" id="checkout-cep" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
+      <label>Telefone com DDD<input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="16" required placeholder="(00) 00000-0000"></label>
+      <fieldset class="checkout-address">
+        <legend>Endereço de entrega</legend>
+        <label>CEP de entrega<input name="cep" id="checkout-cep" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
+        <button class="checkout-address-link" id="checkout-address-lookup" type="button">Buscar endereço pelo CEP</button>
+        <p id="checkout-address-status" class="checkout-address-status" role="status" aria-live="polite"></p>
+        <label>Rua / avenida<input name="street" autocomplete="address-line1" required maxlength="120"></label>
+        <div class="checkout-address-row">
+          <label>Número<input name="number" required maxlength="20"></label>
+          <label>Complemento (opcional)<input name="complement" autocomplete="address-line2" maxlength="80"></label>
+        </div>
+        <label>Bairro<input name="district" required maxlength="80"></label>
+        <div class="checkout-address-row">
+          <label>Cidade<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+          <label>UF<select name="state" autocomplete="address-level1" required><option value="">Selecione</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select></label>
+        </div>
+      </fieldset>
       <button class="cart-checkout" type="button" id="checkout-quote">Calcular frete de teste</button>
       <label>Escolha a entrega<select id="checkout-rate" required disabled style="width:100%;padding:10px;border:1px solid #c69c8d;border-radius:8px"><option value="">Consulte o CEP primeiro</option></select></label>
       <p id="checkout-shipping-summary" role="status" aria-live="polite"></p>
-      <p class="checkout-sandbox-note">Você será direcionada ao ambiente de testes do Mercado Pago. Nenhuma cobrança real será feita.</p>
+      <p class="checkout-sandbox-note">Ambiente de testes: use apenas dados fictícios de comprador e entrega. Nenhuma cobrança real será feita.</p>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
       <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Ir para o Mercado Pago</button>
     </form>
@@ -270,6 +286,6 @@ body .site-footer .footer-botanical{display:none!important}
     <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
   </nav>
 
-  <script type="module" src="js/homepage-preview.js?v=checkout-17"></script>
+  <script type="module" src="js/homepage-preview.js?v=checkout-18"></script>
 </body>
 </html>

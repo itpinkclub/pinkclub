@@ -31,6 +31,15 @@ module.exports = async function handler(req, res) {
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: "Informe nome e e-mail válidos." });
   }
+  const phone = String(buyer.phone || "").replace(/\D/g,"");
+  const inputAddress = body.address || {};
+  const limits = {street:120,number:20,complement:80,district:80,city:80,state:2};
+  const address = Object.fromEntries(Object.entries(limits).map(([key,max])=>[key,String(inputAddress[key]||"").trim().slice(0,max)]));
+  address.state=address.state.toUpperCase();
+  const states=new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
+  if(!/^\d{10,11}$/.test(phone)||!address.street||!address.number||!address.district||!address.city||!states.has(address.state)){
+    return res.status(400).json({error:"Informe telefone com DDD e endereço de entrega completos."});
+  }
   const normalized = [];
   const seen = new Set();
   for (const item of items) {
@@ -72,13 +81,13 @@ module.exports = async function handler(req, res) {
     if (!rate || rate.price!==Number(requested.price) || quoted.subtotal!==money(total) || quoted.subtotal!==Number(requested.subtotal)) {
       return res.status(409).json({error:"O valor dos produtos ou do frete mudou. Calcule novamente antes de pagar."});
     }
-    const shipping = {...rate, cep:quoted.cep, provisional:quoted.provisional, environment:"sandbox"};
+    const shipping = {...rate, cep:quoted.cep, address, provisional:quoted.provisional, environment:"sandbox"};
     const orderId = crypto.randomUUID();
     const now = new Date().toISOString();
     await db.collection(ORDERS).doc(orderId).create({
       status: "pending",
       environment: "sandbox",
-      buyer: { name, email },
+      buyer: { name, email, phone },
       items: normalized,
       item_snapshot: products,
       shipping,
