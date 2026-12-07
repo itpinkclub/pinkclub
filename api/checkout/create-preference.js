@@ -57,6 +57,7 @@ async function paymentMethods(req, res) {
     return res.status(200).json({
       environment: "sandbox",
       total_methods: summarized.length,
+      payment_methods: summarized,
       bank_transfer_methods: bankTransfers,
       pix: pix ? {
         id: pix.id,
