@@ -2498,3 +2498,42 @@ body {
   max-width: none;
   object-fit: contain;
 }
+
+/* Reference storefront: warm terracotta, compact editorial proportions. */
+:root{--serif:Georgia,"Times New Roman",serif;--ink:#59372f}
+body{background:#fbefe7;color:#59372f}
+.announcement-bar{background:#b37365;color:#fff8f1}
+.site-header{background:#f8e4d8;border:0}
+.site-header .logo,.site-header .logo-name,.site-header .logo-caption,.site-header .header-actions button,.site-header .header-placeholder,.site-header .menu-toggle,.site-header .primary-nav a,.site-header .primary-nav .nav-current{color:#59372f}
+.category-strip.category-cards{width:100%;max-width:none;margin:0;padding:14px 18px 20px;gap:12px}
+.category-card{border-radius:8px}
+.category-card span{font-size:14px;padding:8px 16px;background:#fce8d9}
+.collection-section{width:100%;max-width:none;margin:0;padding:0 18px 14px}
+.collection-intro{margin:0 auto 12px;width:85%;gap:24px}
+.collection-intro h2{font-size:clamp(24px,2.7vw,40px);letter-spacing:0}
+.produto-conteudo{flex-direction:column;gap:4px;padding:6px 8px 12px}
+.produto-conteudo h2{font-size:clamp(12px,1.25vw,18px)}
+.produto-conteudo .categoria-produto{text-transform:none;letter-spacing:0}
+.cart-add{width:auto;max-width:100%;min-height:0;padding:6px 13px;background:#ecc8ba}
+.editorial-promos{width:100%;max-width:none;margin:0;gap:4px}
+.about-promo-copy{background:#f7e0d3}
+.gift-promo,.gift-promo-copy{background:#dda99f}
+.benefits-strip{max-width:none;background:#fbefe7}
+.footer-main{background:#b37365}
+.footer-newsletter .newsletter-form input,.footer-newsletter .newsletter-form button{border-radius:999px}
+@media(min-width:901px){
+.site-header{display:grid;grid-template-columns:1fr;position:relative}
+.header-main{width:100%;padding:0 4.6%;min-height:clamp(105px,10.3vw,150px);display:grid;grid-template-columns:23% 1fr 15%;gap:0}
+.site-header .primary-nav,.site-header .primary-nav[hidden],.site-header .primary-nav:not([hidden]){position:absolute;left:27%;right:19%;top:50%;transform:translateY(-50%);width:auto;max-width:none;margin:0;padding:0;gap:clamp(12px,2.1vw,32px)}
+.site-header .primary-nav a{font-size:clamp(12px,1.25vw,18px)}
+.logo-name{font-size:clamp(30px,3.3vw,48px);letter-spacing:-.035em}
+.category-card{height:auto;aspect-ratio:1.08/1}
+.products-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.about-promo,.gift-promo{min-height:0;height:23vw;max-height:350px}
+.about-promo-image,.gift-promo-image,.about-promo-image img,.gift-promo-image img{min-height:0;height:100%}
+.about-promo-copy,.gift-promo-copy{padding:2.6vw}
+.benefits-strip{padding:24px 5%}
+.footer-main{min-height:115px;max-width:none;padding:24px 3%;grid-template-columns:1fr 1.5fr .7fr}
+.footer-bottom{flex-direction:row;min-height:80px;padding:20px 8%}
+}
+@media(max-width:900px){.category-strip.category-cards{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}.editorial-promos{grid-template-columns:1fr}.collection-intro{width:100%}}
