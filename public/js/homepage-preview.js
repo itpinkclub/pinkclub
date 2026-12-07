@@ -3,6 +3,7 @@ import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12
 
 let produtos = [];
 const IMAGENS_LOCAIS = Object.freeze({
+  "Honey Dreams": "/images/honey%20dream%20site.webp",
   "Berry Love": "/assets/products/berry-love.webp",
   "Vanilla Comfort": "/assets/products/vanilla-comfort.webp",
   "Lavender Calm": "/assets/products/lavender-calm.webp",
@@ -401,7 +402,7 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
       descricao: String(dados.descricao || ""),
       preco: Number(dados.preco || 0),
       estoque: Math.max(0, Number(dados.estoque || 0)),
-      imagem: String(dados.imagem || IMAGENS_LOCAIS[String(dados.nome || "")] || ""),
+      imagem: String(IMAGENS_LOCAIS[String(dados.nome || "")] || dados.imagem || ""),
       posicaoImagem: "center",
       destaque: dados.destaque === true,
       ativo: dados.ativo !== false
