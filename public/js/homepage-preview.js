@@ -552,7 +552,7 @@ checkoutForm.addEventListener("submit", async evento => {
     checkoutSubmit.textContent = "Tentar novamente";
   }
 });
-async function confirmarRetornoCheckout() {
+async async function confirmarRetornoCheckout() {
   const params = new URLSearchParams(window.location.search);
   if (params.get("checkout") !== "return") return;
   const orderId = params.get("order_id");
@@ -578,6 +578,9 @@ async function confirmarRetornoCheckout() {
   retry.addEventListener("click", () => window.location.reload());
   aviso.append(document.createElement("br"), retry);
 }
+
+// Process the Mercado Pago redirect as soon as the storefront module loads.
+confirmarRetornoCheckout();
 
 carrinhoDialog.addEventListener("click", evento => {
   if (evento.target === carrinhoDialog) carrinhoDialog.close();
