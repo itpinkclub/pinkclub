@@ -2545,3 +2545,27 @@ body{background:#fbefe7;color:#59372f}
 .collection-intro h2{display:flex;align-items:center;gap:24px;width:100%;white-space:nowrap;margin:0}
 .collection-intro h2::before,.collection-intro h2::after{content:"";height:1px;background:#987b6b;flex:1}
 .category-card img{width:100%;height:100%;object-fit:cover;object-position:center}
+
+/* Compact, balanced header and uncropped hero */
+.original-hero-banner{width:100%;max-width:1120px;margin:0 auto;background:transparent;min-height:0}
+.original-hero-banner a{display:block}
+.original-hero-banner img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;margin:auto}
+@media(min-width:1101px){
+.site-header{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr) minmax(120px,1fr);align-items:center;column-gap:20px;padding:0 clamp(24px,4vw,64px);min-height:90px}
+.site-header .header-main{display:contents}
+.site-header .logo{grid-column:1;grid-row:1;justify-self:start;margin:0}
+.site-header .logo-name{font-size:clamp(28px,2.5vw,38px)}
+.site-header .logo-heart{height:20px}
+.site-header .header-actions{grid-column:3;grid-row:1;justify-self:end;position:static;transform:none;gap:12px}
+.site-header .primary-nav,.site-header .primary-nav[hidden],.site-header .primary-nav:not([hidden]){grid-column:2;grid-row:1;position:static;inset:auto;transform:none;display:flex!important;width:100%;min-width:0;max-width:none;justify-content:center;gap:clamp(10px,1.25vw,22px);padding:0;margin:0}
+.site-header .primary-nav a{font-size:clamp(12px,1.05vw,16px);white-space:nowrap}
+}
+@media(min-width:901px) and (max-width:1100px){
+.site-header{display:block;position:relative}
+.site-header .header-main{min-height:76px;grid-template-columns:1fr 1fr;padding:0 24px}
+.site-header .logo{grid-column:1;grid-row:1}
+.site-header .header-actions{grid-column:2;grid-row:1;justify-self:end}
+.site-header .primary-nav,.site-header .primary-nav[hidden],.site-header .primary-nav:not([hidden]){position:static;inset:auto;transform:none;width:100%;padding:0 16px 12px;gap:18px;justify-content:center}
+.site-header .primary-nav a{font-size:14px}
+}
+@media(max-width:900px){.original-hero-banner img{max-height:none}.original-hero-banner{max-width:100%}}
