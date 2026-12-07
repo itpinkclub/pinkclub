@@ -2686,3 +2686,17 @@ body .editorial-promos #kits.ipc-gift-banner .gift-promo-copy .button span{font:
 .site-header #ipc-account-open svg{pointer-events:none}
 .site-header #ipc-account-open:hover{color:#ad6c60}
 .site-header #ipc-account-open:focus-visible{outline:2px solid #ad6c60;outline-offset:3px;border-radius:6px}
+
+/* Checkout Pix — ambiente de testes */
+.checkout-payment-method{display:grid;gap:10px;margin:0;padding:13px;border:1px solid #e8cbd2;border-radius:12px}
+.checkout-payment-method legend{padding:0 6px;font-size:.85rem;font-weight:700}
+.checkout-payment-method label{display:flex;flex-direction:row;align-items:center;gap:9px;font-size:.85rem;font-weight:500}
+.checkout-payment-method input[type=radio]{width:17px;min-height:17px;margin:0;accent-color:#a85e69}
+.checkout-pix-payment{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border:1px solid #e8cbd2;border-radius:14px;background:#fff8f6;text-align:center}
+.checkout-pix-payment h3{margin:0;color:#713d4b;font:600 1.35rem Georgia,serif}
+.checkout-pix-payment p{margin:0;color:#714d55;font-size:.85rem;line-height:1.5}
+.checkout-pix-payment img{width:min(240px,100%);height:auto;padding:8px;border:1px solid #ead9d5;border-radius:10px;background:#fff}
+.checkout-pix-payment label{align-self:stretch;text-align:left}
+.checkout-pix-payment textarea{box-sizing:border-box;width:100%;min-height:94px;padding:10px;border:1px solid #e8cbd2;border-radius:9px;background:#fff;color:#50343a;font:12px/1.4 monospace;overflow-wrap:anywhere;resize:vertical}
+.checkout-pix-payment [hidden]{display:none!important}
+.checkout-panel{overflow-y:auto}
