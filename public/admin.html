@@ -1,1 +1,90 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ff3f9b"><title>Painel | It Pink Club</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/admin.css"></head><body><main class="admin-shell"><section id="login" class="auth-card"><h1>💖 It Pink Club</h1><p>Entre para gerenciar a vitrine.</p><form id="form-login"><label>E-mail<input id="email" type="email" required autocomplete="email"></label><label>Senha<input id="senha" type="password" required autocomplete="current-password"></label><button>Entrar</button></form><p id="erro-login" class="mensagem" role="alert"></p></section><section id="painel" hidden><header class="admin-topo"><div><p class="eyebrow">Painel administrativo</p><h1>💖 It Pink Club</h1></div><button id="sair" class="secundario" type="button">Sair</button></header><div class="admin-grid"><section class="painel-card"><h2 id="form-titulo">Novo produto</h2><form id="form-produto"><input id="id-produto" type="hidden"><label>Nome do produto<input id="nome" required maxlength="100"></label><label>Categoria<select id="categoria" required><option value="infantil">Moda Infantil</option><option value="ballet">Ballet</option><option value="mochilas">Mochilas</option><option value="bolsas">Bolsas</option><option value="casa">Casa</option><option value="outros">Outros</option></select></label><label>Preço (opcional)<input id="preco" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Nota da avaliação (0 a 5)<input id="avaliacao" type="number" min="0" max="5" step="0.1" placeholder="Ex.: 4.9"></label><label>Número de avaliações<input id="numeroAvaliacoes" type="number" min="0" step="1" placeholder="Ex.: 1287"></label><label>Link do produto<input id="link" type="url" required placeholder="https://..."></label><label>Imagem<input id="imagem" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="imagem-atual" class="ajuda"></p><div class="checks"><label><input id="destaque" type="checkbox"> Destaque</label><label><input id="ativo" type="checkbox" checked> Ativo</label></div><p id="mensagem-form" class="mensagem" role="status"></p><div class="acoes-form"><button id="salvar" type="submit">Salvar produto</button><button id="cancelar" class="secundario" type="button" hidden>Cancelar edição</button></div></form></section><section class="painel-card"><h2>Produtos</h2><div id="lista" class="lista-produtos" aria-live="polite"></div></section></div></section></main><script type="module" src="js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d97896">
+  <title>Painel | It Pink Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <section id="login" class="auth-card">
+      <p class="eyebrow">Área exclusiva</p><h1>It Pink Club ♡</h1>
+      <p>Entre para administrar seus produtos e seu estoque.</p>
+      <form id="form-login">
+        <label>E-mail<input id="email" type="email" required autocomplete="username"></label>
+        <label>Senha<input id="senha" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Entrar no painel</button>
+      </form>
+      <p id="erro-login" class="mensagem" role="alert"></p>
+    </section>
+
+    <section id="painel" hidden>
+      <header class="admin-topo">
+        <div><p class="eyebrow">Gestão da loja</p><h1>It Pink Club ♡</h1><p class="subtitulo">Produtos, preços e estoque em um só lugar.</p></div>
+        <button id="sair" class="secundario" type="button">Sair</button>
+      </header>
+
+      <section class="resumo-estoque" aria-label="Resumo do estoque">
+        <article class="resumo-card"><span>Produtos cadastrados</span><strong id="total-produtos">—</strong></article>
+        <article class="resumo-card"><span>Produtos ativos</span><strong id="total-ativos">—</strong></article>
+        <article class="resumo-card alerta"><span>Estoque baixo</span><strong id="total-baixo">—</strong></article>
+      </section>
+
+      <div class="admin-grid">
+        <section class="painel-card">
+          <p class="eyebrow">Catálogo próprio</p><h2 id="form-titulo">Cadastrar produto</h2>
+          <form id="form-produto">
+            <input id="id-produto" type="hidden">
+            <div class="form-grid">
+              <label class="campo-largo">Nome do produto<input id="nome" required maxlength="100" placeholder="Ex.: Vela Vanilla Comfort"></label>
+              <label>Categoria<select id="categoria" required>
+                <option value="velas">Velas</option><option value="sabonetes">Sabonetes</option><option value="sais-banho">Sais de banho</option><option value="kits-casamento">Kits — casamento</option><option value="kits-aniversario">Kits — aniversário</option><option value="kits-corporativos">Kits — corporativos</option>
+              </select></label>
+              <label>SKU / Código interno<input id="sku" maxlength="40" placeholder="Opcional"></label>
+              <label>Preço de venda (R$)<input id="preco" type="number" required min="0.01" step="0.01" placeholder="0,00"></label>
+              <label>Custo (R$)<input id="custo" type="number" min="0" step="0.01" placeholder="Opcional"></label>
+              <label>Estoque disponível<input id="estoque" type="number" required min="0" step="1" value="0"></label>
+              <label>Alerta de estoque baixo<input id="estoque-minimo" type="number" min="0" step="1" value="3"></label>
+              <label class="campo-largo">Descrição<textarea id="descricao" rows="3" maxlength="1200" placeholder="Conte os detalhes do produto..."></textarea></label>
+            </div>
+
+            <details class="detalhes-atributos">
+              <summary>Detalhes e personalização (opcional)</summary>
+              <div class="form-grid">
+                <label>Aroma / fragrância<input id="aroma" maxlength="100"></label>
+                <label>Peso / conteúdo<input id="peso" maxlength="60" placeholder="Ex.: 180 g"></label>
+                <label>Tamanho<input id="tamanho" maxlength="60"></label>
+                <label>Recipiente / embalagem<input id="embalagem" maxlength="100"></label>
+                <label>Tipo / ocasião<input id="tipo" maxlength="100" placeholder="Ex.: lembrancinha de casamento"></label>
+                <label>Quantidade mínima<input id="quantidade-minima" type="number" min="1" step="1" placeholder="1"></label>
+                <label class="campo-largo">Itens inclusos<input id="itens" maxlength="500" placeholder="Descreva os itens do kit"></label>
+                <label class="campo-largo">Opções de personalização<input id="personalizacao" maxlength="500" placeholder="Ex.: nome, data, cores, mensagem"></label>
+              </div>
+            </details>
+
+            <label>Foto principal<input id="imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <p id="imagem-atual" class="ajuda">Envie uma foto nítida do produto (máximo 8 MB).</p>
+            <div class="checks">
+              <label><input id="destaque" type="checkbox"> Exibir em destaque</label>
+              <label><input id="ativo" type="checkbox" checked> Produto ativo na loja</label>
+            </div>
+            <p id="mensagem-form" class="mensagem" role="status"></p>
+            <div class="acoes-form"><button id="salvar" type="submit">Salvar produto</button><button id="cancelar" class="secundario" type="button" hidden>Cancelar edição</button></div>
+          </form>
+        </section>
+
+        <section class="painel-card">
+          <div class="lista-topo"><div><p class="eyebrow">Seu catálogo</p><h2>Produtos cadastrados</h2></div><input id="filtro-produtos" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></div>
+          <div id="lista" class="lista-produtos" aria-live="polite"><p class="vazio">Carregando produtos...</p></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
