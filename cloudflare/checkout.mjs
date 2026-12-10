@@ -6,7 +6,7 @@ const money=v=>Math.round(Number(v)*100)/100;
 async function asaas(env,path,body){
  if(!env.ASAAS_API_KEY)fail("Asaas não configurado.",503);
  const r=await fetch("https://api-sandbox.asaas.com/v3"+path,{method:body?"POST":"GET",headers:{access_token:env.ASAAS_API_KEY,Accept:"application/json","Content-Type":"application/json","User-Agent":"ItPinkClub-Test"},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)fail("Asaas Sandbox rejeitou a operação (HTTP "+r.status+").",502);
+ if(!r.ok){const data=await r.json().catch(()=>({}));const stage=path==="/customers"?"cadastro do cliente":path==="/payments"?"criação da cobrança":"consulta do Pix";const codes=(Array.isArray(data.errors)?data.errors:[]).map(e=>String(e.code||"")).filter(c=>/^[a-zA-Z0-9_-]{1,80}$/.test(c)).slice(0,5).join(", ");fail("Asaas: falha em "+stage+" (HTTP "+r.status+(codes?", "+codes:"")+").",502);}
  return r.json();
 }
 async function store(token,id,data,create=false){
