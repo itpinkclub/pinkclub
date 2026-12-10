@@ -23,7 +23,7 @@ export async function quote(env,items,postalCode){
   products.push({id,quantity,...box,insurance_value:price});subtotal+=price*quantity;
  }
  const r=await fetch("https://sandbox.melhorenvio.com.br/api/v2/me/shipment/calculate",{method:"POST",headers:{Authorization:"Bearer "+env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN,Accept:"application/json","Content-Type":"application/json","User-Agent":"It Pink Club (itpinkclub@gmail.com)"},body:JSON.stringify({from:{postal_code:"06768100"},to:{postal_code:cep},products,options:{receipt:false,own_hand:false}})});
- if(!r.ok)fail("Não foi possível consultar o Melhor Envio Sandbox.",502);
+ if(!r.ok){const reason=({401:"token inválido ou expirado",403:"token sem permissão para cotação",422:"dados da cotação rejeitados",429:"limite de consultas atingido"})[r.status]||"falha no serviço";fail("Melhor Envio Sandbox: "+reason+" (HTTP "+r.status+").",502);}
  const data=await r.json(),raw=Array.isArray(data)?data:Array.isArray(data?.data)?data.data:[];
  const rates=raw.filter(r=>!r.error&&r.id!=null&&(r.custom_price??r.price)!=null&&Number.isFinite(Number(r.custom_price??r.price))&&Number(r.custom_price??r.price)>=0).map(r=>({id:String(r.id),name:String(r.name||"Entrega"),company:String(r.company?.name||""),price:money(r.custom_price??r.price),days:Number(r.custom_delivery_time??r.delivery_time)||null}));
  return {environment:"sandbox",cep,subtotal:money(subtotal),provisional,rates};
