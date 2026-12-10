@@ -7,3 +7,4 @@ export default {
   return env.ASSETS.fetch(request);
  }
 };
+// Trigger initial Cloudflare test deployment after enabling builds.
