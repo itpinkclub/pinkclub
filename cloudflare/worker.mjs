@@ -1,3 +1,4 @@
+import {quote} from "./shipping.mjs";
 import {checkFirebase} from "./firebase.mjs";
 export default {
  async fetch(request, env) {
@@ -11,9 +12,15 @@ export default {
   }
   if (url.pathname === "/api/health" && request.method === "GET") {
    // Public health only reports configuration presence; no credential or database access.
-   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.FIREBASE_SERVICE_ACCOUNT_JSON,asaasConfigured:!!env.ASAAS_API_KEY},{headers:{"Cache-Control":"no-store"}});
+   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.FIREBASE_SERVICE_ACCOUNT_JSON,asaasConfigured:!!env.ASAAS_API_KEY,shippingConfigured:!!env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN},{headers:{"Cache-Control":"no-store"}});
   }
   if (url.pathname === "/api/health") return Response.json({ok:true,environment:"test",payments:"disabled"},{headers:{"Cache-Control":"no-store"}});
+  if(url.pathname==="/api/checkout/shipping-quote"){
+   const headers={"Cache-Control":"no-store"};
+   if(request.method!=="POST")return Response.json({error:"Método não permitido."},{status:405,headers});
+   try{const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});const body=JSON.parse(raw);return Response.json(await quote(env,body.items,body.cep),{headers});}
+   catch(e){return Response.json({error:e.status?e.message:"Não foi possível consultar o frete."},{status:e.status||400,headers});}
+  }
   if (/^\/api(?:\/|$)/i.test(url.pathname)) return Response.json({error:"API em migração. Pagamentos desativados."},{status:503,headers:{"Cache-Control":"no-store"}});
   if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
   return env.ASSETS.fetch(request);
