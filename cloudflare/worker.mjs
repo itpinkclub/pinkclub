@@ -2,6 +2,13 @@ import {checkFirebase} from "./firebase.mjs";
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
+  if (url.pathname === "/api/health/connections" && request.method === "GET") {
+   const [firebase,asaas]=await Promise.all([
+    checkFirebase(env).catch(()=>false),
+    (async()=>{if(!env.ASAAS_API_KEY)return false;const r=await fetch("https://api-sandbox.asaas.com/v3/payments?limit=1",{headers:{access_token:env.ASAAS_API_KEY,Accept:"application/json","User-Agent":"ItPinkClub-Test"}});return r.ok;})().catch(()=>false)
+   ]);
+   return Response.json({environment:"test",firebaseConnected:firebase,asaasSandboxConnected:asaas,payments:"disabled"},{headers:{"Cache-Control":"no-store"}});
+  }
   if (url.pathname === "/api/health" && request.method === "GET") {
    // Public health only reports configuration presence; no credential or database access.
    return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.FIREBASE_SERVICE_ACCOUNT_JSON,asaasConfigured:!!env.ASAAS_API_KEY},{headers:{"Cache-Control":"no-store"}});
