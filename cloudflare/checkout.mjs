@@ -6,7 +6,7 @@ const money=v=>Math.round(Number(v)*100)/100;
 async function asaas(env,path,body){
  if(!env.ASAAS_API_KEY)fail("Asaas não configurado.",503);
  const r=await fetch("https://api-sandbox.asaas.com/v3"+path,{method:body?"POST":"GET",headers:{access_token:env.ASAAS_API_KEY,Accept:"application/json","Content-Type":"application/json","User-Agent":"ItPinkClub-Test"},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok){const data=await r.json().catch(()=>({}));const stage=path==="/customers"?"cadastro do cliente":path==="/payments"?"criação da cobrança":"consulta do Pix";const codes=(Array.isArray(data.errors)?data.errors:[]).map(e=>String(e.code||"")).filter(c=>/^[a-zA-Z0-9_-]{1,80}$/.test(c)).slice(0,5).join(", ");fail("Asaas: falha em "+stage+" (HTTP "+r.status+(codes?", "+codes:"")+").",502);}
+ if(!r.ok){const data=await r.json().catch(()=>({}));const stage=path==="/customers"?"cadastro do cliente":path==="/payments"?"criação da cobrança":"consulta do Pix";const detail=(Array.isArray(data.errors)?data.errors:[]).map(e=>String(e.description||"")).map(s=>s.replace(/[^\p{L}\s.,:;!?()-]/gu,"")).join(" ").slice(0,250);const codes=(Array.isArray(data.errors)?data.errors:[]).map(e=>String(e.code||"")).filter(c=>/^[a-zA-Z0-9_-]{1,80}$/.test(c)).slice(0,5).join(", ");fail("Asaas: falha em "+stage+" (HTTP "+r.status+(codes?", "+codes:"")+"). "+detail,502);}
  return r.json();
 }
 async function store(token,id,data,create=false){
@@ -38,7 +38,7 @@ export async function checkout(env,body){
  const id=hash.slice(0,8)+"-"+hash.slice(8,12)+"-"+hash.slice(12,16)+"-"+hash.slice(16,20)+"-"+hash.slice(20,32),amount=money(q.subtotal+rate.price),method=body.action==="pix_create"?"PIX":"CREDIT_CARD";
  try{await store(token,id,{amount,method,status:"creating",environment:"sandbox"},true);}catch(e){if(e.status===409)fail("Já existe uma tentativa para este carrinho de teste. Não gere outra cobrança.",409);throw e;}
  const customer=await asaas(env,"/customers",{name,email,mobilePhone:phone,externalReference:id});
- const p=await asaas(env,"/payments",{customer:customer.id,billingType:method,value:amount,dueDate:new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),externalReference:id,description:"It Pink Club - teste"});
+ const p=await asaas(env,"/payments",{customer:customer.id,billingType:method,value:amount,dueDate:new Date(Date.now()-3*3600000).toISOString().slice(0,10),externalReference:id,description:"It Pink Club - teste"});
  await store(token,id,{amount,method,status:"pending",environment:"sandbox",payment_id:p.id});
  if(method==="CREDIT_CARD")return {environment:"sandbox",order_id:id,checkout_url:p.invoiceUrl};
  const qr=await asaas(env,"/payments/"+encodeURIComponent(p.id)+"/pixQrCode");
