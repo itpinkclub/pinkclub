@@ -3,7 +3,7 @@ const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace
 const json64 = value => b64(enc.encode(JSON.stringify(value)));
 export async function firebaseToken(env) {
  const sa=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
- if(sa.project_id!=="itpinkclub-a786e" || !sa.client_email || !sa.private_key) throw Error("Firebase configuration invalid");
+ if(sa.project_id!=="itpinkclub-a786e" || !sa.client_email || !sa.private_key) throw Error("configuration");
  const pem=sa.private_key.replace(/\\n/g,"\n").replace(/-----[^-]+-----|\s/g,"");
  const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const now=Math.floor(Date.now()/1000);
@@ -11,11 +11,12 @@ export async function firebaseToken(env) {
  const signature=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,enc.encode(assertion));
  const res=await fetch("https://oauth2.googleapis.com/token",{method:"POST",body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer",assertion:assertion+"."+b64(signature)})});
  const data=await res.json();
- if(!res.ok||!data.access_token) throw Error("Firebase authentication failed");
+ if(!res.ok||!data.access_token) throw Error("oauth_"+res.status);
  return data.access_token;
 }
 export async function checkFirebase(env){
  const token=await firebaseToken(env);
  const res=await fetch("https://firestore.googleapis.com/v1/projects/itpinkclub-a786e/databases/(default)/documents/itpinkclub_catalogo?pageSize=1",{headers:{Authorization:"Bearer "+token}});
- return res.ok;
+ if(!res.ok) throw Error("firestore_"+res.status);
+ return true;
 }
