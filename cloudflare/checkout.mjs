@@ -13,7 +13,7 @@ async function store(token,id,data,create=false){
  const fields=Object.fromEntries(Object.entries(data).map(([k,v])=>[k,typeof v==="number"?{doubleValue:v}:{stringValue:String(v)}]));
  const url=base+"/itpinkclub_cloudflare_orders_test/"+id+(create?"?currentDocument.exists=false":"");
  const r=await fetch(url,{method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({fields})});
- if(!r.ok)fail("Não foi possível registrar o pedido de teste.",502);
+ if(!r.ok)fail("Não foi possível registrar o pedido de teste.",create&&[409,412].includes(r.status)?409:502);
 }
 export async function checkout(env,body){
  const token=await firebaseToken(env);
@@ -33,8 +33,10 @@ export async function checkout(env,body){
  if(name.length<2||name.length>100||email.length>150||!/^\S+@\S+\.\S+$/.test(email)||!/^\d{10,11}$/.test(phone))fail("Confira os dados fictícios do comprador.");
  const s=body.shipping||{},q=await quote(env,body.items,s.cep),rate=q.rates.find(r=>r.id===String(s.id));
  if(!rate||rate.price!==Number(s.price)||q.subtotal!==Number(s.subtotal))fail("Recalcule o frete antes de pagar.",409);
- const id=crypto.randomUUID(),amount=money(q.subtotal+rate.price),method=body.action==="pix_create"?"PIX":"CREDIT_CARD";
- await store(token,id,{amount,method,status:"creating",environment:"sandbox"},true);
+ const fingerprint=JSON.stringify([email.toLowerCase(),phone,body.action,q.cep,rate.id,q.subtotal,rate.price,body.items.map(i=>[String(i.id),Number(i.quantity)]).sort()]);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(fingerprint))),b=>b.toString(16).padStart(2,"0")).join("");
+ const id=hash.slice(0,8)+"-"+hash.slice(8,12)+"-"+hash.slice(12,16)+"-"+hash.slice(16,20)+"-"+hash.slice(20,32),amount=money(q.subtotal+rate.price),method=body.action==="pix_create"?"PIX":"CREDIT_CARD";
+ try{await store(token,id,{amount,method,status:"creating",environment:"sandbox"},true);}catch(e){if(e.status===409)fail("Já existe uma tentativa para este carrinho de teste. Não gere outra cobrança.",409);throw e;}
  const customer=await asaas(env,"/customers",{name,email,mobilePhone:phone,externalReference:id});
  const p=await asaas(env,"/payments",{customer:customer.id,billingType:method,value:amount,dueDate:new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()),externalReference:id,description:"It Pink Club - teste"});
  await store(token,id,{amount,method,status:"pending",environment:"sandbox",payment_id:p.id});
