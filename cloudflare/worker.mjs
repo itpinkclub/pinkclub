@@ -1,3 +1,4 @@
+import {checkout} from "./checkout.mjs";
 import {quote} from "./shipping.mjs";
 import {checkFirebase} from "./firebase.mjs";
 export default {
@@ -20,6 +21,13 @@ export default {
    if(request.method!=="POST")return Response.json({error:"Método não permitido."},{status:405,headers});
    try{const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});const body=JSON.parse(raw);return Response.json(await quote(env,body.items,body.cep),{headers});}
    catch(e){return Response.json({error:e.status?e.message:"Não foi possível consultar o frete."},{status:e.status||400,headers});}
+  }
+  if(url.pathname==="/api/checkout/create-preference"){
+   const headers={"Cache-Control":"no-store"};
+   if(request.method!=="POST")return Response.json({error:"Método não permitido."},{status:405,headers});
+   if(env.ENABLE_SANDBOX_CHECKOUT!=="yes")return Response.json({error:"Checkout de teste aguardando habilitação."},{status:503,headers});
+   try{const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});return Response.json(await checkout(env,JSON.parse(raw)),{headers});}
+   catch(e){return Response.json({error:e.status?e.message:"Falha no checkout de teste."},{status:e.status||500,headers});}
   }
   if (/^\/api(?:\/|$)/i.test(url.pathname)) return Response.json({error:"API em migração. Pagamentos desativados."},{status:503,headers:{"Cache-Control":"no-store"}});
   if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
