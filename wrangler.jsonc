@@ -1,0 +1,17 @@
+{
+  "name": "pinkclub-testes",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "vars": {
+    "ENABLE_SANDBOX_CHECKOUT": "yes"
+  }
+}

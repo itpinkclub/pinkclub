@@ -1,9 +1,434 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>💖 It Pink Club | Achadinhos da Shopee</title><meta name="theme-color" content="#ff4fa0"><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💖</text></svg>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/banner-fix.css"><link rel="stylesheet" href="css/cards-reference.css"></head><body id="inicio">
-<section class="banner"><div class="banner-slider"><img src="assets/banner1.webp" class="slide active" alt="Banner 1"><img src="assets/banner2.webp" class="slide" alt="Banner 2"><img src="assets/banner3.webp" class="slide" alt="Banner 3"></div></section>
-<header class="topo"><div class="hero-decor" aria-hidden="true"><img src="assets/edd3048d-82e9-4d06-b664-33cbffb639c4.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block"></div><div class="hero-center"><a class="logo" href="#inicio">💖 It Pink Club</a><p class="hero-subtitle">Os achadinhos mais fofos da internet em um só lugar.</p><div class="hero-highlights"><span>✨ Novidades todos os dias</span><span>🔥 Produtos em alta</span><span>💗 Selecionados para você.</span></div><label class="pesquisa-label" for="pesquisa">Encontre seu achadinho</label><input id="pesquisa" type="search" oninput="filtrarVitrine()" placeholder="🔍  Pesquise seu próximo achadinho..." autocomplete="off"><nav class="categorias" id="categorias"><button class="categoria ativa" onclick="mudarCategoria('todos',this)">✨ Todos</button><button class="categoria" onclick="mudarCategoria('beleza',this)">💄 Beleza</button><button class="categoria" onclick="mudarCategoria('casa',this)">🏠 Casa</button><button class="categoria" onclick="mudarCategoria('moda',this)">👗 Moda</button><button class="categoria" onclick="mudarCategoria('tecnologia',this)">📱 Tecnologia</button><button class="categoria" onclick="mudarCategoria('papelaria',this)">🎨 Papelaria</button><button class="categoria" onclick="mudarCategoria('pets',this)">🐾 Pets</button></nav></div><aside class="daily-card"><div class="daily-copy"><strong><span class="cart-mark">🛒</span> Achadinhos<br>do dia</strong><p>Produtos selecionados<br>que estão bombando<br>na Shopee.</p><span class="daily-arrow">→</span></div><div class="daily-bag"><span>♥</span></div><i class="spark spark-a">✦</i><i class="spark spark-b">✦</i></aside></header>
-<section class="trust-strip"><div class="trust-item"><span class="trust-icon">🚚</span><span><b>Produtos selecionados</b><small>com muito carinho</small></span></div><div class="trust-item"><span class="trust-icon">🛡️</span><span><b>Compras seguras</b><small>direto na Shopee</small></span></div><div class="trust-item"><span class="trust-icon">🏷️</span><span><b>Ofertas atualizadas</b><small>todos os dias</small></span></div><div class="trust-item"><span class="trust-icon">♥</span><span><b>Achadinhos que você ama</b><small>em um só lugar</small></span></div></section>
-<main><section class="titulo"><h1>💖 Achadinhos da Shopee | It Pink Club</h1><p>Selecionados especialmente para você.</p></section><section class="vitrine" id="achadinhos"><p id="resultado" style="display:none"></p><div id="produtos" class="produtos"></div></section></main>
-<section class="beneficios"><article class="card-info"><span>💖</span><h2>Escolha Manual</h2><p>Selecionamos apenas produtos que realmente chamam atenção.</p></article><article class="card-info"><span>⭐</span><h2>Atualizações Frequentes</h2><p>Novos achadinhos adicionados constantemente.</p></article><article class="card-info"><span>🎀</span><h2>Curadoria It Pink</h2><p>Tudo seguindo a estética delicada e feminina do clube.</p></article></section><section class="vip-section" id="vip"><span class="vip-crown">👑</span><h2>Entre para o Clube VIP</h2><p>Receba as melhores promoções, cupons de frete grátis e achadinhos secretos da Shopee direto no seu WhatsApp!</p><a href="https://chat.whatsapp.com/K1h9Zrpk7qYLh9lrJV1R4j?mode=gi_t" target="_blank" rel="noopener noreferrer">💬 Entrar no Grupo VIP</a></section><footer class="rodape"><p>💖 Siga nosso perfil: <a href="https://instagram.com/itpinkclub" target="_blank">@itpinkclub</a></p><small>© 2026 It Pink Club. Todos os direitos reservados.</small></footer>
-<nav class="mobile-nav" aria-label="Navegação rápida"><a href="#inicio"><span>🏠</span><b>Início</b></a><a href="#categorias"><span>▦</span><b>Categorias</b></a><a href="#achadinhos"><span>💖</span><b>Achadinhos</b></a><a href="#vip"><span>👑</span><b>Grupo VIP</b></a></nav>
-<script type="module">import{initializeApp}from"https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";import{getFirestore,collection,onSnapshot}from"https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";const app=initializeApp({apiKey:"AIzaSyD9ojNdDkM9M6iO16SW8k7wfWnnJbvHS40",authDomain:"itpinkclub-a786e.firebaseapp.com",projectId:"itpinkclub-a786e",storageBucket:"itpinkclub-a786e.firebasestorage.app",messagingSenderId:"716111814812",appId:"1:716111814812:web:06e1c76950d39021698d59"}),db=getFirestore(app);let produtosGlobal=[],categoriaSelecionada='todos',indice=0;const slides=document.querySelectorAll('.slide');if(slides.length>1)setInterval(()=>{slides[indice].classList.remove('active');indice=(indice+1)%slides.length;slides[indice].classList.add('active')},4000);onSnapshot(collection(db,'produtos'),s=>{produtosGlobal=[];s.forEach(d=>produtosGlobal.push({id:d.id,...d.data()}));filtrarVitrine()});window.mudarCategoria=(cat,btn)=>{categoriaSelecionada=cat;document.querySelectorAll('.categoria').forEach(b=>b.classList.remove('ativa'));btn?.classList.add('ativa');filtrarVitrine();document.getElementById('achadinhos')?.scrollIntoView({behavior:'smooth',block:'start'})};window.filtrarVitrine=()=>{const termo=document.getElementById('pesquisa').value.toLowerCase().trim();let l=produtosGlobal;if(categoriaSelecionada!=='todos')l=l.filter(p=>(p.categoria||'').toLowerCase().trim()===categoriaSelecionada);if(termo)l=l.filter(p=>(p.titulo||p.nome||'').toLowerCase().includes(termo));render(l)};function render(lista){const c=document.getElementById('produtos');c.innerHTML='';if(!lista.length){c.innerHTML='<p class="empty">Nenhum achadinho encontrado.</p>';return}lista.forEach(p=>{const titulo=p.titulo||p.nome||'Produto';const nota=Number(p.avaliacao||p.rating||0);const qtd=Number(p.numeroAvaliacoes||p.avaliacoes||p.reviews||0);const rating=nota>0?`<div class="produto-rating" aria-label="Avaliação ${nota.toFixed(1)} de 5"><span class="rating-stars">★★★★★</span><strong>${nota.toFixed(1)}</strong><small>(${qtd.toLocaleString('pt-BR')})</small></div>`:`<div class="produto-rating"><span class="rating-stars">★★★★★</span><small>Curadoria It Pink</small></div>`;const card=document.createElement('article');card.className='produto-card';card.innerHTML=`${p.destaque?'<span class="selo">Destaque</span>':''}<img class="imagem-produto" src="${p.imagem||''}" alt="${titulo}"><div class="produto-conteudo"><p class="categoria-produto">${p.categoria||''}</p><h2>${titulo}</h2>${rating}<a class="comprar" href="${p.link||'#'}" target="_blank" rel="noopener noreferrer">Ver Achadinho 💖</a></div>`;c.appendChild(card)})}</script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>if(new URLSearchParams(location.search).has("produto")||new URLSearchParams(location.search).has("previa")||new URLSearchParams(location.search).has("categoria"))document.documentElement.classList.add("ipc-detail-mode");</script>
+  <meta name="theme-color" content="#b8786d">
+  <meta name="description" content="Conheça a prévia visual da nova loja It Pink Club, com velas aromáticas, sabonetes e produtos para momentos de cuidado.">
+  <title>It Pink Club | Aromas que encantam</title>
+  <link rel="icon" type="image/svg+xml" href="images/favicon-lotus.svg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Pinyon+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=conta-31">
+<style>
+body .original-hero-banner{width:100%!important;max-width:1120px!important;margin:0 auto!important;height:auto!important;min-height:0!important}
+body .original-hero-banner img{width:100%!important;height:auto!important;max-height:460px!important;object-fit:contain!important}
+@media(min-width:901px){
+body .site-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;padding:12px 4%!important;min-height:80px!important;height:auto!important}
+body .site-header .header-main{display:contents!important}
+body .site-header .logo{order:0!important;position:static!important;transform:none!important;flex:none!important}
+body .site-header .logo-name{font-size:32px!important}
+body .site-header .primary-nav{order:1!important;position:static!important;inset:auto!important;transform:none!important;display:flex!important;flex:1!important;justify-content:center!important;gap:16px!important;width:auto!important;margin:0!important;padding:0!important}
+body .site-header .primary-nav a{font-size:14px!important;white-space:nowrap!important}
+body .site-header .header-actions{order:2!important;position:static!important;transform:none!important;flex:none!important}
+}
+ 
+.reference-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(290px,34.4vw,480px);background:#926a51;color:#fff8ef;display:flex;align-items:center}
+.reference-hero-photo{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#79523c 0%,#926a51 29%,transparent 68%),url('/images/honey%20dream%20site.webp') right center/65% auto no-repeat}
+.reference-hero-copy{padding:0 6%;width:60%}
+.reference-hero-copy h1{font:400 clamp(32px,4.5vw,65px)/1.06 Georgia,serif;margin:0 0 18px;color:inherit}
+.reference-hero-copy p{font:400 clamp(16px,1.9vw,24px)/1.35 Georgia,serif;margin:0 0 24px}
+.reference-hero-copy a{display:inline-block;background:#b8786d;color:#fff8ef;padding:12px 23px;border-radius:16px;text-decoration:none;font:16px Georgia,serif}
+@media(min-width:901px){body .site-header{min-height:104px!important;padding:8px 4.6%!important}body .site-header .logo-name{font-style:normal!important;font-size:clamp(30px,3.4vw,42px)!important}body .site-header .primary-nav{gap:clamp(12px,2vw,26px)!important}.category-strip.category-cards,.collection-section{max-width:1440px!important;margin-inline:auto!important}.category-card{aspect-ratio:1.08!important}.category-card span{min-width:56%;text-align:center}.collection-intro h2{font-size:clamp(27px,2.7vw,38px)}}
+@media(max-width:600px){.reference-hero{height:340px}.reference-hero-photo{background-size:auto,auto 100%;background-position:center,right center}.reference-hero-copy{width:90%}.reference-hero-copy h1{font-size:32px}.reference-hero-copy p{font-size:16px}}
+.reference-hero-photo{background:linear-gradient(90deg,rgba(64,35,22,.46),transparent 65%),url('/images/banner%20itpink%20novo.webp') center 48%/cover no-repeat,#926a51}
+@media(max-width:600px){.reference-hero-photo{background-position:center,65% center;background-size:cover}}
+</style>
+<style>
+body #colecao.collection-section{display:block!important;width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:12px 1.8% 20px!important;background:#fbefe7!important}
+body #colecao .collection-intro{display:flex!important;align-items:center!important;justify-content:center!important;gap:24px!important;width:100%!important;max-width:none!important;margin:0 0 14px!important;padding:0!important;text-align:center!important;flex-wrap:wrap}
+body #colecao .collection-intro:before,body #colecao .collection-intro:after{content:"";height:1px;background:#a58b78;flex:1;max-width:32%}
+body #colecao .collection-heading-rule{display:none!important}
+body #colecao [hidden]{display:none!important}
+body #collection-title{font:400 clamp(24px,2.5vw,38px)/1.2 Georgia,serif!important;margin:0!important;color:#533729!important}
+body #produtos{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:none!important;margin:0!important}
+body #produtos .produto-card{display:flex!important;flex-direction:column!important;min-width:0!important;padding:0!important;overflow:hidden!important;border:1px solid #f1dfd4!important;border-radius:8px!important;background:#f9e9df!important;box-shadow:none!important}
+body #produtos .imagem-produto{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1.18!important;object-fit:cover!important;border-radius:7px 7px 0 0!important}
+body #produtos .produto-conteudo{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:5px!important;padding:8px 5px 12px!important;flex:1}
+body #produtos .categoria-produto{display:none!important}
+body #produtos h2{font:600 clamp(13px,1.25vw,19px)/1.2 Georgia,serif!important;margin:0!important;color:#503427!important}
+body #produtos .preview-status{font:400 13px Georgia,serif!important;color:#806355!important;margin:0!important;min-height:18px!important}
+body #produtos strong{font:400 16px Georgia,serif!important;margin:7px 0 0!important;color:#503427!important}
+body #produtos .cart-add{background:#ebc7b9!important;color:#59382c!important;border:0!important;border-radius:24px!important;padding:7px 10px!important;font:400 clamp(10px,1vw,14px) Georgia,serif!important;width:auto!important;min-height:0!important;margin-top:auto!important}
+body .editorial-promos{display:grid!important;grid-template-columns:1.2fr 1fr!important;gap:5px!important;max-width:1440px!important;margin:0 auto!important;padding:0!important}
+body .about-promo,body .gift-promo{display:grid!important;grid-template-columns:1fr 1fr!important;min-height:240px!important;overflow:hidden!important;border-radius:0!important;background:#f5e0d3!important}
+body .gift-promo{background:#dca49a!important}
+body .about-promo-image,body .gift-promo-image{width:100%!important;height:100%!important;min-height:240px!important;position:relative!important}
+body .about-promo-image img,body .gift-promo-image img{width:100%!important;height:100%!important;position:absolute!important;inset:0!important;object-fit:cover!important}
+body .about-promo-copy,body .gift-promo-copy{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;padding:clamp(16px,2.5vw,36px)!important;gap:10px!important;color:#58382c!important}
+body .editorial-promos h2{font:400 clamp(22px,2.3vw,34px)/1.1 Georgia,serif!important;margin:0!important;color:inherit!important}
+body .editorial-promos p{font:400 16px/1.4 Georgia,serif!important;margin:0!important;color:inherit!important}
+body .editorial-promos .button{border:1px solid #b38a79!important;border-radius:25px!important;padding:8px 14px!important;font:14px Georgia,serif!important;min-height:0!important;color:#58382c!important;background:transparent!important}
+body .gift-promo .button{background:#fae5d7!important;border:0!important}
+@media(max-width:800px){body #produtos{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .editorial-promos{grid-template-columns:1fr!important}body .about-promo,body .gift-promo{min-height:200px!important}body .about-promo-image,body .gift-promo-image{min-height:200px!important}}
+</style><style>
+.site-footer{width:100%;max-width:1440px;margin:0 auto;background:#b37365;color:#fff2e7;position:relative;overflow:hidden;font-family:Georgia,serif}
+.site-footer .footer-main{box-sizing:border-box;min-height:0;max-width:none;width:100%;padding:clamp(18px,2.5vw,38px) 2.2%;display:grid;grid-template-columns:32% 40% 1fr;gap:1%;align-items:center;background:#b37365}
+.site-footer .footer-logo{display:grid;grid-template-columns:clamp(48px,7vw,100px) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;justify-content:start;line-height:1;color:#fff2e7;font-size:clamp(22px,2.8vw,40px);white-space:nowrap}
+.site-footer .footer-lotus{grid-row:1/3;width:100%;height:auto;border-right:1px solid #f5d8c9;padding-right:10px}
+.site-footer .footer-lotus svg{width:100%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5}
+.site-footer .footer-logo small{grid-column:2;font-size:clamp(6px,.85vw,11px);letter-spacing:.16em;margin-top:5px}
+.site-footer .footer-newsletter{width:100%;text-align:left}
+.site-footer .footer-newsletter p{font:400 clamp(12px,1.35vw,19px)/1.2 Georgia,serif;margin:0 0 12px;color:#fff2e7}
+.site-footer .newsletter-form{display:flex;gap:6px;margin:0}
+.site-footer .newsletter-form input,.site-footer .newsletter-form button{font:400 clamp(11px,1.2vw,16px) Georgia,serif;border:0;border-radius:999px;background:#fce8dc;color:#59372f;padding:12px 18px;min-height:0}
+.site-footer .newsletter-form input{flex:2;min-width:0;width:0}
+.site-footer .newsletter-form button{flex:1;white-space:nowrap}
+.site-footer .social-links{display:grid;grid-template-columns:repeat(2,26px);gap:12px;justify-content:center;align-items:center;text-align:center;color:#fff2e7}
+.site-footer .social-links span{grid-column:1/-1;font:400 clamp(12px,1.35vw,18px) Georgia,serif}
+.site-footer .social-links a{display:block;width:26px;height:26px;color:#fff2e7}
+.site-footer .social-links svg{width:100%;height:100%}
+.site-footer .footer-bottom{min-height:0;box-sizing:border-box;background:#f8e1d4;color:#59372f;padding:clamp(20px,3vw,44px) 9%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:20px;position:relative}
+.site-footer .footer-links{display:flex;gap:0;align-items:center;flex-wrap:wrap;z-index:1}
+.site-footer .footer-links a{font:400 clamp(10px,1.05vw,14px) Georgia,serif;color:#59372f;padding:0 12px;border-right:1px solid #b99a8b;white-space:nowrap}
+.site-footer .footer-links a:first-child{padding-left:0}.site-footer .footer-links a:last-child{border:0}
+.site-footer .footer-bottom>small{font:400 clamp(9px,.9vw,12px) Georgia,serif;z-index:1;white-space:nowrap}
+.site-footer .footer-botanical{position:absolute;bottom:-8px;width:clamp(70px,10vw,145px);height:auto;fill:none;stroke:#a77563;stroke-width:.8;opacity:.65;pointer-events:none}
+.site-footer .footer-botanical-left{left:-12px}.site-footer .footer-botanical-right{right:-12px}
+@media(max-width:760px){.site-footer .footer-main{grid-template-columns:1fr;justify-items:center;gap:22px;padding:25px 20px}.site-footer .footer-newsletter{max-width:420px;text-align:center}.site-footer .footer-bottom{flex-direction:column;padding:24px 15px;gap:15px}.site-footer .footer-links{justify-content:center;row-gap:10px}.site-footer .footer-bottom>small{white-space:normal;text-align:center}}
+</style>
+<style>
+.ipc-inspiration{max-width:1440px;margin:0 auto;padding:30px 3% 34px;text-align:center;background:#fbefe7;color:#59372f;font-family:Georgia,serif}
+.ipc-ornament{display:flex;align-items:center;justify-content:center;gap:18px;color:#b37365;margin:0 auto 10px;max-width:380px}.ipc-ornament:before,.ipc-ornament:after{content:"";height:1px;background:#d8b4a4;flex:1}.ipc-ornament svg{width:45px;height:28px}
+.ipc-kicker{font:10px/1.4 Arial,sans-serif;letter-spacing:.2em;color:#946356;margin:0 0 9px}.ipc-inspiration h2{font:400 clamp(25px,2.6vw,37px)/1.2 Georgia,serif;margin:0 0 8px}.ipc-inspiration>p:not(.ipc-kicker){margin:0 0 22px;color:#806355;font-size:16px}
+.ipc-gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.ipc-gallery a{display:block;position:relative;overflow:hidden;border-radius:6px;aspect-ratio:1;background:#f0d9ce}.ipc-gallery img{width:100%;height:100%;object-fit:cover;display:block}.ipc-gallery span{position:absolute;bottom:9px;right:10px;background:#fff4eb;color:#8e5147;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:20px}
+.ipc-instagram{display:inline-block;margin-top:20px;border:1px solid #c69c8d;border-radius:30px;padding:8px 22px;color:#59372f;text-decoration:none;font-size:14px}
+body #colecao .collection-intro:before,body #colecao .collection-intro:after{display:none!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ipc-gallery img,.category-card img,.imagem-produto{transition:transform .45s ease}.ipc-gallery a:hover img,.category-card:hover img,.produto-card:hover .imagem-produto{transform:scale(1.035)}.produto-card{transition:box-shadow .25s ease}.produto-card:hover{box-shadow:0 5px 18px #59372f16!important}.cart-add,.ipc-instagram,.editorial-promos .button{transition:filter .2s ease}.cart-add:hover,.ipc-instagram:hover,.editorial-promos .button:hover{filter:brightness(.96)}}
+@media(max-width:650px){.ipc-gallery{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.ipc-inspiration{padding:24px 15px}}
+</style><style>
+body .site-footer{background:#b37365!important;color:#fff1e5!important}
+body .site-footer .footer-main{position:relative;grid-template-columns:32% 40% 1fr!important;padding:2.2% 2.3%!important;gap:1%!important;min-height:0!important}
+body .site-footer .footer-logo{opacity:1!important;color:#fff1e5!important;font-style:normal!important;font-weight:400!important;text-decoration:none!important;font-size:clamp(20px,2.65vw,38px)!important;grid-template-columns:clamp(50px,7vw,100px) auto!important}
+body .site-footer .footer-logo span,body .site-footer .footer-logo small{color:#fff1e5!important;opacity:1!important;font-style:normal!important;text-align:left!important}
+body .site-footer .footer-lotus svg{stroke:#fff1e5!important;fill:none!important;opacity:1!important}
+body .site-footer .footer-newsletter p{font-weight:400!important;font-size:clamp(12px,1.35vw,19px)!important;margin-bottom:12px!important}
+body .site-footer .newsletter-form input,body .site-footer .newsletter-form button{padding:10px 18px!important}
+body .site-footer .social-links{display:grid!important;grid-template-columns:repeat(2,28px)!important;column-gap:14px!important;row-gap:10px!important;width:max-content!important;justify-self:center!important}
+body .site-footer .social-links span{white-space:nowrap!important;grid-column:1/-1!important;font-weight:400!important}
+body .site-footer .social-links a{border:0!important;text-decoration:none!important}
+body .site-footer .footer-bottom{padding:2.6% 9%!important;background:#f8e1d4!important}
+body .site-footer .footer-botanical{display:none!important}
+.ipc-footer-sprig{position:absolute;left:0;bottom:-3px;width:8%;height:auto;color:#ad8270;pointer-events:none;opacity:.65}
+.footer-main>.ipc-footer-sprig{left:auto;right:0;color:#f6d8c6;opacity:.5;width:6%}
+.ipc-footer-sprig-right{left:auto;right:0;transform:scaleX(-1)}
+@media(max-width:760px){body .site-footer .footer-main{grid-template-columns:1fr!important;padding:25px 20px!important;gap:20px!important}body .site-footer .footer-bottom{padding:24px 15px!important}}
+</style><style>
+body{background:#fff9f5}body .announcement-bar{background:#904c4e!important;color:#fff8f1!important}body .announcement-inner a{color:inherit;text-decoration:none}body .announcement-welcome{font:15px Georgia,serif!important;color:inherit!important}
+body .site-header{background:#fff8f3!important;color:#78383d!important}body .site-header .logo-name{color:#78383d!important}body .site-header .logo-caption{color:#78383d!important}.ipc-club-link{color:#78383d!important;border:1px solid #c99887;border-radius:30px;padding:8px 14px;text-decoration:none;font:italic 17px Georgia,serif;white-space:nowrap}.ipc-country{font:14px Georgia,serif;color:#78383d}
+@media(min-width:901px){body .site-header{display:grid!important;grid-template-columns:1fr!important;gap:0!important;padding:10px 4% 0!important}body .site-header .header-main{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:center!important;width:100%!important;max-width:none!important}body .site-header .logo{grid-column:2;justify-self:center!important}body .site-header .header-actions{grid-column:3;justify-self:end!important;display:flex!important;gap:14px!important;align-items:center!important}body .site-header .primary-nav{grid-row:2;justify-content:center!important;gap:clamp(14px,3vw,44px)!important;padding:15px 0!important}body .site-header .primary-nav a{font:14px Georgia,serif!important;text-transform:uppercase;color:#78383d!important}.ipc-country{grid-column:1;grid-row:1}body .site-header .logo-name{font-size:46px!important}}
+@media(max-width:900px){.ipc-country{display:none}.ipc-club-link{font-size:12px;padding:5px 7px}.header-actions{gap:6px!important}}
+body .reference-hero{height:clamp(350px,34vw,570px);background:#b97970}body .reference-hero-photo{background:linear-gradient(90deg,#723e42 0%,#a96362d9 24%,#a9636230 57%,transparent 75%),url('/images/inspire-velas.webp') right 52%/70% auto no-repeat,#b97970}body .reference-hero-copy{width:55%;padding:0 6%;text-align:center}body .reference-hero-copy h1{font:500 italic clamp(48px,6.5vw,100px)/.85 "Cormorant Garamond",Georgia,serif;color:#fff5e8;margin:15px 0 20px}body .reference-hero-copy h1 em{font:inherit;color:#ffe1cf}body .reference-hero-copy p{font:19px/1.4 Georgia,serif}body .reference-hero-copy a{border:1px solid #f9d9bd;border-radius:0;background:transparent;text-transform:uppercase;letter-spacing:.09em;font-size:13px}.ipc-hero-kicker{font:12px Georgia,serif;letter-spacing:.3em}
+body .category-strip.category-cards{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;max-width:none!important;padding:18px 2%!important;background:#fff9f5!important}body .category-card{position:relative!important;aspect-ratio:1.55!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important}body .category-card img{width:100%!important;height:100%!important;object-fit:cover!important}body .category-card span{position:absolute!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;background:linear-gradient(transparent,#542b2ad9)!important;color:#fff8ef!important;padding:24px 8px 12px!important;border-radius:0!important;font:italic 25px "Cormorant Garamond",Georgia,serif!important}
+.ipc-club-banner{display:grid;grid-template-columns:1.1fr 1.4fr 1.7fr auto;align-items:center;gap:24px;padding:25px 4%;background:linear-gradient(110deg,#f9e2dd,#fdf0e8,#efc9c2);color:#78383d}.ipc-club-banner h2{font:48px/.9 "Pinyon Script",Georgia,serif;margin:0}.ipc-club-banner p{font:19px/1.3 Georgia,serif;margin:0}.ipc-club-perks{display:flex;justify-content:space-around;gap:12px;text-align:center;font:14px Georgia,serif}.ipc-club-perks b{display:block;font-size:30px;font-weight:400;margin-bottom:5px}.ipc-club-cta{background:#904c4e;color:white!important;text-decoration:none;padding:14px 20px;border-radius:4px;font:13px Georgia,serif;text-align:center;white-space:nowrap}.ipc-detail-mode .ipc-club-banner{display:none!important}.ipc-detail-mode .ipc-top-benefits{display:none!important}
+body .benefits-strip.ipc-top-benefits{margin:0!important;max-width:none!important;background:#f9e6df!important;color:#78383d!important;padding:12px 3%!important}.ipc-footer-vip{display:inline-block;color:#fff1e5!important;border:1px solid #f5d8c9;padding:10px 20px;text-decoration:none}
+@media(max-width:900px){.ipc-club-banner{grid-template-columns:1fr 1fr;gap:18px}.ipc-club-banner h2{font-size:40px}.ipc-club-perks{grid-column:1/-1}.ipc-club-cta{grid-column:1/-1}body .category-strip.category-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}body .reference-hero-copy{width:75%;padding:0 5%}body .reference-hero-photo{background-size:cover,auto 100%;background-position:center,right center}body .reference-hero-copy h1{font-size:55px}body .reference-hero-copy p{font-size:16px}}
+</style><style>
+body .reference-hero{height:clamp(310px,24vw,440px)!important;background:#b77b76!important}
+body .reference-hero-photo{background:linear-gradient(90deg,#a96c69 0%,#b77b76 30%,#b77b7600 64%),url('/images/inspire-velas.webp') right center/auto 120% no-repeat!important}
+body .reference-hero-copy{width:47%;padding:0 4%!important}body .reference-hero-copy h1{font-size:clamp(45px,5.2vw,82px)!important;line-height:.88!important}body .reference-hero-copy p{margin-bottom:16px!important}
+body .category-strip.category-cards{width:100%!important;margin:0!important;padding:16px 1.8%!important;gap:12px!important}
+body .category-strip .category-card{height:auto!important;aspect-ratio:1.62!important;grid-column:auto!important;background:#f2d1c8!important}
+body .category-strip .category-card img{width:59%!important;object-fit:cover!important;object-position:center!important}
+body .category-strip .category-card:after{inset:0!important;background:linear-gradient(90deg,transparent 32%,#f2d1c800 43%,#f2d1c8 62%)!important;pointer-events:none}
+body .category-strip .category-card span{transform:none!important;left:51%!important;right:3%!important;top:0!important;bottom:0!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:normal!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:12px!important;text-align:left!important;padding:8px!important;background:none!important;box-shadow:none!important;color:#71343b!important;font:italic 600 clamp(19px,2.2vw,35px)/.95 "Cormorant Garamond",Georgia,serif!important}
+body .category-strip .category-card span b{font:10px/1.3 Georgia,serif!important;letter-spacing:.07em;text-transform:uppercase;margin:0!important;border-bottom:1px solid #a56c67;padding-bottom:4px}
+@media(min-width:901px){body .site-header .header-main{min-height:90px!important;padding:0!important;gap:0!important}body .site-header .logo .logo-name{display:block!important;font:italic 500 48px/.95 "Cormorant Garamond",Georgia,serif!important;white-space:nowrap!important}body .site-header .logo-name .ipc-pink-line,body .site-header .logo-name .ipc-club-script{display:inline!important;font:inherit!important;padding:0!important;margin:0!important}body .site-header .logo-caption{display:none!important}body .site-header .primary-nav{padding:10px 0!important}}
+@media(max-width:700px){body .reference-hero{height:340px!important}body .reference-hero-photo{background:linear-gradient(90deg,#723e42cc,transparent),url('/images/inspire-velas.webp') right center/auto 100% no-repeat!important}body .reference-hero-copy{width:75%!important}body .category-strip .category-card{aspect-ratio:1.2!important}body .category-strip .category-card span{font-size:19px!important;padding:3px!important}body .category-strip .category-card span b{font-size:8px!important}}
+</style><style>
+body .ipc-exact-hero.reference-hero{height:auto!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;padding:0!important;margin:0!important;background:none!important;max-width:none!important;width:100%!important}body .ipc-exact-hero a,body .ipc-exact-hero img{display:block;width:100%;height:auto;position:static!important;max-width:none!important}
+body .ipc-exact-cards.category-strip{padding:18px 1.8%!important;gap:12px!important;background:#fff9f5!important}body .ipc-exact-cards .category-card{aspect-ratio:auto!important;height:auto!important;display:block!important;padding:0!important;background:none!important}body .ipc-exact-cards .category-card img{width:100%!important;height:auto!important;display:block!important;position:static!important;transform:none!important}body .ipc-exact-cards .category-card:after,body .ipc-exact-cards .category-card:before{display:none!important;content:none!important}
+body .ipc-exact-club{display:block;padding:0!important;background:#f8e2db}body .ipc-exact-club a,body .ipc-exact-club img{display:block;width:100%;height:auto}body .ipc-exact-club small{display:block;text-align:center;padding:5px;font-size:11px;color:#78383d}
+@media(min-width:901px){body header.site-header{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;padding:0 4%!important;gap:0!important;width:100%!important;max-width:none!important}body header.site-header>.header-main{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;min-height:94px!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important}body header.site-header>.header-main>.logo{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;position:static!important;transform:none!important;margin:0!important}body header.site-header>.header-main>.header-actions{grid-column:3!important;grid-row:1!important;justify-self:end!important;position:static!important;transform:none!important}body header.site-header>.primary-nav{display:flex!important;position:static!important;transform:none!important;width:100%!important;max-width:none!important;justify-content:center!important;gap:clamp(18px,2.8vw,44px)!important;padding:12px 0 16px!important;margin:0!important}body header.site-header>.primary-nav a{font-size:clamp(11px,1.05vw,16px)!important;white-space:nowrap}body header.site-header .logo-name{font-size:clamp(40px,3.5vw,56px)!important}body header.site-header .menu-toggle{display:none!important}}
+@media(max-width:700px){body .ipc-exact-hero img{min-height:0!important}body .ipc-exact-club img{min-height:0!important}body .ipc-exact-cards.category-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+body.ipc-detail-mode .ipc-exact-hero,body.ipc-detail-mode .ipc-exact-cards,body.ipc-detail-mode .ipc-exact-club{display:none!important}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><style>body .ipc-sharp-club{display:block!important;padding:0!important;background:linear-gradient(110deg,#f9e2dc,#fff2eb 25%,#f2cfc6 65%,#fbe6df);color:#78383d}.ipc-sharp-inner{display:grid;grid-template-columns:1.1fr 1.45fr 1.8fr auto;align-items:center;gap:2.5vw;padding:18px 4%;min-height:clamp(125px,8.8vw,180px)}body .ipc-sharp-inner h2{font:400 clamp(34px,3.6vw,68px)/.83 "Great Vibes",Georgia,serif!important;margin:0!important;letter-spacing:0;color:#78383d;white-space:nowrap}body .ipc-sharp-inner h2 span{padding-left:12%}body .ipc-sharp-inner p{border-left:1px solid #b99a8c;padding:10px 0 10px 2vw;font:clamp(15px,1.28vw,24px)/1.35 Georgia,serif!important;color:#532e2c}.ipc-sharp-perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;font:clamp(12px,1.02vw,19px)/1.2 Georgia,serif}.ipc-sharp-perks svg{display:block;width:clamp(26px,2.6vw,48px);height:auto;margin:0 auto 8px}.ipc-sharp-inner .ipc-club-cta{background:linear-gradient(#a54f59,#79323b);border:1px solid #79323b;border-radius:7px;padding:14px 20px;font:500 clamp(11px,.95vw,17px) Arial,sans-serif;letter-spacing:.03em}.ipc-sharp-club small{display:block;text-align:center;padding:5px;font-size:11px;background:#f9e6df}@media(max-width:900px){.ipc-sharp-inner{grid-template-columns:1fr 1fr;gap:18px;padding:22px 5%}.ipc-sharp-perks,.ipc-sharp-inner .ipc-club-cta{grid-column:1/-1}.ipc-sharp-inner h2{white-space:normal!important}.ipc-sharp-inner p{padding-left:12px}}</style><style>body .site-header .logo,body .site-header .logo-name,body .site-header .logo-name span{color:#901c35!important}body .site-header .logo img{filter:brightness(0) saturate(100%) invert(16%) sepia(65%) saturate(3000%) hue-rotate(329deg) brightness(86%) contrast(98%)}.ipc-ritual:not([hidden]){display:grid;grid-template-columns:59% 41%;background:linear-gradient(110deg,#fff5ed,#f6d8ce);margin:20px 0;align-items:stretch;color:#901c35}.ipc-ritual img{display:block;width:100%;height:100%;object-fit:cover}.ipc-ritual>div{text-align:center;padding:24px 12px;align-self:center}.ipc-ritual small{letter-spacing:.25em;font:12px Georgia,serif;letter-spacing:.25em}.ipc-ritual h2{font:italic 500 clamp(36px,4.5vw,76px)/.9 "Cormorant Garamond",Georgia,serif;margin:12px 0}.ipc-ritual p{font:clamp(15px,1.4vw,22px)/1.3 Georgia,serif;color:#58352e}.ipc-ritual a{display:inline-block;border:1px solid #901c35;padding:12px 20px;color:#901c35;text-decoration:none;font:13px Arial,sans-serif}.ipc-detail-mode .ipc-ritual{display:none!important}@media(max-width:700px){.ipc-ritual:not([hidden]){grid-template-columns:1fr}.ipc-ritual img{height:auto}}</style><style>body .ipc-ritual:not([hidden]){width:100%;max-width:1440px;margin:20px auto 5px;grid-template-columns:59% 41%;box-sizing:border-box}body .ipc-ritual h2{font-size:clamp(32px,3.5vw,60px)}body .ipc-ritual>div{padding:18px 12px}body .ipc-ritual p{font-size:clamp(15px,1.15vw,20px)}@media(max-width:700px){body .ipc-ritual:not([hidden]){grid-template-columns:1fr;margin:16px auto 5px}}</style><style>body #colecao.collection-section{max-width:none!important;width:100%!important;box-sizing:border-box;padding:18px 1.8% 24px!important}body .ipc-ritual:not([hidden]){max-width:none!important;width:100%!important;margin:16px auto!important}body .editorial-promos{max-width:none!important;width:100%!important;box-sizing:border-box;padding:0 1.8% 16px!important;gap:12px!important}body .site-footer{max-width:none!important;width:100%!important;box-sizing:border-box}body .site-footer .footer-main{padding-inline:4%!important}@media(max-width:800px){body .editorial-promos{padding-inline:3%!important}body #colecao.collection-section{padding-inline:3%!important}}</style><style>body .ipc-inspiration{max-width:none!important;width:100%!important;box-sizing:border-box;padding:30px 1.8% 34px!important}body .ipc-gallery{gap:12px!important}body .ipc-gallery a{aspect-ratio:1.18}@media(max-width:800px){body .ipc-inspiration{padding-inline:3%!important}}</style><style>body .announcement-bar{background:#891c36!important;color:#fff7ef!important;min-height:28px!important;padding:0!important}body .announcement-inner{display:grid!important;grid-template-columns:1fr 2fr 1fr;align-items:center;max-width:none!important;padding:5px 5%!important;gap:10px;text-align:center;font:14px Georgia,serif}body .announcement-welcome{margin:0!important;font:14px Georgia,serif!important}body header.site-header{background:#fceee9!important;color:#391c20!important}body header.site-header .logo,body header.site-header .logo-name,body header.site-header .logo-name span{color:#a51e40!important}body header.site-header .logo-heart{display:block!important;background:none!important;width:48px!important;height:25px!important;margin:0 auto!important;color:#a51e40!important}body header.site-header .logo-heart svg{display:block;width:100%;height:100%;stroke:currentColor!important}body header.site-header .header-actions{color:#391c20!important}body header.site-header .header-actions svg{width:23px!important;height:23px!important;stroke:currentColor!important;stroke-width:1.5!important;fill:none!important}body header.site-header .header-actions>a,body header.site-header .header-actions>button{color:#391c20!important}body header.site-header .ipc-club-link{font:14px Georgia,serif!important;border-color:#e1b9b5!important;padding:8px 17px!important;order:0}body header.site-header #ipc-account-open{order:1}body header.site-header .ipc-favorite-header{order:2;font-size:29px!important}body header.site-header .search-toggle{order:3}body header.site-header .cart-toggle{order:4}body header.site-header .primary-nav a{color:#391c20!important;font-weight:600!important}body header.site-header .primary-nav a:first-child{color:#a51e40!important}body header.site-header .primary-nav a:nth-child(n+2):nth-child(-n+5)::after{content:"⌄";margin-left:8px;font-size:12px}body header.site-header .cart-count{background:#a51e40!important;color:white!important}@media(min-width:901px){body header.site-header{min-height:0!important;padding:0 5%!important}body header.site-header>.header-main{min-height:76px!important;grid-template-columns:1fr 1fr 1fr!important}body header.site-header .logo-name{font:italic 500 clamp(36px,3.4vw,54px)/.95 "Cormorant Garamond",Georgia,serif!important}body header.site-header .logo-name span{font:inherit!important}body header.site-header>.primary-nav{padding:8px 0 15px!important;gap:clamp(20px,3.6vw,56px)!important}body header.site-header>.header-main>.header-actions{gap:clamp(10px,1.4vw,24px)!important}body header.site-header .ipc-country{color:#391c20!important}}@media(max-width:900px){body .announcement-inner{display:block!important}.ipc-ann-side{display:none}body header.site-header .logo-heart{width:34px!important;height:19px!important}}</style><style>.announcement-inner .ipc-ann-side{display:inline-flex;align-items:center;justify-content:center;gap:6px}.ipc-truck-icon{width:16px;height:16px;flex:0 0 16px;display:inline-block;vertical-align:middle}</style><style id="ipc-mobile-header-fix">
+@media(max-width:900px){
+body header.site-header{display:block!important;position:relative!important;padding:0!important;width:100%!important}
+body header.site-header>.header-main{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:6px 4px!important;width:100%!important;max-width:none!important;margin:0!important;padding:8px 10px!important;min-height:0!important;position:relative!important}
+body header.site-header .ipc-country{display:none!important}
+body header.site-header .menu-toggle{display:grid!important;grid-column:1!important;grid-row:1!important;position:static!important;transform:none!important;justify-self:center!important}
+body header.site-header>.header-main>.logo{grid-column:2!important;grid-row:1!important;position:static!important;transform:none!important;justify-self:center!important;margin:0!important;min-width:0!important}
+body header.site-header .logo .logo-name{font-size:clamp(22px,6vw,30px)!important}
+body header.site-header .logo-caption{font-size:6px!important;letter-spacing:.08em!important}
+body header.site-header>.header-main>.header-actions{display:contents!important}
+body header.site-header .header-actions>.ipc-club-link{grid-column:1/-1!important;grid-row:2!important;justify-self:center!important;position:static!important;transform:none!important;margin:0!important;padding:5px 15px!important;font-size:13px!important}
+body header.site-header>.header-main{grid-template-columns:36px minmax(0,1fr) repeat(4,34px)!important}
+body header.site-header .header-actions>#ipc-account-open{grid-column:3!important}
+body header.site-header .header-actions>.ipc-favorite-header{grid-column:4!important;font-size:23px!important}
+body header.site-header .header-actions>.search-toggle{grid-column:5!important}
+body header.site-header .header-actions>.cart-toggle{grid-column:6!important}
+body header.site-header .header-actions>:not(.ipc-club-link){grid-row:1!important;justify-self:center!important;align-self:center!important;position:relative!important;transform:none!important;margin:0!important;padding:0!important;min-width:0!important;width:34px!important;height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:1px!important}
+body header.site-header .header-actions svg{width:22px!important;height:22px!important}
+body header.site-header .primary-nav[hidden]{display:none!important}
+body header.site-header .primary-nav:not([hidden]){display:flex!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;transform:none!important;flex-direction:column!important;width:100%!important;z-index:50!important;background:#fbefe7!important}
+}
+</style>
+<style id="ipc-mobile-boutique">
+@media(max-width:600px){
+body .announcement-bar .announcement-inner{display:flex!important;flex-direction:row!important;justify-content:center!important;min-height:30px!important;padding:5px 8px!important;font-size:12px!important}
+body .announcement-inner>.ipc-ann-side:last-child,body .announcement-inner>.announcement-welcome{display:none!important}
+body header.site-header>.header-main{grid-template-columns:36px 36px minmax(0,1fr) 30px 30px 30px!important;gap:4px 2px!important;padding:6px 8px!important}
+body header.site-header>.header-main>.logo{grid-column:3!important}
+body header.site-header .header-actions>.search-toggle{grid-column:2!important}
+body header.site-header .header-actions>#ipc-account-open{grid-column:4!important}
+body header.site-header .header-actions>.ipc-favorite-header{grid-column:5!important}
+body header.site-header .header-actions>.cart-toggle{grid-column:6!important}
+body header.site-header .header-actions>:not(.ipc-club-link){width:30px!important;height:40px!important}
+body header.site-header .logo .logo-name{font-size:25px!important}
+body header.site-header .logo-heart{width:35px!important;height:18px!important}
+body header.site-header .logo-caption{font-size:5.5px!important;margin-top:2px!important}
+body header.site-header .ipc-club-link{padding:4px 14px!important;font-size:12px!important}
+body .ipc-exact-hero>a{position:relative!important;display:block!important;aspect-ratio:4/5!important;overflow:hidden!important;background:#a66b65}
+body .ipc-exact-hero>a>img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:80% center!important}
+body .ipc-mobile-hero-copy{display:flex!important;position:absolute;inset:auto 0 0;flex-direction:column;align-items:center;gap:9px;padding:48px 18px 24px;background:linear-gradient(transparent,#572b35e8);color:#fff6ef;text-align:center}
+.ipc-mobile-hero-copy strong{font:italic 500 36px/1 Georgia,serif}
+.ipc-mobile-hero-copy span{font:12px/1.4 Georgia,serif}
+.ipc-mobile-hero-copy b{font:11px Arial,sans-serif;letter-spacing:.08em;border:1px solid #fff6ef;padding:11px 16px}
+body .ipc-top-benefits{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px 8px!important;padding:15px 12px!important}
+body .ipc-top-benefits>div{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+body .ipc-top-benefits svg{width:23px!important;height:23px!important;flex:none}
+body .ipc-top-benefits p{font-size:13px!important;line-height:1.2!important;margin:0!important}
+body .ipc-exact-cards.category-strip{gap:10px!important;padding:14px 12px!important}
+body .ipc-sharp-inner{grid-template-columns:1fr!important;text-align:center;gap:14px!important;padding:24px 16px!important}
+body .ipc-sharp-inner h2{font-size:42px!important;line-height:.95!important}
+body .ipc-sharp-inner h2 span{padding:0!important}
+body .ipc-sharp-inner p{border:0!important;padding:0!important;margin:0!important;font-size:15px!important}
+body .ipc-sharp-perks{grid-template-columns:repeat(2,1fr)!important;gap:16px!important}
+body .ipc-sharp-inner .ipc-club-cta{justify-self:center}
+body #produtos{gap:10px!important;padding-inline:10px!important}
+body #produtos .produto-card{min-width:0!important}
+body .ipc-gallery{grid-template-columns:repeat(5,42vw)!important;overflow-x:auto!important;scroll-snap-type:x mandatory;gap:10px!important}
+body .ipc-gallery>a{scroll-snap-align:start}
+}
+</style>
+<style>.ipc-mobile-hero-copy{display:none}</style>
+<style>@media(max-width:600px){body .ipc-exact-hero>a{aspect-ratio:auto!important;background:none!important}body .ipc-exact-hero picture,body .ipc-exact-hero picture img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;position:static!important}}</style></head>
+<body id="inicio">
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="announcement-bar">
+    <div class="announcement-inner"><span class="ipc-ann-side"><svg class="ipc-truck-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h11v11H3zM14 10h4l3 4v3h-7zM7.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 10v4h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Frete calculado pelo seu CEP</span>
+      <p class="announcement-welcome"><a href="vip.html">✧ Faça parte do Clube de Encantos e receba novidades exclusivas ♡</a></p><span class="ipc-ann-side">♡ Em breve, descontos exclusivos</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-main"><span class="ipc-country">Brasil | BRL</span>
+      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="primary-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+      </button>
+      <a class="logo" href="#inicio" aria-label="It Pink Club — início">
+        <span class="logo-heart lotus-mark" aria-hidden="true"><svg viewBox="0 0 80 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M40 34C24 20 30 9 40 3C50 9 56 20 40 34ZM40 34C19 32 9 18 12 10C27 12 36 22 40 34ZM40 34C61 32 71 18 68 10C53 12 44 22 40 34ZM40 34C20 39 8 31 3 22C17 19 30 26 40 34ZM40 34C60 39 72 31 77 22C63 19 50 26 40 34Z"/></svg></span>
+        <span class="logo-name"><span class="ipc-pink-line">It Pink</span> <span class="ipc-club-script">Club</span></span>
+        <span class="logo-caption">AROMAS QUE ENCANTAM</span>
+      </a>
+
+      <div class="header-actions"><a class="ipc-club-link" href="vip.html">Clube de Encantos ♡</a>
+        <a class="ipc-favorite-header" href="?categoria=favoritos" aria-label="Meus favoritos" title="Meus favoritos">♡<span id="ipc-favorite-count">0</span></a>
+        <button class="search-toggle" type="button" aria-label="Ir para a busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        </button>
+        <a class="header-placeholder" id="ipc-account-open" href="?conta=1" aria-label="Minha conta It Pink Club" title="Minha conta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 21c0-4 3-7 7-7s7 3 7 7"></path></svg>
+        </a>
+        <button class="cart-toggle" id="carrinho-toggle" type="button" aria-label="Abrir carrinho"> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l2 15H3L5 7Z M8 10V6a4 4 0 0 1 8 0v4"></path></svg><span id="carrinho-contagem" class="cart-count" aria-live="polite">0</span></button>
+      </div>
+    </div>
+    <nav hidden class="primary-nav" id="primary-nav" aria-label="Navegação principal"><a href="#colecao">Novidades ✧</a><a href="?categoria=velas">Velas aromáticas</a><a href="?categoria=sais-banho">Banho &amp; bem-estar</a><a href="?categoria=sabonetes">Autocuidado</a><a href="?categoria=kits">Kits &amp; presentes</a><a href="/corporativo.html">Corporativo</a></nav>
+  </header>
+
+  <main id="conteudo">
+    <section id="ipc-product-page" class="ipc-product-page" hidden aria-busy="true"><p role="status">Carregando produto…</p></section>
+    <section class="reference-hero ipc-exact-hero" aria-label="Aromas que encantam"><a href="#categorias"><picture><source media="(max-width:600px)" srcset="/images/45D5B5B9-C186-46B1-8273-8CC299509EA9.png"><img src="/images/hero-encantos.webp" alt="Aromas que Encantam — descubra a coleção"></picture></a></section>
+
+    <section class="benefits-strip ipc-top-benefits" id="corporativo" aria-label="Benefícios It Pink Club">
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-5h10l4 5-9 13L3 8Zm0 0h18M7 3l5 18 5-18"/></svg><p>Qualidade Artesanal<br>em Cada Detalhe</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21C9 15 14 10 20 3M6 17C1 7 12 3 21 2c0 10-5 20-15 15Z"/></svg><p>Ingredientes<br>Selecionados</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V6a5 5 0 0 1 10 0v4M12 15v3"/></svg><p>Compra Segura</p></div>
+      <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h13v13H2zM15 8h4l3 4v5h-7M2 8h6M2 12h4"/><circle cx="6" cy="18" r="2" fill="#fbefe7"/><circle cx="18" cy="18" r="2" fill="#fbefe7"/></svg><p>Entrega para<br>todo o Brasil</p></div>
+    </section>
+<nav class="category-strip category-cards ipc-exact-cards" id="categorias" aria-label="Categorias"><a class="category-card" href="?categoria=velas"><img src="/images/categoria-velas.webp" alt="Velas aromáticas — ver coleção"></a><a class="category-card" href="?categoria=sais-banho"><img src="/images/categoria-sais.webp" alt="Sais de banho — ver coleção"></a><a class="category-card" href="?categoria=sabonetes"><img src="/images/categoria-sabonetes.webp" alt="Sabonetes artesanais — ver coleção"></a><a class="category-card" href="?categoria=kits"><img src="/images/categoria-kits.webp" alt="Kits especiais — ver coleção"></a></nav>
+
+    <section class="ipc-club-banner ipc-sharp-club" aria-label="Clube de Encantos"><div class="ipc-sharp-inner"><h2>Clube de<br><span>Encantos ♡</span></h2><p>Mais do que uma loja, um clube exclusivo para quem valoriza o autocuidado.</p><div class="ipc-sharp-perks"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x='3' y='8' width='18' height='14' rx='1'/><path d='M2 5h20v5H2zM12 5v17M12 5C2 5 5-3 12 5c7-8 10 0 0 0'/></svg><span>Benefícios<br>Exclusivos</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d='m12 2 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z'/></svg><span>Acesso<br>Antecipado</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x='2' y='12' width='20' height='10' rx='2'/><path d='M2 16q3 3 5 0t5 0t5 0t5 0M6 12V6m6 6V6m6 6V6M6 2v2m6-2v2m6-2v2'/></svg><span>Presente de<br>Aniversário</span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d='m2 8 5-6h10l5 6-10 14zM2 8h20M7 2l5 20 5-20'/></svg><span>Mimos e<br>Surpresas</span></div></div><a href="vip.html" class="ipc-club-cta">QUERO FAZER PARTE ♡</a></div><small>Pré-lançamento: benefícios ilustrados, ainda não disponíveis.</small></section><section class="collection-section vitrine" id="colecao" aria-labelledby="collection-title" aria-busy="true">
+      <aside class="collection-intro"><div class="collection-heading-rule" aria-hidden="true"></div>
+        <p class="eyebrow collection-eyebrow" hidden>
+          <svg class="heart-flourish" viewBox="0 0 140 40" aria-hidden="true" focusable="false"><path d="M5 20H48C51 20 53 19 56 16M84 16C87 19 89 20 92 20H135"/><path d="M70 31C64 26 54 19 54 12c0-6 7-9 12-5 2 1 3 3 4 5 1-2 2-4 4-5 5-4 12-1 12 5 0 7-10 14-16 19Z"/></svg>
+          <span>Nossa Coleção</span>
+        </p>
+        <h2 id="collection-title">Nossas Velas</h2>
+        <p class="collection-description" hidden>Velas feitas para despertar sensações.</p>
+        <label class="search-label" for="pesquisa" hidden>Busque na prévia do catálogo</label>
+        <div class="search-field" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="pesquisa" type="search" placeholder="Vela, sabonete, banho..." autocomplete="off">
+        </div>
+        <p id="resultado" class="results-message" aria-live="polite" aria-atomic="true" hidden>Carregando a prévia…</p>
+        <button class="text-link all-products is-active" type="button" data-categoria="todos" aria-pressed="true" hidden>Ver todos os produtos <span aria-hidden="true">→</span></button>
+      </aside>
+      <div id="produtos" class="products-grid"></div>
+      
+    </section>
+
+    <section class="ipc-inspiration" aria-labelledby="ipc-inspiration-title"><div class="ipc-ornament"><svg viewBox="0 0 80 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M40 34C24 20 30 9 40 3C50 9 56 20 40 34ZM40 34C19 32 9 18 12 10C27 12 36 22 40 34ZM40 34C61 32 71 18 68 10C53 12 44 22 40 34ZM40 34C20 39 8 31 3 22C17 19 30 26 40 34ZM40 34C60 39 72 31 77 22C63 19 50 26 40 34Z"/></svg></div><p class="ipc-kicker">PEQUENOS RITUAIS, GRANDES SENSAÇÕES</p><h2 id="ipc-inspiration-title">Inspire-se com a It Pink Club</h2><p>Transforme momentos em memórias.</p><div class="ipc-gallery"><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Velas artesanais — Instagram"><img src="/images/inspire-velas.webp" alt="Velas artesanais" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Sabonetes — Instagram"><img src="/images/inspire-sabonetes.webp" alt="Sabonetes" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Rituais de banho — Instagram"><img src="/images/inspire-banho.webp" alt="Rituais de banho" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Presentes especiais — Instagram"><img src="/images/inspire-presentes.webp" alt="Presentes especiais" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Detalhes que encantam — Instagram"><img src="/images/inspire-artesanal.webp" alt="Detalhes que encantam" loading="lazy"><span aria-hidden="true">♡</span></a></div><a class="ipc-instagram" href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer">@itpinkclub →</a></section>
+
+    <section class="ipc-ritual" hidden><img src="images/banner-ritual.webp" alt="Banheira iluminada pela luz natural, flores e vela" onload="this.parentElement.hidden=false"><div><small>AUTOCUIDADO &amp; BEM-ESTAR</small><h2>Seu ritual,<br>seu momento</h2><p>Desacelere, respire e reconecte-se<br>com o que te faz bem.</p><a href="?categoria=sais-banho">DESCUBRA SEU RITUAL →</a></div></section><section class="editorial-promos" id="historia" aria-label="Conheça a It Pink Club e nossos kits">
+      <article class="about-promo">
+        <div class="about-promo-image"><img src="/assets/story-itpink.webp" alt="Vela artesanal It Pink Club em composição com flores secas" loading="lazy"></div>
+        <div class="about-promo-copy">
+          <h2>Sobre a It Pink Club</h2>
+          <p>Mais do que velas, criamos experiências para tornar seus momentos ainda mais especiais.</p>
+          <span class="about-signature">It Pink Club ♡</span>
+          <a class="button button-outline" href="#historia">Conheça nossa história <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      <article class="gift-promo ipc-gift-banner" id="kits">
+        <div class="gift-promo-copy">
+          <h2>Kits Presenteáveis</h2>
+          <p>O presente perfeito para<br>qualquer ocasião.</p>
+          <a class="button button-outline" href="?categoria=kits">Ver opções <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="gift-promo-image"><img src="/images/b6330ad8-b33c-4afd-bcf4-bebeeed6dcaf.png" alt="Composição de kit presenteável It Pink Club" loading="lazy"></div>
+      </article>
+    </section>
+
+    
+    
+  
+</main>
+
+  <dialog class="cart-dialog" id="carrinho-dialog" aria-labelledby="carrinho-titulo">
+    <div class="cart-panel">
+      <div class="cart-heading">
+        <div><p class="eyebrow">Sua seleção</p><h2 id="carrinho-titulo">Meu carrinho ♡</h2></div>
+        <button class="cart-close" id="carrinho-fechar" type="button" aria-label="Fechar carrinho">×</button>
+      </div>
+      <div id="carrinho-itens" class="cart-items"><p class="cart-empty">Seu carrinho está esperando por você.</p></div>
+      <div class="cart-summary">
+        <div><span>Subtotal</span><strong id="carrinho-subtotal">R$ 0,00</strong></div>
+        <p>Frete e pagamento serão calculados na próxima etapa.</p>
+        <button class="cart-checkout" id="carrinho-finalizar" type="button" disabled>Continuar para pagamento</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title">
+    <form class="checkout-panel" id="checkout-form">
+      <div class="cart-heading"><div><p class="eyebrow">Quase lá</p><h2 id="checkout-title">Finalizar pedido ♡</h2></div><button class="cart-close" id="checkout-fechar" type="button" aria-label="Fechar">×</button></div>
+      <label>Nome completo<input name="name" type="text" autocomplete="name" required maxlength="100"></label>
+      <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+      <label>Telefone com DDD<input name="phone" type="tel" inputmode="tel" autocomplete="off" maxlength="16" required placeholder="(00) 00000-0000"></label>
+      <fieldset class="checkout-address">
+        <legend>Endereço de entrega</legend>
+        <label>CEP de entrega<input name="cep" id="checkout-cep" aria-describedby="checkout-cep-help" inputmode="numeric" autocomplete="postal-code" required maxlength="9" placeholder="00000-000"></label>
+        <p id="checkout-cep-help" class="checkout-address-status">Digite os 8 números do CEP para buscar o endereço e o frete automaticamente.</p>
+        <button class="checkout-address-link" id="checkout-address-lookup" type="button">Buscar endereço novamente</button>
+        <p id="checkout-address-status" class="checkout-address-status" role="status" aria-live="polite"></p>
+        <label>Rua / avenida<input name="street" autocomplete="address-line1" required maxlength="120"></label>
+        <div class="checkout-address-row">
+          <label>Número<input name="number" required maxlength="20"></label>
+          <label>Complemento (opcional)<input name="complement" autocomplete="address-line2" maxlength="80"></label>
+        </div>
+        <label>Bairro<input name="district" required maxlength="80"></label>
+        <div class="checkout-address-row">
+          <label>Cidade<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+          <label>UF<select name="state" autocomplete="address-level1" required><option value="">Selecione</option><option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option><option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option><option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option><option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option><option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option><option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option><option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option><option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option><option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option></select></label>
+        </div>
+      </fieldset>
+      <button class="cart-checkout" type="button" id="checkout-quote">Recalcular frete de teste</button>
+      <label>Escolha a entrega<select id="checkout-rate" required disabled style="width:100%;padding:10px;border:1px solid #c69c8d;border-radius:8px"><option value="">Consulte o CEP primeiro</option></select></label>
+      <p id="checkout-shipping-summary" role="status" aria-live="polite"></p>
+      <fieldset class="checkout-payment-method">
+        <legend>Como deseja pagar?</legend>
+        <label><input type="radio" name="payment_method" value="pix" checked> Pix — QR Code ou Copia e Cola</label>
+        <label><input type="radio" name="payment_method" value="card"> Cartão — Asaas</label>
+      </fieldset>
+      <section id="checkout-pix-payment" class="checkout-pix-payment" aria-live="polite" hidden>
+        <h3>Seu Pix ♡</h3>
+        <p id="checkout-pix-status" role="status">Gerando o QR Code...</p>
+        <img id="checkout-pix-image" alt="QR Code Pix para pagamento" hidden>
+        <label for="checkout-pix-code">Pix Copia e Cola</label>
+        <textarea id="checkout-pix-code" rows="4" readonly hidden></textarea>
+        <button id="checkout-pix-copy" class="cart-checkout" type="button" hidden>Copiar código Pix</button>
+        <button id="checkout-pix-retry" class="checkout-address-link" type="button">Já paguei — consultar novamente</button>
+      </section>
+      <p class="checkout-sandbox-note">Ambiente de testes: Pix e cartão de crédito.  Use apenas dados fictícios de comprador e entrega; nenhuma cobrança real será feita.</p>
+      <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
+      <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Gerar Pix</button>
+    </form>
+  </dialog>
+
+  <footer class="site-footer" id="contato">
+    <div class="footer-main"><svg class="ipc-footer-sprig" viewBox="0 0 100 160" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><path d="M8 158Q65 100 79 5M30 134Q18 108 4 106Q2 130 30 134M42 119Q75 119 87 96Q57 96 42 119M53 99Q28 88 24 66Q49 70 53 99M63 78Q91 73 96 52Q73 55 63 78M70 55Q48 40 52 22Q72 30 70 55M77 29Q94 17 83 2Q71 13 77 29M12 154Q37 151 53 139Q30 135 12 154"/></svg>
+      <a class="footer-logo" href="#inicio" aria-label="It Pink Club — início"><span class="footer-lotus" aria-hidden="true"><span class="ipc-lotus-image"></span></span><span class="ipc-footer-wordmark"><span class="ipc-pink-line">It Pink</span><span class="ipc-club-script">Club</span></span><small>AROMAS QUE ENCANTAM</small></a>
+      <div class="footer-newsletter">
+        <p>Receba novidades, lançamentos e ofertas exclusivas!</p>
+        <a class="ipc-footer-vip" href="vip.html">Faça parte do Clube de Encantos ♡</a>
+      </div>
+      <div class="social-links" aria-label="Redes sociais"><span>Siga-nos</span><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Instagram da It Pink Club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://tiktok.com/@itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="TikTok da It Pink Club"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2h3c.4 3 2 4.5 5 5v3c-2 0-3.6-.7-5-1.8V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg></a></div>
+    </div>
+    <div class="footer-bottom"><svg class="ipc-footer-sprig" viewBox="0 0 100 160" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><path d="M8 158Q65 100 79 5M30 134Q18 108 4 106Q2 130 30 134M42 119Q75 119 87 96Q57 96 42 119M53 99Q28 88 24 66Q49 70 53 99M63 78Q91 73 96 52Q73 55 63 78M70 55Q48 40 52 22Q72 30 70 55M77 29Q94 17 83 2Q71 13 77 29M12 154Q37 151 53 139Q30 135 12 154"/></svg><svg class="ipc-footer-sprig ipc-footer-sprig-right" viewBox="0 0 100 160" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><path d="M8 158Q65 100 79 5M30 134Q18 108 4 106Q2 130 30 134M42 119Q75 119 87 96Q57 96 42 119M53 99Q28 88 24 66Q49 70 53 99M63 78Q91 73 96 52Q73 55 63 78M70 55Q48 40 52 22Q72 30 70 55M77 29Q94 17 83 2Q71 13 77 29M12 154Q37 151 53 139Q30 135 12 154"/></svg>
+      <svg class="footer-botanical footer-botanical-left" viewBox="0 0 150 100" aria-hidden="true"><path d="M8 94C35 70 44 47 53 8M32 72C12 70 8 57 12 48c14 2 22 10 20 24ZM43 50C25 43 25 29 32 21c13 7 18 17 11 29ZM52 30C42 14 49 3 59 1c8 13 7 23-7 29ZM28 78C38 61 53 57 64 62 56 77 44 82 28 78Z"/></svg>
+      <nav class="footer-links" aria-label="Links institucionais"><a href="#historia">Sobre Nós</a><a href="#contato">Políticas de Troca e Devolução</a><a href="#contato">Formas de Pagamento</a><a href="/corporativo.html">Kits corporativos</a><a href="mailto:contato@itpinkclub.com.br">Fale Conosco</a></nav>
+      <small>It Pink Club © 2026. Todos os direitos reservados.</small>
+      <svg class="footer-botanical footer-botanical-right" viewBox="0 0 150 100" aria-hidden="true"><path d="M142 94C115 70 106 47 97 8M118 72c20-2 24-15 20-24-14 2-22 10-20 24ZM107 50c18-7 18-21 11-29-13 7-18 17-11 29ZM98 30c10-16 3-27-7-29-8 13-7 23 7 29ZM122 78c-10-17-25-21-36-16 8 15 20 20 36 16Z"/></svg>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Navegação rápida">
+    <a href="#inicio"><span aria-hidden="true">⌂</span><b>Início</b></a>
+    <a href="#categorias"><span aria-hidden="true">▦</span><b>Categorias</b></a>
+    <a href="#colecao"><span aria-hidden="true">♡</span><b>Coleção</b></a>
+    <a href="#novidades"><span aria-hidden="true">✦</span><b>A loja</b></a>
+  </nav>
+
+  <dialog id="ipc-account-dialog" class="ipc-account-dialog" aria-labelledby="ipc-account-title">
+    <div class="ipc-account-panel">
+      <button type="button" class="ipc-account-close" aria-label="Fechar minha conta">×</button>
+      <p class="ipc-detail-kicker">IT PINK CLUB</p>
+      <h2 id="ipc-account-title">Minha Conta ♡</h2>
+      <p class="ipc-account-intro">Seu cantinho na It Pink Club.</p>
+      <p class="ipc-account-test">Área de testes. Utilize um e-mail seu e uma senha exclusiva de teste. Não cadastre dados de clientes reais.</p>
+      <p id="ipc-account-status" role="status" aria-live="polite"></p>
+      <div id="ipc-account-guest" hidden>
+        <div class="ipc-account-tabs" role="group" aria-label="Acesso à conta">
+          <button type="button" data-account-mode="login" aria-pressed="true">Entrar</button>
+          <button type="button" data-account-mode="signup" aria-pressed="false">Criar conta</button>
+        </div>
+        <form id="ipc-account-form">
+          <label id="ipc-account-name-label" hidden>Nome<input name="name" autocomplete="given-name" maxlength="80"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="150"></label>
+          <label id="ipc-account-password-label">Senha<input name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label>
+          <button type="submit" class="ipc-account-primary">Entrar</button>
+        </form>
+        <button type="button" class="ipc-account-text" id="ipc-account-reset">Esqueci minha senha</button>
+      </div>
+      <div id="ipc-account-member" hidden>
+        <h3 id="ipc-account-greeting"></h3>
+        <p id="ipc-account-email"></p>
+        <p id="ipc-account-verification"></p>
+        <button type="button" id="ipc-account-verify" class="ipc-account-text" hidden>Enviar e-mail de verificação</button>
+        <nav class="ipc-account-links" aria-label="Minha conta">
+          <a href="vip.html">Clube de Encantos ♡ <small>Lista VIP de lançamento</small></a><a href="?categoria=favoritos">♡ Meus favoritos <small>Salvos neste navegador</small></a>
+          <span>Meus pedidos <small>Em desenvolvimento</small></span>
+          <span>Meus endereços <small>Em desenvolvimento</small></span>
+        </nav>
+        <button type="button" id="ipc-account-signout" class="ipc-account-primary">Sair da conta</button>
+      </div>
+    </div>
+  </dialog>
+  <script type="module" src="js/homepage-preview.js?v=cep-auto-22"></script>
+  <script>
+  (() => {
+    const trigger=document.getElementById("ipc-account-open"), dialog=document.getElementById("ipc-account-dialog"), status=document.getElementById("ipc-account-status");
+    trigger.addEventListener("click",event=>{event.preventDefault();if(!dialog.open)dialog.showModal();});
+    dialog.querySelector(".ipc-account-close").addEventListener("click",()=>dialog.close());
+    status.textContent="Carregando sua conta...";
+    if(new URLSearchParams(location.search).has("conta")&&!dialog.open)dialog.showModal();
+    import("./js/customer-account.js?v=3").catch(()=>{status.textContent="Não foi possível carregar o acesso à conta. Atualize a página ou tente outro navegador.";});
+  })();
+  </script>
+</body>
+</html>

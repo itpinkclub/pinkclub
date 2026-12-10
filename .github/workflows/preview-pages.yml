@@ -1,0 +1,52 @@
+name: It Pink Club Preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - itpinkclub-homepage-visual-test
+
+concurrency:
+  group: itpinkclub-pages-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare visual preview
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for p in Path("public").rglob("*"):
+              if p.suffix in (".html", ".css", ".js"):
+                  s = p.read_text(encoding="utf-8")
+                  for folder in ("assets", "images", "css", "js"):
+                      s = s.replace('"/' + folder + '/', '"/pinkclub/' + folder + '/')
+                      s = s.replace("'/" + folder + '/', "'/pinkclub/" + folder + '/')
+                      s = s.replace("url(/" + folder + "/", "url(/pinkclub/" + folder + "/")
+                  p.write_text(s, encoding="utf-8")
+          PY
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Deploy preview
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

@@ -3,7 +3,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /produtos/{produtoId} {
       allow read: if true;
-      allow create, update, delete: if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == 'WMp3gvu3zuegZLDAuqTPLQUDVJ62';
+    }
+    // Dados completos: somente a conta administradora.
+    match /itpinkclub_produtos/{produtoId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == 'WMp3gvu3zuegZLDAuqTPLQUDVJ62';
+    }
+    // Vitrine: somente campos próprios para exibição ao público.
+    match /itpinkclub_catalogo/{produtoId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.auth.uid == 'WMp3gvu3zuegZLDAuqTPLQUDVJ62';
     }
   }
 }

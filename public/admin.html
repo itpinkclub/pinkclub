@@ -1,1 +1,132 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ff3f9b"><title>Painel | It Pink Club</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/admin.css"></head><body><main class="admin-shell"><section id="login" class="auth-card"><h1>💖 It Pink Club</h1><p>Entre para gerenciar a vitrine.</p><form id="form-login"><label>E-mail<input id="email" type="email" required autocomplete="email"></label><label>Senha<input id="senha" type="password" required autocomplete="current-password"></label><button>Entrar</button></form><p id="erro-login" class="mensagem" role="alert"></p></section><section id="painel" hidden><header class="admin-topo"><div><p class="eyebrow">Painel administrativo</p><h1>💖 It Pink Club</h1></div><button id="sair" class="secundario" type="button">Sair</button></header><div class="admin-grid"><section class="painel-card"><h2 id="form-titulo">Novo produto</h2><form id="form-produto"><input id="id-produto" type="hidden"><label>Nome do produto<input id="nome" required maxlength="100"></label><label>Categoria<select id="categoria" required><option value="infantil">Moda Infantil</option><option value="ballet">Ballet</option><option value="mochilas">Mochilas</option><option value="bolsas">Bolsas</option><option value="casa">Casa</option><option value="outros">Outros</option></select></label><label>Preço (opcional)<input id="preco" type="number" min="0" step="0.01" placeholder="0,00"></label><label>Nota da avaliação (0 a 5)<input id="avaliacao" type="number" min="0" max="5" step="0.1" placeholder="Ex.: 4.9"></label><label>Número de avaliações<input id="numeroAvaliacoes" type="number" min="0" step="1" placeholder="Ex.: 1287"></label><label>Link do produto<input id="link" type="url" required placeholder="https://..."></label><label>Imagem<input id="imagem" type="file" accept="image/jpeg,image/png,image/webp"></label><p id="imagem-atual" class="ajuda"></p><div class="checks"><label><input id="destaque" type="checkbox"> Destaque</label><label><input id="ativo" type="checkbox" checked> Ativo</label></div><p id="mensagem-form" class="mensagem" role="status"></p><div class="acoes-form"><button id="salvar" type="submit">Salvar produto</button><button id="cancelar" class="secundario" type="button" hidden>Cancelar edição</button></div></form></section><section class="painel-card"><h2>Produtos</h2><div id="lista" class="lista-produtos" aria-live="polite"></div></section></div></section></main><script type="module" src="js/admin.js"></script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d97896">
+  <title>Painel | It Pink Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+<style>
+#painel:not([hidden]){display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}.admin-shell:has(#painel:not([hidden])){max-width:1600px}.ipc-nav{position:sticky;top:20px;align-self:start;background:white;border:1px solid #efdde4;border-radius:18px;padding:16px;display:grid;gap:5px}.ipc-nav img{width:44px;margin:auto}.ipc-nav button{background:transparent;color:#805064;text-align:left;border:0;border-radius:9px;padding:10px;font-size:13px}.ipc-nav button[aria-current=true]{background:#f8e3e9;color:#934e65}.ipc-main{min-width:0}.ipc-section[hidden]{display:none!important}.ipc-notice{padding:24px;background:white;border-radius:16px;margin-top:18px}.ipc-nav-toggle{display:none}@media(max-width:760px){#painel:not([hidden]){grid-template-columns:1fr;gap:12px}.ipc-nav{position:static}.ipc-nav-toggle{display:block}.ipc-nav[data-collapsed=true] button[data-view]{display:none}}
+</style></head>
+<body>
+  <main class="admin-shell">
+    <section id="login" class="auth-card">
+      <p class="eyebrow">Área exclusiva</p><h1>It Pink Club ♡</h1>
+      <p>Entre para administrar seus produtos e seu estoque.</p>
+      <form id="form-login">
+        <label>E-mail<input id="email" type="email" required autocomplete="username"></label>
+        <label>Senha<input id="senha" type="password" required autocomplete="current-password"></label>
+        <button type="submit">Entrar no painel</button>
+      </form>
+      <p id="erro-login" class="mensagem" role="alert"></p>
+    </section>
+
+    <section id="painel" hidden><nav class="ipc-nav" aria-label="Menu administrativo" data-collapsed="true"><img src="images/lotus.png" alt="It Pink Club"><button class="ipc-nav-toggle" type="button" aria-expanded="false">Menu</button><button type="button" data-view="0" aria-current="true">Visão geral</button><button type="button" data-view="1" aria-current="false">Produtos</button><button type="button" data-view="2" aria-current="false">Estoque</button><button type="button" data-view="3" aria-current="false">Pedidos</button><button type="button" data-view="4" aria-current="false">Categorias</button><button type="button" data-view="5" aria-current="false">Clientes</button><button type="button" data-view="6" aria-current="false">Marketing</button><button type="button" data-view="7" aria-current="false">Cupons</button><button type="button" data-view="8" aria-current="false">Carrinhos</button><button type="button" data-view="9" aria-current="false">Entregas</button><button type="button" data-view="10" aria-current="false">Financeiro</button><button type="button" data-view="11" aria-current="false">Relatórios</button><button type="button" data-view="12" aria-current="false">Configurações</button><button type="button" data-view="13" aria-current="false">Pedidos corporativos</button></nav><div class="ipc-main">
+      <header class="admin-topo">
+        <div><p class="eyebrow">Gestão da loja</p><h1>It Pink Club ♡</h1><p class="subtitulo">Produtos, preços e estoque em um só lugar.</p></div>
+        <button id="sair" class="secundario" type="button">Sair</button>
+      </header>
+
+      <section class="resumo-estoque ipc-section" data-section="overview" aria-label="Resumo do estoque">
+        <article class="resumo-card"><span>Produtos cadastrados</span><strong id="total-produtos">—</strong></article>
+        <article class="resumo-card"><span>Produtos ativos</span><strong id="total-ativos">—</strong></article>
+        <article class="resumo-card alerta"><span>Estoque baixo</span><strong id="total-baixo">—</strong></article>
+      </section>
+
+      <div class="admin-grid ipc-section" data-section="products" hidden>
+        <section class="painel-card">
+          <p class="eyebrow">Catálogo próprio</p><h2 id="form-titulo">Cadastrar produto</h2>
+          <form id="form-produto">
+            <input id="id-produto" type="hidden">
+            <div class="form-grid">
+              <label class="campo-largo">Nome do produto<input id="nome" required maxlength="100" placeholder="Ex.: Vela Vanilla Comfort"></label>
+              <label>Categoria<select id="categoria" required>
+                <option value="velas">Velas</option><option value="sabonetes">Sabonetes</option><option value="sais-banho">Sais de banho</option><option value="kits-casamento">Kits — casamento</option><option value="kits-aniversario">Kits — aniversário</option><option value="kits-corporativos">Kits — corporativos</option>
+              </select></label>
+              <label>SKU / Código interno<input id="sku" maxlength="40" placeholder="Opcional"></label>
+              <label>Preço de venda (R$)<input id="preco" type="number" required min="0.01" step="0.01" placeholder="0,00"></label>
+              <label>Custo (R$)<input id="custo" type="number" min="0" step="0.01" placeholder="Opcional"></label>
+              <label>Estoque disponível<input id="estoque" type="number" required min="0" step="1" value="0"></label>
+              <label>Alerta de estoque baixo<input id="estoque-minimo" type="number" min="0" step="1" value="3"></label>
+              <label class="campo-largo">Descrição<textarea id="descricao" rows="3" maxlength="1200" placeholder="Conte os detalhes do produto..."></textarea></label>
+            </div>
+
+            <details class="detalhes-atributos">
+              <summary>Embalagem para envio (opcional)</summary>
+              <p>Cadastre as medidas reais da embalagem pronta para postagem. Deixe em branco enquanto não souber. Os valores de exemplo não são gravados.</p>
+              <div class="form-grid">
+                <label>Peso total (kg)<input id="frete-peso" type="number" min="0.001" max="100" step="0.001" placeholder="Ex.: 0,500"></label>
+                <label>Altura (cm)<input id="frete-altura" type="number" min="0.1" max="200" step="0.1" placeholder="Ex.: 15"></label>
+                <label>Largura (cm)<input id="frete-largura" type="number" min="0.1" max="200" step="0.1" placeholder="Ex.: 12"></label>
+                <label>Comprimento (cm)<input id="frete-comprimento" type="number" min="0.1" max="200" step="0.1" placeholder="Ex.: 12"></label>
+              </div>
+            </details>
+            <details class="detalhes-atributos">
+              <summary>Detalhes e personalização (opcional)</summary>
+              <div class="form-grid">
+                <label>Aroma / fragrância<input id="aroma" maxlength="100"></label>
+                <label>Peso / conteúdo<input id="peso" maxlength="60" placeholder="Ex.: 180 g"></label>
+                <label>Tamanho<input id="tamanho" maxlength="60"></label>
+                <label>Composição<input id="composicao" maxlength="300" placeholder="Informe a composição real"></label>
+                <label>Tempo de queima<input id="tempo-queima" maxlength="80" placeholder="Informe após testes do produto"></label>
+                <label>Recipiente / embalagem<input id="embalagem" maxlength="100"></label>
+                <label>Tipo / ocasião<input id="tipo" maxlength="100" placeholder="Ex.: lembrancinha de casamento"></label>
+                <label>Quantidade mínima<input id="quantidade-minima" type="number" min="1" step="1" placeholder="1"></label>
+                <label class="campo-largo">Itens inclusos<input id="itens" maxlength="500" placeholder="Descreva os itens do kit"></label>
+                <label class="campo-largo">Opções de personalização<input id="personalizacao" maxlength="500" placeholder="Ex.: nome, data, cores, mensagem"></label>
+              </div>
+            </details>
+
+            <label>Foto principal<input id="imagem" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <p id="imagem-atual" class="ajuda">Envie uma foto nítida do produto (máximo 8 MB).</p>
+            <label>Fotos adicionais (até 5)<input id="fotos-adicionais" type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+            <p id="fotos-atuais" class="ajuda">Adicione fotos de outros ângulos ou detalhes do mesmo produto. Máximo 8 MB por foto.</p>
+            <label><input id="substituir-fotos" type="checkbox"> Substituir as fotos adicionais existentes</label>
+            <div class="checks">
+              <label><input id="destaque" type="checkbox"> Exibir em destaque</label>
+              <label><input id="ativo" type="checkbox" checked> Produto ativo na loja</label>
+            </div>
+            <p id="mensagem-form" class="mensagem" role="status"></p>
+            <div class="acoes-form"><button id="salvar" type="submit">Salvar produto</button><button id="cancelar" class="secundario" type="button" hidden>Cancelar edição</button></div>
+          </form>
+        </section>
+
+        <section class="painel-card">
+          <div class="lista-topo"><div><p class="eyebrow">Seu catálogo</p><h2>Produtos cadastrados</h2></div><input id="filtro-produtos" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></div>
+          <div id="lista" class="lista-produtos" aria-live="polite"><p class="vazio">Carregando produtos...</p></div>
+        </section>
+      </div>
+<section class="ipc-notice ipc-section" data-section="notice" hidden><h2 id="ipc-module-title"></h2><p>Este módulo ainda não está integrado. Nenhum dado fictício será exibido.</p></section></div>
+    </section>
+  </main>
+  <script type="module" src="js/admin.js?v=experiencia-21"></script>
+<script type="module">
+import {auth} from "./js/firebase.js";
+const button=document.querySelector('.ipc-nav [data-view="3"]'),notice=document.querySelector('[data-section=notice]');
+const panel=document.createElement('div');panel.hidden=true;notice.append(panel);
+const status=document.createElement('p'),refresh=document.createElement('button'),list=document.createElement('div');refresh.type='button';refresh.textContent='Atualizar pedidos';panel.append(refresh,status,list);
+let seq=0;
+async function load(){const n=++seq;list.replaceChildren();status.textContent='Consultando pedidos de teste…';try{const user=auth.currentUser;if(!user)throw Error();const r=await fetch('/api/account/admin-orders',{headers:{Authorization:'Bearer '+await user.getIdToken()},cache:'no-store'});if(!r.ok)throw Error();const data=await r.json();if(n!==seq||auth.currentUser?.uid!==user.uid)return;status.textContent=data.orders.length?'Até 50 pedidos recentes · Sandbox':'Nenhum pedido de teste encontrado.';for(const o of data.orders){const row=document.createElement('p');row.style.cssText='padding:12px;border-bottom:1px solid #efdde4;overflow-wrap:anywhere';const labels={paid:'Pago',pending:'Pendente',preference_error:'Erro no checkout'};row.textContent=o.id+' · '+(labels[o.status]||o.status)+' · '+Number(o.amount).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' · '+(o.created_at||'');list.append(row);}}catch{if(n===seq)status.textContent='Não foi possível consultar os pedidos. Verifique sua sessão e a versão de testes.';}}
+document.querySelectorAll('.ipc-nav [data-view]').forEach(b=>b.addEventListener('click',()=>{const active=b===button;panel.hidden=!active;notice.querySelector('p').hidden=active;if(active)load();else{seq++;list.replaceChildren();}}));refresh.addEventListener('click',load);
+</script>
+<script>
+(()=>{const nav=document.querySelector('.ipc-nav'),buttons=[...nav.querySelectorAll('[data-view]')],overview=document.querySelector('[data-section=overview]'),products=document.querySelector('[data-section=products]'),notice=document.querySelector('[data-section=notice]');function select(b){const i=Number(b.dataset.view);buttons.forEach(x=>x.setAttribute('aria-current',String(x===b)));overview.hidden=i!==0&&i!==2;products.hidden=i!==1;notice.hidden=i<3;document.getElementById('ipc-module-title').textContent=b.textContent;}buttons.forEach(b=>b.addEventListener('click',()=>select(b)));const toggle=nav.querySelector('.ipc-nav-toggle');toggle.addEventListener('click',()=>{const open=nav.dataset.collapsed==='true';nav.dataset.collapsed=String(!open);toggle.setAttribute('aria-expanded',String(open));});})();
+</script><script type="module">
+import {auth} from "./js/firebase.js";
+const vipButton=document.querySelector('[data-view="6"]'),notice=document.querySelector('[data-section=notice]'),vip=document.createElement('div');vip.hidden=true;notice.append(vip);let generation=0;
+async function loadVip(){const n=++generation;vip.replaceChildren();const title=document.createElement('h3');title.textContent='Lista VIP · Testes';vip.append(title);const status=document.createElement('p');status.textContent='Consultando inscritos…';vip.append(status);try{const user=auth.currentUser;if(!user)throw Error();const r=await fetch('/api/account/vip',{headers:{Authorization:'Bearer '+await user.getIdToken()},cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();if(n!==generation||auth.currentUser?.uid!==user.uid)return;status.textContent=d.subscribers.length?'Até 100 inscrições recentes':'Nenhuma inscrição de teste.';for(const x of d.subscribers){const p=document.createElement('p');p.style.overflowWrap='anywhere';p.textContent=x.name+' · '+x.email+' · '+x.created_at;vip.append(p);}}catch{if(n===generation)status.textContent='Não foi possível consultar inscritos.';}}
+document.querySelectorAll('.ipc-nav [data-view]').forEach(b=>b.addEventListener('click',()=>{vip.hidden=b!==vipButton;if(b===vipButton){notice.querySelector('p').hidden=true;loadVip();}else{generation++;vip.replaceChildren();}}));auth.onAuthStateChanged(u=>{if(!u){generation++;vip.replaceChildren();}});
+</script><script type="module">
+import {auth} from "./js/firebase.js";
+const b=document.querySelector('[data-view="13"]'),notice=document.querySelector('[data-section=notice]'),p=document.createElement('div');p.hidden=true;notice.append(p);let seq=0;
+const statuses=["Recebido","Orçamento enviado","Aguardando aprovação da arte","Aguardando entrada","Em produção","Aguardando saldo","Pronto para envio","Finalizado"];
+async function api(method="GET",body){const u=auth.currentUser;if(!u)throw Error("Sessão encerrada");const r=await fetch("/api/corporate",{method,headers:{Authorization:"Bearer "+await u.getIdToken(),"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error);return d;}
+function el(tag,text){const x=document.createElement(tag);if(text)x.textContent=text;return x;}
+async function load(){const n=++seq;p.replaceChildren(el("p","Carregando…"));try{const d=await api();if(n!==seq)return;p.replaceChildren();const f=el("form"),min=el("input"),fee=el("input"),msg=el("p");min.type=fee.type="number";min.min="1";min.required=true;min.value=d.config.minimum;fee.min="0";fee.step=".01";fee.value=d.config.logoFee??"";const l=el("label","Quantidade mínima"),l2=el("label","Taxa de criação de logo (R$; vazio = sob consulta)");l.append(min);l2.append(fee);f.append(l,l2,el("button","Salvar condições"),msg);p.append(f);f.onsubmit=async e=>{e.preventDefault();try{await api("PATCH",{config:{minimum:Number(min.value),logoFee:fee.value===""?null:Number(fee.value)}});msg.textContent="Condições salvas.";}catch(e){msg.textContent=e.message;}};p.append(el("h3","Solicitações de orçamento · Testes"));if(!d.orders.length)p.append(el("p","Nenhuma solicitação recebida."));for(const o of d.orders){const card=el("article");card.style.cssText="padding:16px;border:1px solid #efdde4;border-radius:12px;margin:12px 0;overflow-wrap:anywhere";card.append(el("h3",o.company+" · "+o.quantity+" unidades"),el("p",o.name+" · "+o.email+" · "+o.phone),el("p",o.kit+" · "+o.pack+" · Entrega: "+o.date),el("p","Logo: "+({ready:"Pronta",create:"Criação adicional",none:"Sem logo"}[o.logo])),el("p",o.logoLink),el("p",o.notes),el("small",o.id+" · "+o.createdAt));const select=el("select"),m=el("p");for(const s of statuses){const opt=el("option",s);opt.value=s;select.append(opt);}select.value=o.status;select.onchange=async()=>{select.disabled=true;try{await api("PATCH",{id:o.id,status:select.value});o.status=select.value;m.textContent="Status salvo.";}catch(e){select.value=o.status;m.textContent=e.message;}finally{select.disabled=false;}};card.append(select,m);p.append(card);}}catch(e){if(n===seq)p.replaceChildren(el("p",e.message));}}
+document.querySelectorAll(".ipc-nav [data-view]").forEach(x=>x.addEventListener("click",()=>{p.hidden=x!==b;if(x===b){notice.querySelector("p").hidden=true;load();}else{seq++;p.replaceChildren();}}));auth.onAuthStateChanged(u=>{if(!u){seq++;p.replaceChildren();}});
+</script></body>
+</html>
