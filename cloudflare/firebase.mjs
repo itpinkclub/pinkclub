@@ -3,12 +3,18 @@ const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace
 const json64 = value => b64(enc.encode(JSON.stringify(value)));
 export function testProject(env){
  const id=env.TEST_FIREBASE_PROJECT_ID;
- if(typeof id!=="string" || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id) || id==="itpinkclub-a786e")throw Error("configuration");
+ if(typeof id!=="string" || !id.trim())throw Error("configuration_project_missing");
+ if(!/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id))throw Error("configuration_project_format");
+ if(id==="itpinkclub-a786e")throw Error("configuration_original_project_blocked");
  return id;
 }
 export async function firebaseToken(env) {
- const sa=JSON.parse(env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON || "{}");
- if(sa.project_id!==testProject(env) || !sa.client_email || !sa.private_key) throw Error("configuration");
+ const id=testProject(env);
+ if(typeof env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON!=="string" || !env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON.trim())throw Error("configuration_secret_missing");
+ const sa=JSON.parse(env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON);
+ if(!sa || typeof sa!=="object" || !sa.project_id)throw Error("configuration_json_missing_project");
+ if(sa.project_id!==id)throw Error("configuration_project_mismatch");
+ if(typeof sa.client_email!=="string" || typeof sa.private_key!=="string" || !sa.client_email || !sa.private_key)throw Error("configuration_json_missing_credentials");
  const pem=sa.private_key.replace(/\\n/g,"\n").replace(/-----[^-]+-----|\s/g,"");
  const key=await crypto.subtle.importKey("pkcs8",Uint8Array.from(atob(pem),c=>c.charCodeAt(0)),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
  const now=Math.floor(Date.now()/1000);
