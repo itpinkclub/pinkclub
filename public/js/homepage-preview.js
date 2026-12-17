@@ -545,6 +545,52 @@ function pixPayload(formData, selected) {
     shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal }
   };
 }
+// Production mode is obtained from the server, never a URL or browser preference.
+const checkoutMode = fetch("/api/health",{cache:"no-store"}).then(r=>r.json()).then(d=>d.payments==="enabled"?"live":"simulation").catch(()=>"simulation");
+async function liveIntent(payload){
+  const canonical=JSON.stringify(payload);
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(canonical))),b=>b.toString(16).padStart(2,"0")).join("");
+  const key="itpink-live-intent:"+hash;
+  // If storage is unavailable, fail closed rather than creating a new payment link on retry.
+  let id=localStorage.getItem(key);
+  if(!id){id=crypto.randomUUID();localStorage.setItem(key,id);}
+  return id;
+}
+async function livePayment(payload){
+  const id=await liveIntent(payload);
+  const response=await fetch("/api/checkout/infinitepay/live",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,intent_id:id})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"Não foi possível iniciar pagamento.");
+  if(data.status==="approved")throw new Error("Este pedido já foi pago. Entre em contato antes de iniciar outro.");
+  if(!data.checkout_url)throw new Error("Pedido em análise ou expirado. Entre em contato antes de tentar novamente.");
+  const url=new URL(data.checkout_url);
+  if(url.protocol!=="https:"||!["checkout.infinitepay.com.br","checkout.infinitepay.io","pay.infinitepay.io","buy.infinitepay.io"].includes(url.hostname)||url.username||url.password||url.port)throw new Error("Link de pagamento inválido.");
+  window.location.assign(url.href);
+}
+checkoutMode.then(mode=>{
+  if(mode!=="live")return;
+  const note=document.querySelector("#checkout-mode-note");
+  if(note)note.textContent="Você será direcionada à página segura da InfinitePay para pagar por Pix ou cartão.";
+  checkoutSubmit.textContent="Ir para pagamento";
+  const btn=document.querySelector("#checkout-quote");
+  if(btn)btn.textContent="Recalcular frete";
+});
+async function liveReturn(){
+  const p=new URLSearchParams(location.search);
+  if(p.get("checkout")!=="infinitepay-return")return;
+  const status=document.createElement("p");status.className="checkout-return";status.setAttribute("role","status");
+  document.querySelector("main").prepend(status);
+  status.textContent="Conferindo o pagamento...";
+  const event={order_nsu:p.get("order_nsu"),slug:p.get("slug"),transaction_nsu:p.get("transaction_nsu")};
+  // Remove provider identifiers and receipt URL from the browser address immediately.
+  history.replaceState({}, "", location.pathname+location.hash);
+  try{
+    const r=await fetch("/api/checkout/infinitepay/confirm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(event)});
+    const data=await r.json();
+    status.textContent=r.ok&&data.status==="approved"?"Pagamento confirmado pela InfinitePay. Obrigada! ♡":"Pagamento ainda não confirmado. Consulte o suporte com a referência do pedido.";
+  }catch{status.textContent="Não foi possível verificar o pagamento agora. Consulte o suporte; não pague novamente.";}
+}
+liveReturn();
 async function previewPayment(payload) {
   const response = await fetch("/api/checkout/infinitepay", {
     method:"POST", headers:{"Content-Type":"application/json", "Accept":"application/json"},
@@ -575,6 +621,7 @@ checkoutForm.addEventListener("submit", async evento => {
   checkoutBusy=true; checkoutSubmit.disabled=true; checkoutSubmit.textContent="Preparando simulação...";
   checkoutMessage.textContent="Conferindo preços, frete e estoque...";
   try {
+    if(await checkoutMode==="live"){await livePayment(payload);return;}
     const result=await previewPayment({...payload,action:"create"});
     if (version!==quoteVersion || !checkoutDialog.open) return;
     mockOrderId=result.order_id;
@@ -582,7 +629,7 @@ checkoutForm.addEventListener("submit", async evento => {
     checkoutMessage.textContent="";
   } catch (e) { checkoutMessage.textContent=e.message || "Não foi possível iniciar o teste."; }
   finally {
-    checkoutBusy=false; checkoutSubmit.textContent="Continuar para simulação";
+    checkoutBusy=false; checkoutSubmit.textContent=(await checkoutMode)==="live"?"Ir para pagamento":"Continuar para simulação";
     checkoutSubmit.disabled=!shippingQuote?.rates.some(r=>r.id===rateSelect.value);
   }
 });
@@ -788,4 +835,5 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   mensagem.textContent = "Confira sua conexão ou tente novamente em instantes.";
   container.append(mensagem);
 });
+
 

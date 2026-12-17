@@ -1,4 +1,4 @@
-// InfinitePay hosted checkout. Live transport is intentionally NOT connected to the Worker.
+// InfinitePay hosted checkout. Production candidate transport; release is gated.
 const API = "https://api.checkout.infinitepay.io";
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 export const cents = value => Math.round(Number(value) * 100);
@@ -19,7 +19,7 @@ export function makeLinkPayload({ orderId, subtotal, shipping, origin, expiresAt
 export function validateCheckoutUrl(value) {
   let url;
   try { url = new URL(value); } catch { fail("Link de pagamento inválido.", 502); }
-  if (url.protocol !== "https:" || url.hostname !== "checkout.infinitepay.io" && url.hostname !== "pay.infinitepay.io" && url.hostname !== "buy.infinitepay.io" || url.username || url.password || url.port) fail("Link de pagamento inválido.", 502);
+  if (url.protocol !== "https:" || !["checkout.infinitepay.com.br","checkout.infinitepay.io","pay.infinitepay.io","buy.infinitepay.io"].includes(url.hostname) || url.username || url.password || url.port) fail("Link de pagamento inválido.", 502);
   return url.href;
 }
 // Candidate transport for an approved future deployment. No live switch exists in the test Worker.
@@ -45,3 +45,4 @@ export function infinitePayTransport(env, request = fetch) {
     }
   };
 }
+
