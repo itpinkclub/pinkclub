@@ -2,8 +2,24 @@ import {checkout} from "./checkout.mjs";
 import {previewCheckout} from "./infinitepay-preview.mjs";
 import {quote} from "./shipping.mjs";
 import {checkFirebase} from "./firebase.mjs";
+async function testAccess(request, env) {
+  // This isolated Worker fails closed until a private secret is configured.
+  const secret=env.TEST_ACCESS_PASSWORD;
+  const headers={"Cache-Control":"no-store"};
+  if(typeof secret!=="string" || secret.length<16 || !/^[!-~]+$/.test(secret))
+   return new Response("Ambiente de testes privado. Configure TEST_ACCESS_PASSWORD.",{status:503,headers});
+  let credentials="";
+  try { const header=request.headers.get("Authorization")||""; if(header.startsWith("Basic ")&&header.length<2048)credentials=atob(header.slice(6)); } catch {}
+  const encoder=new TextEncoder();
+  const [actual,expected]=await Promise.all([credentials,"itpink:"+secret].map(v=>crypto.subtle.digest("SHA-256",encoder.encode(v))));
+  const x=new Uint8Array(actual),y=new Uint8Array(expected);let diff=0;
+  for(let i=0;i<x.length;i++)diff|=x[i]^y[i];
+  if(diff!==0)return new Response("Acesso exclusivo para testes.",{status:401,headers:{...headers,"WWW-Authenticate":'Basic realm="It Pink Club Testes"'}});
+  return null;
+}
 export default {
  async fetch(request, env) {
+  if(env.REQUIRE_TEST_ACCESS==="yes"){const blocked=await testAccess(request,env);if(blocked)return blocked;}
   const url = new URL(request.url);
   if (url.pathname === "/api/health/connections" && request.method === "GET") {
    const [firebase,asaas]=await Promise.all([
@@ -43,7 +59,10 @@ export default {
   }
   if (/^\/api(?:\/|$)/i.test(url.pathname)) return Response.json({error:"API em migração. Pagamentos desativados."},{status:503,headers:{"Cache-Control":"no-store"}});
   if (!["GET","HEAD"].includes(request.method)) return new Response("Method not allowed",{status:405});
-  return env.ASSETS.fetch(request);
+  const asset=await env.ASSETS.fetch(request);
+  if(env.REQUIRE_TEST_ACCESS!=="yes")return asset;
+  const headers=new Headers(asset.headers); headers.set("Cache-Control","private, no-store");
+  return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
  }
 };
 // Trigger initial Cloudflare test deployment after enabling builds.

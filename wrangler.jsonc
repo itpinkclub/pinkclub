@@ -13,6 +13,7 @@
   "workers_dev": true,
   "vars": {
     "ENABLE_SANDBOX_CHECKOUT": "no",
-    "ENABLE_INFINITEPAY_PREVIEW": "no"
+    "ENABLE_INFINITEPAY_PREVIEW": "no",
+    "REQUIRE_TEST_ACCESS": "yes"
   }
 }
