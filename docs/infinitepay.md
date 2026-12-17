@@ -26,3 +26,6 @@ Referência: https://www.infinitepay.io/checkout-documentacao
 - Revisar histórico Git e credenciais antigas; se alguma chave privada foi publicada, revogar e rotacionar.
 
 Nenhum deploy, alteração no ambiente Cloudflare, merge, alteração de credenciais ou pagamento real faz parte desta preparação.
+
+## Worker isolado desta branch de implantação
+A branch test/infinitepay-cloudflare-pinkclub tem wrangler.jsonc apontando explicitamente para o novo Worker pinkclub. As duas flags de checkout continuam desativadas. A publicação desta branch no Worker pinkclub é apenas para validação inicial da interface e do backend; não mesclar essa configuração na branch original. Não adicionar credenciais de produção nem ligar pagamentos reais.
