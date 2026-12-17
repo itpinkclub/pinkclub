@@ -205,7 +205,8 @@ body .ipc-gallery>a{scroll-snap-align:start}
 }
 </style>
 <style>.ipc-mobile-hero-copy{display:none}</style>
-<style>@media(max-width:600px){body .ipc-exact-hero>a{aspect-ratio:auto!important;background:none!important}body .ipc-exact-hero picture,body .ipc-exact-hero picture img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;position:static!important}}</style></head>
+<style>@media(max-width:600px){body .ipc-exact-hero>a{aspect-ratio:auto!important;background:none!important}body .ipc-exact-hero picture,body .ipc-exact-hero picture img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;position:static!important}}</style>  <style>#checkout-pix-payment[hidden] { display: none !important; }</style>
+</head>
 <body id="inicio">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
@@ -352,7 +353,7 @@ body .ipc-gallery>a{scroll-snap-align:start}
         <button id="checkout-simulate-card" class="cart-checkout" type="button">Simular pagamento com cartão</button>
         <button id="checkout-pix-retry" class="checkout-address-link" type="button">Consultar pedido de teste</button>
       </section>
-      <p class="checkout-sandbox-note">Ambiente de simulação. Use apenas dados fictícios. Nenhum pagamento real, QR Code válido ou dado de cartão será solicitado.</p>
+      <p id="checkout-mode-note" class="checkout-sandbox-note">Ambiente de simulação. Use apenas dados fictícios. Nenhum pagamento real, QR Code válido ou dado de cartão será solicitado.</p>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
       <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Continuar para simulação</button>
     </form>
@@ -430,4 +431,5 @@ body .ipc-gallery>a{scroll-snap-align:start}
   </script>
 </body>
 </html>
+
 
