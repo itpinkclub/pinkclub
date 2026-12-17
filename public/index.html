@@ -341,22 +341,20 @@ body .ipc-gallery>a{scroll-snap-align:start}
       <label>Escolha a entrega<select id="checkout-rate" required disabled style="width:100%;padding:10px;border:1px solid #c69c8d;border-radius:8px"><option value="">Consulte o CEP primeiro</option></select></label>
       <p id="checkout-shipping-summary" role="status" aria-live="polite"></p>
       <fieldset class="checkout-payment-method">
-        <legend>Como deseja pagar?</legend>
-        <label><input type="radio" name="payment_method" value="pix" checked> Pix — QR Code ou Copia e Cola</label>
-        <label><input type="radio" name="payment_method" value="card"> Cartão — Asaas</label>
+        <legend>Pagamento</legend>
+        <p>Pix ou cartão de crédito — checkout InfinitePay.</p>
+        <p>Na versão final, o pagamento será realizado na página segura da InfinitePay.</p>
       </fieldset>
       <section id="checkout-pix-payment" class="checkout-pix-payment" aria-live="polite" hidden>
-        <h3>Seu Pix ♡</h3>
-        <p id="checkout-pix-status" role="status">Gerando o QR Code...</p>
-        <img id="checkout-pix-image" alt="QR Code Pix para pagamento" hidden>
-        <label for="checkout-pix-code">Pix Copia e Cola</label>
-        <textarea id="checkout-pix-code" rows="4" readonly hidden></textarea>
-        <button id="checkout-pix-copy" class="cart-checkout" type="button" hidden>Copiar código Pix</button>
-        <button id="checkout-pix-retry" class="checkout-address-link" type="button">Já paguei — consultar novamente</button>
+        <h3>Simulação de pagamento</h3>
+        <p id="checkout-pix-status" role="status"></p>
+        <button id="checkout-simulate-pix" class="cart-checkout" type="button">Simular pagamento Pix</button>
+        <button id="checkout-simulate-card" class="cart-checkout" type="button">Simular pagamento com cartão</button>
+        <button id="checkout-pix-retry" class="checkout-address-link" type="button">Consultar pedido de teste</button>
       </section>
-      <p class="checkout-sandbox-note">Ambiente de testes: Pix e cartão de crédito.  Use apenas dados fictícios de comprador e entrega; nenhuma cobrança real será feita.</p>
+      <p class="checkout-sandbox-note">Ambiente de simulação. Use apenas dados fictícios. Nenhum pagamento real, QR Code válido ou dado de cartão será solicitado.</p>
       <p id="checkout-message" class="checkout-message" role="status" aria-live="polite"></p>
-      <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Gerar Pix</button>
+      <button class="cart-checkout" id="checkout-submit" type="submit" disabled>Continuar para simulação</button>
     </form>
   </dialog>
 
@@ -432,3 +430,4 @@ body .ipc-gallery>a{scroll-snap-align:start}
   </script>
 </body>
 </html>
+
