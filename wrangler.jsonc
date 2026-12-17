@@ -14,6 +14,7 @@
   "vars": {
     "ENABLE_SANDBOX_CHECKOUT": "no",
     "ENABLE_INFINITEPAY_PREVIEW": "yes",
-    "REQUIRE_TEST_ACCESS": "yes"
+    "REQUIRE_TEST_ACCESS": "yes",
+    "ENABLE_TEST_FULFILLMENT": "yes"
   }
 }

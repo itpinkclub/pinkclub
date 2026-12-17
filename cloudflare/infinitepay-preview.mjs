@@ -1,5 +1,6 @@
 import { quote } from "./shipping.mjs";
 import { firebaseToken, testProject } from "./firebase.mjs";
+import { fulfillmentStore } from "./fulfillment-test.mjs";
 import { cents } from "./infinitepay.mjs";
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), b => b.toString(16).padStart(2,"0")).join("");
@@ -32,7 +33,7 @@ export async function previewCheckout(env, body, deps = {}) {
   // This route cannot generate real charges, even if real credentials are present.
   if (env.ENABLE_INFINITEPAY_PREVIEW !== "yes") fail("Simulação de pagamento desativada.", 503);
   if (!body || typeof body !== "object") fail("Solicitação inválida.");
-  const getStore = deps.store || previewStore;
+  const getStore = deps.store || (env.ENABLE_TEST_FULFILLMENT==="yes" ? fulfillmentStore : previewStore);
   if (body.action === "create") {
     const buyer = body.buyer || {}, address = body.address || {}, shipping = body.shipping || {};
     const name = text(buyer.name,100,2), email = text(buyer.email,150).toLowerCase(), phone = String(buyer.phone || "").replace(/\D/g,"");
@@ -47,9 +48,9 @@ export async function previewCheckout(env, body, deps = {}) {
     if (!Number.isSafeInteger(amountCents) || amountCents < 100) fail("Valor do pedido inválido.");
     // One stable order for identical cart, buyer and delivery; excludes payment method.
     // No personal data is stored in this simulation collection.
-    const id = await hash(JSON.stringify([name,email,phone,street,number,district,city,state,complement,q.cep, rate.id, cents(rate.price),cents(q.subtotal),body.items.map(i=>[String(i.id),Number(i.quantity)]).sort((a,b)=>a[0].localeCompare(b[0]))]));
+    const id = await hash(JSON.stringify([...(env.ENABLE_TEST_FULFILLMENT==="yes"?["fulfillment-v1"]:[]),name,email,phone,street,number,district,city,state,complement,q.cep, rate.id, cents(rate.price),cents(q.subtotal),body.items.map(i=>[String(i.id),Number(i.quantity)]).sort((a,b)=>a[0].localeCompare(b[0]))]));
     const store = await getStore(env);
-    await store.create(id, amountCents);
+    await store.create(id, amountCents,{items:body.items.map(i=>({id:String(i.id),quantity:Number(i.quantity)})),shippingCents:cents(rate.price),shippingDays:rate.days});
     const order = await store.get(id);
     if (!order || order.amountCents !== amountCents) fail("Pedido temporariamente indisponível.",409);
     return { environment:"simulation", order_id:id, status:order.status, amount_cents:amountCents };
@@ -58,10 +59,11 @@ export async function previewCheckout(env, body, deps = {}) {
   const store = await getStore(env);
   let order = await store.get(body.order_id);
   if (!order) fail("Pedido de teste não encontrado.",404);
+  if(store.expire && order.status==="simulated_pending" && order.expiresAt<=Date.now()){await store.expire(order);order=await store.get(body.order_id);}
   if (body.action === "simulate_paid" && order.status === "simulated_pending") {
     await store.complete(order);
     order = await store.get(body.order_id);
-    if (order?.status !== "simulated_paid") fail("Tente consultar o pedido novamente.",409);
+    if (!["simulated_paid","simulated_expired"].includes(order?.status)) fail("Tente consultar o pedido novamente.",409);
   }
   return { environment:"simulation", order_id:order.id, status:order.status, amount_cents:order.amountCents };
 }
