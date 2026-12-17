@@ -1,6 +1,7 @@
 import {checkout} from "./checkout.mjs";
 import {previewCheckout} from "./infinitepay-preview.mjs";
 import {quote} from "./shipping.mjs";
+import {fulfillmentStore} from "./fulfillment-test.mjs";
 import {checkFirebase} from "./firebase.mjs";
 async function testAccess(request, env) {
   // This isolated Worker fails closed until a private secret is configured.
@@ -21,6 +22,25 @@ export default {
  async fetch(request, env) {
   if(env.REQUIRE_TEST_ACCESS==="yes"){const blocked=await testAccess(request,env);if(blocked)return blocked;}
   const url = new URL(request.url);
+  if(env.ENABLE_TEST_FULFILLMENT==="yes" && ["/admin","/admin.html"].includes(url.pathname)) return Response.redirect(url.origin+"/admin-test.html",302);
+  if(url.pathname==="/admin-test.html" && (env.REQUIRE_TEST_ACCESS!=="yes"||env.ENABLE_TEST_FULFILLMENT!=="yes"))return new Response("Painel isolado desativado.",503);
+  if(["/api/test/fulfillment","/api/test/availability"].includes(url.pathname)){
+   const headers={"Cache-Control":"private, no-store"};
+   if(env.REQUIRE_TEST_ACCESS!=="yes"||env.ENABLE_TEST_FULFILLMENT!=="yes")return Response.json({error:"Painel de testes desativado."},{status:503,headers});
+   try{
+    if(!["GET","POST"].includes(request.method))return Response.json({error:"Método inválido."},{status:405,headers});
+    if(request.method==="POST"&&request.headers.get("Origin")!==url.origin)return Response.json({error:"Origem inválida."},{status:403,headers});
+    const store=await fulfillmentStore(env);
+    if(url.pathname==="/api/test/availability"){if(request.method!=="GET")return Response.json({error:"Método inválido."},{status:405,headers});return Response.json({products:await store.products()},{headers});}
+    if(request.method==="GET")return Response.json({products:await store.products(),orders:await store.orders()},{headers});
+    const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação grande demais."},{status:413,headers});
+    const body=JSON.parse(raw);
+    if(body.action==="configure")await store.configure(body);
+    else if(body.action==="advance")await store.advance(body.id,body.next);
+    else return Response.json({error:"Ação inválida."},{status:400,headers});
+    return Response.json({ok:true},{headers});
+   }catch(e){return Response.json({error:e.status?e.message:"Falha no painel de testes."},{status:e.status||500,headers});}
+  }
   if (url.pathname === "/api/health/connections" && request.method === "GET") {
    const [firebase,asaas]=await Promise.all([
     checkFirebase(env).then(()=>({ok:true})).catch(e=>({ok:false,stage:/^(configuration(?:_[a-z_]+)?|oauth_\d{3}|firestore_\d{3})$/.test(e.message)?e.message:e instanceof SyntaxError?"invalid_json":"credential_processing"})),
@@ -30,7 +50,7 @@ export default {
   }
   if (url.pathname === "/api/health" && request.method === "GET") {
    // Public health only reports configuration presence; no credential or database access.
-   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON&&!!env.TEST_FIREBASE_PROJECT_ID,asaasConfigured:!!env.ASAAS_API_KEY,shippingConfigured:!!env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN},{headers:{"Cache-Control":"no-store"}});
+   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON&&!!env.TEST_FIREBASE_PROJECT_ID,asaasConfigured:!!env.ASAAS_API_KEY,shippingConfigured:!!env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN,fulfillmentTest:env.ENABLE_TEST_FULFILLMENT==="yes"},{headers:{"Cache-Control":"no-store"}});
   }
   if (url.pathname === "/api/health") return Response.json({ok:true,environment:"test",payments:"disabled"},{headers:{"Cache-Control":"no-store"}});
   if(url.pathname==="/api/checkout/shipping-quote"){

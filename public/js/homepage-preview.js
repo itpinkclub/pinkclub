@@ -222,7 +222,7 @@ function renderDetail(error=false){
   const title=el("h1","",p.nome);
   const aroma=p.atributos?.aroma||aromas[p.nome];
   const price=el("p","ipc-detail-price",p.preco>0?formatarDinheiro(p.preco):"Preço a confirmar");
-  const availability=el("p","ipc-detail-stock",p.preco>0&&p.estoque>0?"Disponível":p.demonstracao||!p.preco?"Em breve":"Esgotado");
+  const availability=el("p","ipc-detail-stock",p.preco>0&&p.estoque>0?(p.fulfillmentMode==="made_to_order"?"Sob encomenda — "+p.leadDays+" dias úteis de confecção":"Disponível"):p.demonstracao||!p.preco?"Em breve":"Esgotado");
   const desc=el("p","ipc-detail-description",p.descricao||"A descrição completa será disponibilizada em breve.");
   info.append(eyebrow,title);
   if(aroma)info.append(el("p","ipc-detail-aroma","Fragrância: "+aroma));
@@ -501,7 +501,7 @@ rateSelect.addEventListener("change",()=>{
   const rate=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
   mockOrderId=""; pixPaymentPanel.hidden=true;
   checkoutSubmit.disabled=!rate || checkoutBusy;
-  shippingSummary.textContent=rate?"Subtotal: "+formatarDinheiro(shippingQuote.subtotal)+" | Frete: "+formatarDinheiro(rate.price)+" | Total: "+formatarDinheiro(shippingQuote.subtotal+rate.price)+(shippingQuote.provisional?" — medidas provisórias de teste.":""):"Selecione uma entrega.";
+  shippingSummary.textContent=rate?"Subtotal: "+formatarDinheiro(shippingQuote.subtotal)+" | Frete: "+formatarDinheiro(rate.price)+" | Total: "+formatarDinheiro(shippingQuote.subtotal+rate.price)+(shippingQuote.leadDays?" | Confecção: até "+shippingQuote.leadDays+" dias úteis além do frete.":"")+(shippingQuote.provisional?" — medidas provisórias de teste.":""):"Selecione uma entrega.";
 });
 async function consultarFrete(){
   quoteController?.abort();resetShipping();
@@ -556,12 +556,12 @@ async function previewPayment(payload) {
   return result;
 }
 function displayPreview(data) {
-  const paid = data.status === "simulated_paid";
+  const paid = data.status === "simulated_paid", expired=data.status==="simulated_expired";
   pixPaymentPanel.hidden=false;
-  pixPaymentStatus.textContent=paid
+  pixPaymentStatus.textContent=expired?"Reserva de teste expirada; estoque liberado.":paid
     ? "Pagamento simulado concluído. Nenhum valor foi cobrado. ♡"
     : "Pedido de teste: "+formatarDinheiro(data.amount_cents/100)+". Escolha Pix ou cartão para simular.";
-  simulatePix.disabled=paid; simulateCard.disabled=paid;
+  simulatePix.disabled=paid||expired; simulateCard.disabled=paid||expired;
 }
 checkoutForm.addEventListener("submit", async evento => {
   evento.preventDefault();
@@ -753,7 +753,7 @@ if (bannerCarousel) {
   
 }
 
-onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
+onSnapshot(collection(db, "itpinkclub_catalogo"), async (snapshot) => {
   produtos = snapshot.docs.map((documento) => {
     const dados = documento.data();
     return {
@@ -772,6 +772,15 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
       ativo: dados.ativo !== false
     };
   });
+  try {
+    const health=await fetch("/api/health",{cache:"no-store"}).then(r=>r.json());
+    if(health.fulfillmentTest){
+      const response=await fetch("/api/test/availability",{cache:"no-store"});
+      if(!response.ok)throw Error("Painel de testes indisponível");
+      const data=await response.json(), policies=new Map(data.products.map(p=>[p.id,p]));
+      produtos=produtos.map(p=>{const policy=policies.get(p.id);return {...p,estoque:policy?policy.mode==="made_to_order"?20:Math.max(0,policy.stock-policy.reserved):0,leadDays:policy?.leadDays||0,fulfillmentMode:policy?.mode};});
+    }
+  } catch { produtos=produtos.map(p=>({...p,estoque:0})); }
   ajustarCarrinhoAoEstoque();
   renderizarProdutos();
   renderizarCarrinho();
