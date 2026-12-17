@@ -12,6 +12,8 @@
   },
   "workers_dev": true,
   "vars": {
-    "ENABLE_SANDBOX_CHECKOUT": "yes"
+    "ENABLE_SANDBOX_CHECKOUT": "no",
+    "ENABLE_INFINITEPAY_PREVIEW": "no"
   }
 }
+

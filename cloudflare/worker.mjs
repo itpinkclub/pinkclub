@@ -1,4 +1,5 @@
 import {checkout} from "./checkout.mjs";
+import {previewCheckout} from "./infinitepay-preview.mjs";
 import {quote} from "./shipping.mjs";
 import {checkFirebase} from "./firebase.mjs";
 export default {
@@ -22,10 +23,21 @@ export default {
    try{const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});const body=JSON.parse(raw);return Response.json(await quote(env,body.items,body.cep),{headers});}
    catch(e){return Response.json({error:e.status?e.message:"Não foi possível consultar o frete."},{status:e.status||400,headers});}
   }
+  if(url.pathname==="/api/checkout/infinitepay"){
+   const headers={"Cache-Control":"no-store"};
+   if(request.method!=="POST")return Response.json({error:"Método não permitido."},{status:405,headers});
+   if(env.ENABLE_INFINITEPAY_PREVIEW!=="yes")return Response.json({error:"Simulação desativada."},{status:503,headers});
+   if(request.headers.get("Origin")!==url.origin)return Response.json({error:"Origem inválida."},{status:403,headers});
+   try { const raw=await request.text(); if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});
+    return Response.json(await previewCheckout(env,JSON.parse(raw)),{headers});
+   } catch(e) { return Response.json({error:e.status?e.message:"Não foi possível processar o teste."},{status:e.status||(e instanceof SyntaxError?400:500),headers}); }
+  }
+  // No real confirmation or webhook is wired until an approved production integration.
+  if(url.pathname==="/api/checkout/infinitepay/webhook")return Response.json({error:"Pagamentos reais desativados."},{status:503,headers:{"Cache-Control":"no-store"}});
   if(url.pathname==="/api/checkout/create-preference"){
    const headers={"Cache-Control":"no-store"};
    if(request.method!=="POST")return Response.json({error:"Método não permitido."},{status:405,headers});
-   if(env.ENABLE_SANDBOX_CHECKOUT!=="yes")return Response.json({error:"Checkout de teste aguardando habilitação."},{status:503,headers});
+   if(env.ENABLE_INFINITEPAY_PREVIEW==="yes" || env.ENABLE_SANDBOX_CHECKOUT!=="yes")return Response.json({error:"Checkout de teste aguardando habilitação."},{status:503,headers});
    try{const raw=await request.text();if(raw.length>16000)return Response.json({error:"Solicitação muito grande."},{status:413,headers});return Response.json(await checkout(env,JSON.parse(raw)),{headers});}
    catch(e){return Response.json({error:e.status?e.message:"Falha no checkout de teste."},{status:e.status||500,headers});}
   }
@@ -35,3 +47,4 @@ export default {
  }
 };
 // Trigger initial Cloudflare test deployment after enabling builds.
+

@@ -20,13 +20,10 @@ const checkoutMessage = document.querySelector("#checkout-message");
 const checkoutSubmit = document.querySelector("#checkout-submit");
 const pixPaymentPanel = document.querySelector("#checkout-pix-payment");
 const pixPaymentStatus = document.querySelector("#checkout-pix-status");
-const pixPaymentImage = document.querySelector("#checkout-pix-image");
-const pixPaymentCode = document.querySelector("#checkout-pix-code");
-const pixPaymentCopy = document.querySelector("#checkout-pix-copy");
 const pixPaymentRetry = document.querySelector("#checkout-pix-retry");
-let pixOrderId = "";
-let pixPollTimer = null;
-let pixQrAttempts = 0;
+const simulatePix = document.querySelector("#checkout-simulate-pix");
+const simulateCard = document.querySelector("#checkout-simulate-card");
+let mockOrderId = "", checkoutBusy = false;
 const formatarDinheiro = (valor) => Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const CATEGORIAS = Object.freeze({
@@ -442,6 +439,7 @@ const checkoutItems=()=>carrinho.map(item=>({id:item.id,quantity:item.quantidade
 function resetShipping(){
   quoteVersion++; shippingQuote=null; rateSelect.replaceChildren(new Option("Consulte o CEP primeiro",""));
   rateSelect.disabled=true; checkoutSubmit.disabled=true; shippingSummary.textContent="";
+  mockOrderId=""; pixPaymentPanel.hidden=true;
 }
 const addressLookup=document.querySelector("#checkout-address-lookup");
 const addressStatus=document.querySelector("#checkout-address-status");
@@ -501,7 +499,8 @@ async function buscarEndereco(){
 addressLookup.addEventListener("click",()=>{clearTimeout(autoCepTimer);buscarEndereco();if(!shippingQuote&&!quoteController)consultarFrete();});
 rateSelect.addEventListener("change",()=>{
   const rate=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
-  checkoutSubmit.disabled=!rate;
+  mockOrderId=""; pixPaymentPanel.hidden=true;
+  checkoutSubmit.disabled=!rate || checkoutBusy;
   shippingSummary.textContent=rate?"Subtotal: "+formatarDinheiro(shippingQuote.subtotal)+" | Frete: "+formatarDinheiro(rate.price)+" | Total: "+formatarDinheiro(shippingQuote.subtotal+rate.price)+(shippingQuote.provisional?" — medidas provisórias de teste.":""):"Selecione uma entrega.";
 });
 async function consultarFrete(){
@@ -546,180 +545,67 @@ function pixPayload(formData, selected) {
     shipping: { cep: shippingQuote.cep, id: selected.id, price: selected.price, subtotal: shippingQuote.subtotal }
   };
 }
-function displayPixDetails(data) {
-  if (data.qr_code_base64) {
-    pixPaymentImage.src = "data:image/jpeg;base64," + data.qr_code_base64;
-    pixPaymentImage.hidden = false;
-  }
-  if (data.qr_code) {
-    pixPaymentCode.value = data.qr_code;
-    pixPaymentCode.hidden = false;
-    pixPaymentCopy.hidden = false;
-  }
-  if (data.ticket_url) {
-    pixPaymentRetry.dataset.ticketUrl = data.ticket_url;
-  }
-}
-async function consultPixStatus() {
-  if (!pixOrderId) return;
-  try {
-    const response = await fetch("/api/checkout/create-preference", {
-      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ action: "payment_status", order_id: pixOrderId })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível consultar o Pix no Asaas.");
-    displayPixDetails(data);
-    if (data.status === "approved") {
-      pixPaymentStatus.textContent = "Pix confirmado! Seu pedido de teste foi aprovado. ♡";
-      checkoutMessage.textContent = "Pagamento confirmado com sucesso.";
-      checkoutSubmit.textContent = "Pagamento aprovado";
-      pixPaymentRetry.disabled = true;
-      sessionStorage.removeItem("itpinkclub-pix-order");
-      return;
-    }
-    if (["failed","canceled","refunded","charged_back"].includes(data.status)) {
-      pixPaymentStatus.textContent = data.message || "Este Pix não está mais disponível.";
-      checkoutSubmit.disabled = false;
-      checkoutSubmit.textContent = "Tentar outro pagamento";
-      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
-      return;
-    }
-    if (data.qr_code || data.qr_code_base64) {
-      pixQrAttempts = 0;
-      pixPaymentStatus.textContent = "QR Code pronto. Escaneie ou copie o código Pix. Aguardando confirmação.";
-      pixPollTimer = window.setTimeout(consultPixStatus, 7000);
-      return;
-    }
-    pixQrAttempts += 1;
-    if (pixQrAttempts >= 3) {
-      pixPaymentStatus.textContent = "O Asaas ainda não disponibilizou o QR Code Pix. Nenhuma cobrança foi confirmada. Você pode tentar novamente em instantes.";
-      checkoutSubmit.disabled = false;
-      checkoutSubmit.textContent = "Tentar Pix novamente";
-      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
-      return;
-    }
-    pixPaymentStatus.textContent = "O Asaas ainda não retornou o QR Code. Fazendo mais uma consulta...";
-    pixPollTimer = window.setTimeout(consultPixStatus, 5000);
-  } catch (error) {
-    pixPaymentStatus.textContent = error.message || "Não foi possível consultar o Pix. Tente novamente.";
-    pixPollTimer = window.setTimeout(consultPixStatus, 12000);
-  }
-}
-async function createPixPayment(payload) {
-  pixPaymentPanel.hidden = false;
-  pixPaymentStatus.textContent = "Gerando seu Pix de teste...";
-  pixPaymentImage.hidden = true;
-  pixPaymentCode.hidden = true;
-  pixPaymentCopy.hidden = true;
-  pixPaymentRetry.disabled = false;
-  const response = await fetch("/api/checkout/create-preference", {
-    method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({ ...payload, action: "pix_create" })
+async function previewPayment(payload) {
+  const response = await fetch("/api/checkout/infinitepay", {
+    method:"POST", headers:{"Content-Type":"application/json", "Accept":"application/json"},
+    body:JSON.stringify(payload)
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.order_id) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível gerar o Pix no Asaas.");
-  pixOrderId = data.order_id;
-  pixQrAttempts = 0;
-  checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = true; });
-  sessionStorage.setItem("itpinkclub-pix-order", pixOrderId);
-  displayPixDetails(data);
-  pixPaymentStatus.textContent = data.qr_code ? "Escaneie o QR Code ou copie o código Pix. Aguardando confirmação." : "Pix criado. Buscando o QR Code...";
-  checkoutSubmit.textContent = "Aguardando pagamento Pix...";
-  await consultPixStatus();
+  const result=await response.json().catch(()=>({}));
+  if (!response.ok || result.environment!=="simulation" || !result.order_id)
+    throw new Error(result.error || "Simulação indisponível.");
+  return result;
+}
+function displayPreview(data) {
+  const paid = data.status === "simulated_paid";
+  pixPaymentPanel.hidden=false;
+  pixPaymentStatus.textContent=paid
+    ? "Pagamento simulado concluído. Nenhum valor foi cobrado. ♡"
+    : "Pedido de teste: "+formatarDinheiro(data.amount_cents/100)+". Escolha Pix ou cartão para simular.";
+  simulatePix.disabled=paid; simulateCard.disabled=paid;
 }
 checkoutForm.addEventListener("submit", async evento => {
   evento.preventDefault();
-  if (!carrinho.length) { checkoutMessage.textContent = "Seu carrinho está vazio."; return; }
-  const selected = shippingQuote?.rates.find(r => r.id === rateSelect.value);
-  if (!selected || shippingQuote.cep !== cepInput.value.replace(/\D/g, "") || shippingQuote.itemsKey !== JSON.stringify(checkoutItems())) {
-    resetShipping(); checkoutMessage.textContent = "Calcule novamente o frete."; return;
+  if (checkoutBusy || !carrinho.length) return;
+  const selected=shippingQuote?.rates.find(r=>r.id===rateSelect.value);
+  if (!selected || shippingQuote.cep!==postalDigits() || shippingQuote.itemsKey!==JSON.stringify(checkoutItems())) {
+    resetShipping(); checkoutMessage.textContent="Calcule novamente o frete."; return;
   }
-  checkoutSubmit.disabled = true;
-  checkoutSubmit.textContent = "Preparando pagamento...";
-  checkoutMessage.textContent = "Conferindo preços e estoque da loja...";
+  const version=quoteVersion;
+  const payload=pixPayload(new FormData(checkoutForm), selected);
+  checkoutBusy=true; checkoutSubmit.disabled=true; checkoutSubmit.textContent="Preparando simulação...";
+  checkoutMessage.textContent="Conferindo preços, frete e estoque...";
   try {
-    const formData = new FormData(checkoutForm);
-    const payload = pixPayload(formData, selected);
-    const method = checkoutForm.querySelector('input[name="payment_method"]:checked')?.value || "card";
-    if (method === "pix") {
-      if (pixPollTimer) window.clearTimeout(pixPollTimer);
-      await createPixPayment(payload);
-      checkoutMessage.textContent = "";
-      return;
-    }
-    const response = await fetch("/api/checkout/create-preference", {
-      method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ ...payload, action: "card_create" })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.checkout_url) throw new Error((typeof data.error === "string" ? data.error : data.error?.description) || "Não foi possível iniciar o pagamento pelo Asaas.");
-    window.location.assign(data.checkout_url);
-  } catch (erro) {
-    const message = erro.message || "Não foi possível iniciar o pagamento.";
-    checkoutMessage.textContent = message;
-    if (checkoutForm.querySelector('input[name="payment_method"]:checked')?.value === "pix") {
-      pixPaymentPanel.hidden = false;
-      pixPaymentStatus.textContent = message;
-      pixPaymentImage.hidden = true;
-      pixPaymentCode.hidden = true;
-      pixPaymentCopy.hidden = true;
-      checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => { input.disabled = false; });
-    }
-    checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
-    checkoutSubmit.textContent = "Tentar novamente";
+    const result=await previewPayment({...payload,action:"create"});
+    if (version!==quoteVersion || !checkoutDialog.open) return;
+    mockOrderId=result.order_id;
+    displayPreview(result);
+    checkoutMessage.textContent="";
+  } catch (e) { checkoutMessage.textContent=e.message || "Não foi possível iniciar o teste."; }
+  finally {
+    checkoutBusy=false; checkoutSubmit.textContent="Continuar para simulação";
+    checkoutSubmit.disabled=!shippingQuote?.rates.some(r=>r.id===rateSelect.value);
   }
 });
-checkoutForm.querySelectorAll('input[name="payment_method"]').forEach(input => {
-  input.addEventListener("change", () => {
-    checkoutSubmit.textContent = input.value === "pix" ? "Gerar Pix" : "Ir para o pagamento com cartão";
-    checkoutSubmit.disabled = !shippingQuote?.rates.some(r => r.id === rateSelect.value);
-    if (input.value === "card") pixPaymentPanel.hidden = true;
-  });
+checkoutForm.addEventListener("input",event=>{
+  if (event.target.name && event.target.name!=="cep") { mockOrderId=""; pixPaymentPanel.hidden=true; }
 });
-pixPaymentCopy.addEventListener("click", async () => {
+async function updatePreview(action) {
+  const id=mockOrderId;
+  if (!id || checkoutBusy) return;
+  checkoutBusy=true; checkoutSubmit.disabled=true; simulatePix.disabled=true; simulateCard.disabled=true; pixPaymentRetry.disabled=true;
   try {
-    await navigator.clipboard.writeText(pixPaymentCode.value);
-    pixPaymentCopy.textContent = "Código copiado!";
-  } catch {
-    pixPaymentCode.focus(); pixPaymentCode.select();
-    pixPaymentStatus.textContent = "Selecione e copie o código Pix manualmente.";
+    const result=await previewPayment({action,order_id:id});
+    if (id===mockOrderId) displayPreview(result);
+  } catch(e) {
+    if (id===mockOrderId) { pixPaymentStatus.textContent=e.message; simulatePix.disabled=false; simulateCard.disabled=false; }
+  } finally {
+    checkoutBusy=false; pixPaymentRetry.disabled=false;
+    checkoutSubmit.disabled=!shippingQuote?.rates.some(r=>r.id===rateSelect.value);
   }
-});
-pixPaymentRetry.addEventListener("click", () => {
-  if (pixPollTimer) window.clearTimeout(pixPollTimer);
-  pixQrAttempts = 0;
-  consultPixStatus();
-});
-
-async function confirmarRetornoCheckout() {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("checkout") !== "return") return;
-  const orderId = params.get("order_id");
-  const aviso = document.createElement("div");
-  aviso.className = "checkout-return";
-  aviso.setAttribute("role", "status");
-  aviso.textContent = "Estamos verificando o pagamento pelo Asaas...";
-  document.querySelector("main").prepend(aviso);
-  if (!orderId) { aviso.textContent = "Não foi possível identificar o pedido para consultar o pagamento."; return; }
-  try {
-    const response = await fetch("/api/checkout/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId }) });
-    const data = await response.json().catch(() => ({}));
-    if (response.ok && data.status === "approved") {
-      aviso.textContent = "Pagamento de teste aprovado! Seu pedido foi confirmado. Obrigada por comprar na It Pink Club ♡";
-      window.history.replaceState({}, "", window.location.pathname + window.location.hash);
-      return;
-    } else { aviso.textContent = data.error || data.message || "Pagamento ainda não aprovado. Você pode atualizar esta página em instantes."; }
-  } catch { aviso.textContent = "Não foi possível consultar o pagamento agora. Atualize a página em instantes."; }
-  aviso.append(document.createElement("br"), document.createTextNode("Pedido de teste: " + orderId));
-  const retry = document.createElement("button");
-  retry.type = "button"; retry.className = "cart-checkout"; retry.textContent = "Consultar pagamento novamente";
-  retry.addEventListener("click", () => window.location.reload());
-  aviso.append(document.createElement("br"), retry);
 }
-
-// Process the Asaas payment return as soon as the storefront module loads.
-confirmarRetornoCheckout();
+simulatePix.addEventListener("click",()=>updatePreview("simulate_paid"));
+simulateCard.addEventListener("click",()=>updatePreview("simulate_paid"));
+pixPaymentRetry.addEventListener("click",()=>updatePreview("status"));
 
 carrinhoDialog.addEventListener("click", evento => {
   if (evento.target === carrinhoDialog) carrinhoDialog.close();
@@ -902,3 +788,4 @@ onSnapshot(collection(db, "itpinkclub_catalogo"), (snapshot) => {
   mensagem.textContent = "Confira sua conexão ou tente novamente em instantes.";
   container.append(mensagem);
 });
+
