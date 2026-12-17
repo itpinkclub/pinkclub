@@ -30,7 +30,7 @@ export default {
   }
   if (url.pathname === "/api/health" && request.method === "GET") {
    // Public health only reports configuration presence; no credential or database access.
-   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.FIREBASE_SERVICE_ACCOUNT_JSON,asaasConfigured:!!env.ASAAS_API_KEY,shippingConfigured:!!env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN},{headers:{"Cache-Control":"no-store"}});
+   return Response.json({ok:true,environment:"test",payments:"disabled",firebaseConfigured:!!env.TEST_FIREBASE_SERVICE_ACCOUNT_JSON&&!!env.TEST_FIREBASE_PROJECT_ID,asaasConfigured:!!env.ASAAS_API_KEY,shippingConfigured:!!env.MELHOR_ENVIO_SANDBOX_ACCESS_TOKEN},{headers:{"Cache-Control":"no-store"}});
   }
   if (url.pathname === "/api/health") return Response.json({ok:true,environment:"test",payments:"disabled"},{headers:{"Cache-Control":"no-store"}});
   if(url.pathname==="/api/checkout/shipping-quote"){

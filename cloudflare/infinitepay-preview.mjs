@@ -1,12 +1,12 @@
 import { quote } from "./shipping.mjs";
-import { firebaseToken } from "./firebase.mjs";
+import { firebaseToken, testProject } from "./firebase.mjs";
 import { cents } from "./infinitepay.mjs";
-const collection = "https://firestore.googleapis.com/v1/projects/itpinkclub-a786e/databases/(default)/documents/itpinkclub_infinitepay_orders_test";
 const fail = (message, status = 400) => { throw Object.assign(new Error(message), { status }); };
 const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), b => b.toString(16).padStart(2,"0")).join("");
 const validId = id => typeof id === "string" && /^[a-f0-9]{64}$/.test(id);
 const text = (v, max, min = 1) => { if (typeof v !== "string" || v.trim().length < min || v.trim().length > max) fail("Confira os dados fictícios do comprador e entrega."); return v.trim(); };
 export async function previewStore(env, request = fetch, getToken = firebaseToken) {
+  const collection = "https://firestore.googleapis.com/v1/projects/" + testProject(env) + "/databases/(default)/documents/itpinkclub_infinitepay_orders_test";
   const token = await getToken(env);
   const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
   async function get(id) {
