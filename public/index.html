@@ -206,6 +206,39 @@ body .ipc-gallery>a{scroll-snap-align:start}
 </style>
 <style>.ipc-mobile-hero-copy{display:none}</style>
 <style>@media(max-width:600px){body .ipc-exact-hero>a{aspect-ratio:auto!important;background:none!important}body .ipc-exact-hero picture,body .ipc-exact-hero picture img{display:block!important;width:100%!important;height:auto!important;object-fit:contain!important;position:static!important}}</style>  <style>#checkout-pix-payment[hidden] { display: none !important; }</style>
+<style id="ipc-pure-preview-styles">
+/* Opt-in visual experiment: no checkout, catalog or global style changes. */
+html.ipc-pure-preview body .ipc-exact-hero.reference-hero{display:none!important}
+body .ipc-pure-hero{display:none}
+html.ipc-pure-preview:not(.ipc-detail-mode) body:not(.ipc-detail-mode) .ipc-pure-hero{display:grid}
+.ipc-pure-hero{--gold:#e8c58e;--cream:#fff7eb;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;min-height:480px;grid-template-columns:1fr 1fr;align-items:center;padding:clamp(28px,5.5vw,85px) max(5%,calc((100% - 1400px)/2));gap:0;background:radial-gradient(ellipse at 76% 43%,#854a59 0%,#552736 34%,#30121e 72%,#240e17 100%);color:var(--cream)}
+.ipc-pure-hero *{box-sizing:border-box}
+.ipc-pure-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 38%,#e4b6800b 47%,transparent 63%);opacity:.7}
+.ipc-pure-copy{position:relative;z-index:2;max-width:560px;padding:10px 0}
+.ipc-pure-lotus{display:block;width:72px;height:50px;background:var(--gold);mask:url("images/lotus.png") center/100% auto no-repeat;-webkit-mask:url("images/lotus.png") center/100% auto no-repeat;margin:0 0 23px}
+.ipc-pure-collection{font:500 12px/1.3 Poppins,Arial,sans-serif;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin:0 0 19px}
+.ipc-pure-hero h1{font:500 clamp(52px,5.5vw,92px)/.94 "Cormorant Garamond",Georgia,serif;letter-spacing:-.045em;color:var(--cream);margin:0 0 24px}
+.ipc-pure-hero h1 em{font-weight:500;color:#efc8b6}
+.ipc-pure-copy p.ipc-pure-description{font:400 clamp(15px,1.2vw,19px)/1.65 Poppins,Arial,sans-serif;color:#f1dacf;max-width:380px;margin:0 0 29px}
+.ipc-pure-cta{display:inline-flex;align-items:center;gap:22px;text-decoration:none!important;background:var(--cream);color:#49202d!important;padding:14px 23px;border:1px solid var(--cream);border-radius:2px;font:500 13px/1.3 Poppins,Arial,sans-serif;transition:background .25s,color .25s}
+.ipc-pure-cta:hover{background:var(--gold);color:#30121e!important}
+.ipc-pure-cta:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.ipc-pure-stage{position:relative;display:grid;place-items:center;perspective:1100px;min-height:410px;aspect-ratio:1.2;pointer-events:none}
+.ipc-pure-halo{position:absolute;width:76%;aspect-ratio:1;border-radius:50%;border:1px solid #e8c58e33;box-shadow:0 0 90px #e3b08a10,inset 0 0 45px #e3b08a0c;transform:rotate(-14deg) scaleY(.94)}
+.ipc-pure-halo::after{content:"";position:absolute;inset:9%;border-radius:50%;border:1px solid #e8c58e16}
+.ipc-pure-shadow{position:absolute;bottom:8%;width:45%;height:9%;border-radius:50%;background:radial-gradient(ellipse,#15060dbb 0%,#20101655 40%,transparent 73%);filter:blur(8px);animation:ipcPureShadow 4s ease-in-out 1}
+.ipc-pure-depth{position:relative;width:min(100%,620px);aspect-ratio:1;transform-style:preserve-3d;transform:rotateX(var(--pure-x,0deg)) rotateY(var(--pure-y,0deg));transition:transform .35s ease-out;will-change:transform}
+.ipc-pure-floating{position:absolute;inset:0;transform:translate3d(0,-3%,40px) rotate(-9deg);animation:ipcPureFloat 4s ease-in-out 1;filter:drop-shadow(22px 36px 24px #16050c80)}
+.ipc-pure-floating img{display:block;width:100%;height:100%;object-fit:contain;clip-path:polygon(28.1% 23%,29.7% 21.4%,34% 20.3%,40% 19.6%,50% 19.5%,60% 19.8%,68% 20.9%,72% 22.5%,72.6% 24%,72.4% 29%,71.7% 31%,71.4% 51%,71.1% 64%,70% 70%,67.4% 73%,63% 75%,56% 76.1%,48% 76.3%,40% 75.8%,34% 74.1%,30.5% 71.3%,29.1% 67%,28.8% 51%,28.2% 32%,27.9% 28%)}
+.ipc-pure-stage::after{content:"";position:absolute;right:13%;top:15%;width:6px;height:6px;border-radius:50%;background:#ffdfab;box-shadow:0 0 18px 4px #e8c58e88, -330px 260px 0 -1px #e8c58e88;opacity:.8}
+@keyframes ipcPureFloat{0%,100%{transform:translate3d(0,-3%,40px) rotate(-9deg)}50%{transform:translate3d(0,-6%,40px) rotate(-5deg)}}
+@keyframes ipcPureShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.84);opacity:.65}}
+@media(max-width:760px){.ipc-pure-hero{grid-template-columns:1fr;min-height:0;gap:5px;padding:36px 7% 6px;text-align:center}.ipc-pure-lotus{width:58px;height:43px;margin:0 auto 17px}.ipc-pure-copy{padding:0;max-width:none}.ipc-pure-collection{font-size:10px;margin-bottom:13px}.ipc-pure-hero h1{font-size:clamp(46px,10vw,66px);margin-bottom:15px}.ipc-pure-copy p.ipc-pure-description{font-size:14px;max-width:320px;margin:0 auto 20px}.ipc-pure-cta{font-size:12px;padding:12px 19px}.ipc-pure-stage{min-height:0;aspect-ratio:1.2;width:min(100%,420px);margin:-10px auto 0}.ipc-pure-depth{width:100%}.ipc-pure-halo{width:77%}.ipc-pure-stage::after{box-shadow:0 0 18px 3px #e8c58e88}}
+@media(prefers-reduced-motion:reduce){.ipc-pure-hero *{animation:none!important;transition:none!important}.ipc-pure-depth{transform:none!important}}
+</style>
+<script>
+(function(){const q=new URLSearchParams(location.search);if(q.get("banner")==="pure3d"&&!["produto","previa","categoria"].some(k=>q.has(k)))document.documentElement.classList.add("ipc-pure-preview");})();
+</script>
 </head>
 <body id="inicio">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -244,6 +277,23 @@ body .ipc-gallery>a{scroll-snap-align:start}
   <main id="conteudo">
     <section id="ipc-product-page" class="ipc-product-page" hidden aria-busy="true"><p role="status">Carregando produto…</p></section>
     <section class="reference-hero ipc-exact-hero" aria-label="Aromas que encantam"><a href="#categorias"><picture><source media="(max-width:600px)" srcset="/images/45D5B5B9-C186-46B1-8273-8CC299509EA9.png"><img src="/images/hero-encantos.webp" alt="Aromas que Encantam — descubra a coleção"></picture></a></section>
+
+    <section class="ipc-pure-hero" aria-labelledby="ipc-pure-title">
+      <div class="ipc-pure-copy">
+        <span class="ipc-pure-lotus" aria-hidden="true"></span>
+        <p class="ipc-pure-collection">Coleção Pure</p>
+        <h1 id="ipc-pure-title">O essencial,<br><em>em sua essência.</em></h1>
+        <p class="ipc-pure-description">Aromas que transformam pequenos momentos em rituais.</p>
+        <a class="ipc-pure-cta" href="?categoria=velas">Conheça nossas velas <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="ipc-pure-stage" aria-hidden="true">
+        <div class="ipc-pure-halo"></div><div class="ipc-pure-shadow"></div>
+        <div class="ipc-pure-depth"><div class="ipc-pure-floating"><img src="images/honey%20dream%20site.webp" width="1024" height="1024" loading="lazy" decoding="async" alt=""></div></div>
+      </div>
+    </section>
+    <script>
+    (()=>{if(!document.documentElement.classList.contains("ipc-pure-preview"))return;const hero=document.querySelector(".ipc-pure-hero"),depth=hero.querySelector(".ipc-pure-depth"),motion=matchMedia("(prefers-reduced-motion: reduce)"),fine=matchMedia("(hover: hover) and (pointer: fine)");let frame=0;hero.addEventListener("pointermove",e=>{if(motion.matches||!fine.matches)return;const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{depth.style.setProperty("--pure-x",(-y*13)+"deg");depth.style.setProperty("--pure-y",(x*18)+"deg");});},{passive:true});hero.addEventListener("pointerleave",()=>{cancelAnimationFrame(frame);depth.style.removeProperty("--pure-x");depth.style.removeProperty("--pure-y");});})();
+    </script>
 
     <section class="benefits-strip ipc-top-benefits" id="corporativo" aria-label="Benefícios It Pink Club">
       <div><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-5h10l4 5-9 13L3 8Zm0 0h18M7 3l5 18 5-18"/></svg><p>Qualidade Artesanal<br>em Cada Detalhe</p></div>
