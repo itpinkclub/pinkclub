@@ -244,6 +244,8 @@ html.ipc-pure-preview:not(.ipc-detail-mode) body:not(.ipc-detail-mode) .ipc-pure
 <script>
 (function(){const q=new URLSearchParams(location.search);if(q.get("banner")==="pure3d"&&!["produto","previa","categoria"].some(k=>q.has(k)))document.documentElement.classList.add("ipc-pure-preview");})();
 </script>
+<script>if(new URLSearchParams(location.search).get("banner")==="pure3d")document.documentElement.classList.add("ipc-experience");</script>
+<link rel="stylesheet" href="css/pure-experience.css?v=1">
 </head>
 <body id="inicio">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -293,6 +295,8 @@ html.ipc-pure-preview:not(.ipc-detail-mode) body:not(.ipc-detail-mode) .ipc-pure
       </div>
       <div class="ipc-pure-stage" aria-hidden="true">
         <div class="ipc-pure-halo"></div><div class="ipc-pure-shadow"></div>
+        <img class="ipc-x-orchid ipc-x-orchid-one" src="images/pure-vanilla-orchid.webp" alt="" width="320" height="320" decoding="async">
+        <img class="ipc-x-orchid ipc-x-orchid-two" src="images/pure-vanilla-orchid.webp" alt="" width="320" height="320" decoding="async">
         <div class="ipc-pure-depth"><div class="ipc-pure-floating"><img src="images/pure-candle-v2.webp" width="1000" height="1000" loading="lazy" decoding="async" alt=""></div></div>
       </div>
       <button type="button" class="ipc-pure-motion-toggle" aria-pressed="false" aria-label="Pausar movimento da vela" hidden>Pausar movimento</button>
@@ -338,6 +342,27 @@ html.ipc-pure-preview:not(.ipc-detail-mode) body:not(.ipc-detail-mode) .ipc-pure
       <div id="produtos" class="products-grid"></div>
       
     </section>
+
+    <section class="ipc-x-home" aria-label="Experiência It Pink Club" hidden>
+  <nav class="ipc-x-collection-nav" aria-label="Explorar coleções"><a href="#inicio">Pure</a><a href="#ipc-x-fun">Fun</a><a href="#ipc-x-celebrate">Celebrate</a><a href="#ipc-x-gifts">Gifts</a><a href="#ipc-x-business">Business</a></nav>
+  <section class="ipc-x-ritual ipc-x-reveal" id="ipc-x-ritual">
+    <div class="ipc-x-ritual-photo"><img src="images/inspire-velas.webp" alt="Vela rosa acesa em uma composição de cetim" loading="lazy" width="1254" height="1254"><span class="ipc-x-flame-glow" aria-hidden="true"></span></div>
+    <div class="ipc-x-ritual-copy"><span class="ipc-x-eyebrow">PURE · RITUAIS</span><h2>Acenda o seu momento.</h2><p>Escolha uma fragrância para acompanhar o seu ritual.</p><div class="ipc-x-finder" role="group" aria-label="Escolha uma sensação">
+      <button type="button" data-scent="vanilla-comfort" aria-pressed="true">Aconchego</button><button type="button" data-scent="lavender-calm" aria-pressed="false">Relaxar</button><button type="button" data-scent="berry-love" aria-pressed="false">Frutado</button><button type="button" data-scent="honey-dreams" aria-pressed="false">Adocicado</button><button type="button" data-scent="cinnamon-soul" aria-pressed="false">Especiado</button></div>
+      <div class="ipc-x-scent-result" aria-live="polite"><span>Baunilha</span><strong>Vanilla Comfort</strong><a href="?previa=vanilla-comfort&amp;banner=pure3d">Conhecer fragrância <span aria-hidden="true">→</span></a></div>
+    </div>
+  </section>
+  <header class="ipc-x-intro ipc-x-reveal"><span class="ipc-pure-lotus" aria-hidden="true"></span><h2>Um universo de sensações.</h2><p>Cada coleção, uma nova forma de sentir.</p></header>
+  <div class="ipc-x-duo">
+    <article class="ipc-x-chapter ipc-x-fun ipc-x-reveal" id="ipc-x-fun"><div class="ipc-x-chapter-media"><img src="images/pure-fun.webp" alt="Conceito de velas de sobremesa em tons rosa e creme" loading="lazy" width="627" height="627"></div><div class="ipc-x-chapter-copy"><span class="ipc-x-eyebrow">FUN · EM DESENVOLVIMENTO</span><h3>Doce, mas de cera.</h3><p>Formas divertidas, cores delicadas e uma dose de criatividade.</p><a href="?categoria=velas&amp;banner=pure3d">Explore as velas atuais →</a></div></article>
+    <article class="ipc-x-chapter ipc-x-celebrate ipc-x-reveal" id="ipc-x-celebrate"><div class="ipc-x-chapter-media"><img src="images/pure-celebrate.webp" alt="Inspiração de lembrancinhas de velas em latas champagne com laços" loading="lazy" width="627" height="627"></div><div class="ipc-x-chapter-copy"><span class="ipc-x-eyebrow">CELEBRATE</span><h3>Memórias que ficam.</h3><p>Lembranças personalizadas para celebrar as histórias mais especiais.</p><a href="?categoria=kits&amp;banner=pure3d">Conhecer opções →</a></div></article>
+  </div>
+  <article class="ipc-x-gifts ipc-x-reveal" id="ipc-x-gifts">
+    <div class="ipc-x-unbox" aria-label="Visualização ilustrativa de uma caixa de presente fechada e aberta"><img class="ipc-x-closed" src="images/pure-gift-closed.webp" alt="Caixa rosa fechada, com laço bordô" loading="lazy" width="627" height="627"><img class="ipc-x-open" src="images/pure-gift-open.webp" alt="Caixa aberta com vela e dois sabonetes" loading="lazy" width="627" height="627" aria-hidden="true"></div>
+    <div class="ipc-x-gifts-copy"><span class="ipc-x-eyebrow">GIFTS</span><h3>Antes mesmo de abrir, já encanta.</h3><p>O cuidado está em cada detalhe, do laço ao primeiro aroma.</p><button class="ipc-x-unbox-toggle" type="button" aria-pressed="false">Abrir o presente</button><a href="?categoria=kits&amp;banner=pure3d">Ver os kits disponíveis →</a><small>Embalagem e conteúdo ilustrativos; consulte as opções do catálogo.</small></div>
+  </article>
+  <article class="ipc-x-business ipc-x-reveal" id="ipc-x-business"><img src="images/corporativo.webp" alt="Caixa presenteável It Pink Club em rosa antigo com assinatura dourada" loading="lazy" width="1024" height="1024"><div><span class="ipc-x-eyebrow">BUSINESS</span><h3>Presentes com identidade.</h3><p>Personalização para marcas, equipes e eventos corporativos.</p><a href="/corporativo.html">Conhecer soluções corporativas →</a></div></article>
+</section>
 
     <section class="ipc-inspiration" aria-labelledby="ipc-inspiration-title"><div class="ipc-ornament"><svg viewBox="0 0 80 40" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M40 34C24 20 30 9 40 3C50 9 56 20 40 34ZM40 34C19 32 9 18 12 10C27 12 36 22 40 34ZM40 34C61 32 71 18 68 10C53 12 44 22 40 34ZM40 34C20 39 8 31 3 22C17 19 30 26 40 34ZM40 34C60 39 72 31 77 22C63 19 50 26 40 34Z"/></svg></div><p class="ipc-kicker">PEQUENOS RITUAIS, GRANDES SENSAÇÕES</p><h2 id="ipc-inspiration-title">Inspire-se com a It Pink Club</h2><p>Transforme momentos em memórias.</p><div class="ipc-gallery"><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Velas artesanais — Instagram"><img src="/images/inspire-velas.webp" alt="Velas artesanais" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Sabonetes — Instagram"><img src="/images/inspire-sabonetes.webp" alt="Sabonetes" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Rituais de banho — Instagram"><img src="/images/inspire-banho.webp" alt="Rituais de banho" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Presentes especiais — Instagram"><img src="/images/inspire-presentes.webp" alt="Presentes especiais" loading="lazy"><span aria-hidden="true">♡</span></a><a href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer" aria-label="Detalhes que encantam — Instagram"><img src="/images/inspire-artesanal.webp" alt="Detalhes que encantam" loading="lazy"><span aria-hidden="true">♡</span></a></div><a class="ipc-instagram" href="https://instagram.com/itpinkclub" target="_blank" rel="noopener noreferrer">@itpinkclub →</a></section>
 
@@ -485,6 +510,7 @@ html.ipc-pure-preview:not(.ipc-detail-mode) body:not(.ipc-detail-mode) .ipc-pure
     </div>
   </dialog>
   <script type="module" src="js/homepage-preview.js?v=cep-auto-22"></script>
+  <script defer src="js/pure-experience.js?v=1"></script>
   <script>
   (() => {
     const trigger=document.getElementById("ipc-account-open"), dialog=document.getElementById("ipc-account-dialog"), status=document.getElementById("ipc-account-status");

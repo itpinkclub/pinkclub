@@ -1,0 +1,99 @@
+/* Visual experiment: all rules are gated to ?banner=pure3d. Checkout is untouched. */
+.ipc-x-home[hidden]{display:none!important}
+html.ipc-experience{--x-wine:#401723;--x-ink:#42242b;--x-cream:#faf4ed;--x-gold:#c69a59;--x-pink:#eac5c1}
+html.ipc-experience body .site-header{background:#fff9f2!important;border-bottom:1px solid #e4d0bc!important}
+html.ipc-experience body .announcement-bar{background:#401723!important;color:#fff2e4!important}
+html.ipc-experience body .announcement-bar a{color:inherit!important}
+html.ipc-experience .site-header .primary-nav a{color:#562534!important}
+html.ipc-experience .site-header .primary-nav a:hover{color:#b08a57!important}
+html.ipc-experience .ipc-pure-stage{overflow:visible}
+html.ipc-experience .ipc-x-orchid{position:absolute;object-fit:contain;width:20%;height:auto;z-index:1;pointer-events:none;filter:drop-shadow(0 10px 14px #230a1580);opacity:.86;animation:ipcXBlossom 7s ease-in-out infinite}
+html.ipc-experience .ipc-x-orchid-one{left:4%;top:20%;transform:rotate(-28deg)}
+html.ipc-experience .ipc-x-orchid-two{right:3%;bottom:19%;width:14%;transform:rotate(26deg);animation-delay:-3s;opacity:.72}
+@keyframes ipcXBlossom{0%,100%{translate:0 0}50%{translate:0 -15px}}
+html.ipc-experience .is-paused .ipc-x-orchid{animation-play-state:paused!important}
+html.ipc-experience body #colecao.collection-section{background:#f9f2e9!important;padding:30px 3.5% 38px!important}
+html.ipc-experience body #colecao .collection-intro{margin-bottom:22px!important}
+html.ipc-experience body #collection-title{color:#592b36!important;font-family:"Cormorant Garamond",Georgia,serif!important;font-size:clamp(32px,4vw,51px)!important}
+html.ipc-experience body #produtos .produto-card{background:#fffaf4!important;border:1px solid #e5d7c9!important;border-radius:3px!important;transition:transform .35s,box-shadow .35s}
+html.ipc-experience body #produtos .produto-card img{transition:transform .5s ease;transform-origin:center}
+@media(hover:hover){html.ipc-experience body #produtos .produto-card:hover{transform:translateY(-5px);box-shadow:0 12px 25px #45222c19!important}html.ipc-experience body #produtos .produto-card:hover img{transform:scale(1.045)}}
+html.ipc-experience #colecao[aria-busy=true] #produtos::before{content:"";grid-column:1/-1;margin:auto;width:48px;height:48px;background:#b18a54;-webkit-mask:url("../images/lotus.png") center/contain no-repeat;mask:url("../images/lotus.png") center/contain no-repeat;animation:ipcXLoad 1.6s ease-in-out 3}
+@keyframes ipcXLoad{50%{opacity:.36;scale:.92}}
+html.ipc-experience .ipc-x-home{display:block;background:#f8eee5;color:var(--x-ink);font:400 15px/1.6 Poppins,Arial,sans-serif}
+html.ipc-experience .ipc-x-home *{box-sizing:border-box}
+html.ipc-experience .ipc-x-home h2,html.ipc-experience .ipc-x-home h3{color:inherit;font:500 clamp(39px,4.5vw,72px)/.97 "Cormorant Garamond",Georgia,serif;letter-spacing:-.035em;margin:11px 0 19px}
+html.ipc-experience .ipc-x-home p{color:inherit;margin:0 0 23px;font-size:clamp(14px,1.25vw,18px);line-height:1.65}
+html.ipc-experience .ipc-x-eyebrow{color:inherit;font:500 10px/1.5 Poppins,Arial,sans-serif;letter-spacing:.25em;display:inline-block}
+html.ipc-experience .ipc-x-home a{font:500 13px/1.45 Poppins,Arial,sans-serif;color:inherit;text-decoration:none;display:inline-block;transition:color .2s}
+html.ipc-experience .ipc-x-home a:hover{text-decoration:underline}
+html.ipc-experience .ipc-x-home button:focus-visible,html.ipc-experience .ipc-x-home a:focus-visible{outline:2px solid #cda36d;outline-offset:4px}
+html.ipc-experience .ipc-x-collection-nav{display:flex;justify-content:center;gap:clamp(12px,4vw,55px);padding:18px 12px;background:#fcf5ec;border-block:1px solid #dfcaba;flex-wrap:wrap}
+html.ipc-experience .ipc-x-collection-nav a{font:500 clamp(11px,1.3vw,15px)/1.4 Poppins,Arial,sans-serif;color:#682f40}
+html.ipc-experience .ipc-x-ritual{display:grid;grid-template-columns:1fr 1fr;min-height:500px;background:#33151e url("../images/pure-velvet-v2.webp") center/cover;color:#fff3e4}
+html.ipc-experience .ipc-x-ritual-photo{position:relative;overflow:hidden;aspect-ratio:1;min-width:0}
+html.ipc-experience .ipc-x-ritual-photo img{width:100%;height:100%;display:block;object-fit:cover}
+html.ipc-experience .ipc-x-flame-glow{position:absolute;left:51%;top:28%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffd89a55 0%,#ffba6630 22%,transparent 65%);mix-blend-mode:screen;pointer-events:none;animation:ipcXFlame 2.6s ease-in-out infinite alternate}
+@keyframes ipcXFlame{0%,100%{opacity:.42;scale:.94}42%{opacity:1;scale:1.07}68%{opacity:.65;scale:1.02}}
+html.ipc-experience .ipc-x-ritual-copy,html.ipc-experience .ipc-x-gifts-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(31px,6vw,95px)}
+html.ipc-experience .ipc-x-ritual-copy h2{max-width:490px}
+html.ipc-experience .ipc-x-finder{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 20px}
+html.ipc-experience .ipc-x-finder button,html.ipc-experience .ipc-x-unbox-toggle{font:500 12px/1.4 Poppins,Arial,sans-serif;cursor:pointer;background:none;border:1px solid currentColor;color:inherit;padding:10px 13px;border-radius:3px}
+html.ipc-experience .ipc-x-finder button[aria-pressed=true]{background:#fff0df;color:#45212c;border-color:#fff0df}
+html.ipc-experience .ipc-x-scent-result{display:grid;gap:4px;width:100%;border-top:1px solid #e4ca9f65;padding:15px 0 0}
+html.ipc-experience .ipc-x-scent-result span{font-size:12px;letter-spacing:.12em;color:#f4d3a5}
+html.ipc-experience .ipc-x-scent-result strong{font:500 31px/1.1 "Cormorant Garamond",Georgia,serif;color:#fff0df}
+html.ipc-experience .ipc-x-scent-result a{margin-top:10px;color:#f4d3a5}
+html.ipc-experience .ipc-x-intro{text-align:center;padding:56px 24px 30px}
+html.ipc-experience .ipc-x-intro .ipc-pure-lotus{background:#a77b44;margin:0 auto 5px}
+html.ipc-experience .ipc-x-intro h2{margin-bottom:10px}
+html.ipc-experience .ipc-x-intro p{margin:0}
+html.ipc-experience .ipc-x-duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 3.5% 25px;max-width:1600px;margin:0 auto}
+html.ipc-experience .ipc-x-chapter{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+html.ipc-experience .ipc-x-fun{background:#ecd3ce;color:#652e3e}
+html.ipc-experience .ipc-x-celebrate{background:#f2e6d4;color:#6a4a37}
+html.ipc-experience .ipc-x-chapter-media{aspect-ratio:1.25;overflow:hidden}
+html.ipc-experience .ipc-x-chapter-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .75s ease}
+@media(hover:hover){html.ipc-experience .ipc-x-chapter:hover .ipc-x-chapter-media img{transform:scale(1.04)}}
+html.ipc-experience .ipc-x-chapter-copy{padding:clamp(22px,4.5vw,60px);flex:1}
+html.ipc-experience .ipc-x-chapter-copy h3{font-size:clamp(38px,3.6vw,58px)}
+html.ipc-experience .ipc-x-chapter-copy a,html.ipc-experience .ipc-x-gifts-copy a,html.ipc-experience .ipc-x-business a{border-bottom:1px solid currentColor;padding-bottom:4px}
+html.ipc-experience .ipc-x-gifts{display:grid;grid-template-columns:1fr 1fr;background:#3d1927;color:#f7e7d6;margin:0 3.5% 23px;overflow:hidden}
+html.ipc-experience .ipc-x-unbox{position:relative;overflow:hidden;aspect-ratio:1;background:#e5c8ba;perspective:900px}
+html.ipc-experience .ipc-x-unbox img{position:absolute;inset:0;display:block;object-fit:cover;width:100%;height:100%;transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+html.ipc-experience .ipc-x-open{opacity:0;transform:scale(1.04)}
+html.ipc-experience .ipc-x-unbox.is-open .ipc-x-open{opacity:1;transform:scale(1)}
+html.ipc-experience .ipc-x-unbox.is-open .ipc-x-closed{opacity:0;transform:scale(.98)}
+html.ipc-experience .ipc-x-gifts-copy small{font-size:11px;color:#e4cdbb;margin-top:15px}
+html.ipc-experience .ipc-x-gifts-copy button{background:#fff0df;color:#48202b;border-color:#fff0df;margin-bottom:16px}
+html.ipc-experience .ipc-x-business{display:grid;grid-template-columns:40% 1fr;align-items:center;background:#e5d5c0;gap:clamp(20px,5vw,85px);margin:0 3.5% 30px;color:#51352f;overflow:hidden}
+html.ipc-experience .ipc-x-business img{width:100%;aspect-ratio:1.35;object-fit:cover;display:block}
+html.ipc-experience .ipc-x-business>div{padding:30px 30px 30px 0}
+html.ipc-experience .ipc-x-business h3{font-size:clamp(35px,4vw,59px)}
+html.ipc-experience .ipc-x-reveal.is-seen{animation:ipcXReveal .8s cubic-bezier(.2,.68,.3,1) both}
+@keyframes ipcXReveal{from{opacity:.65;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.ipc-experience #ipc-product-page{background:#fcf6ed;color:#45232d}
+html.ipc-experience #ipc-product-page .ipc-detail-info h1,html.ipc-experience #ipc-product-page .ipc-category-heading h1{font-family:"Cormorant Garamond",Georgia,serif;color:#552834}
+html.ipc-experience #ipc-product-page .ipc-detail-photo{perspective:900px;overflow:hidden;background:#f2e4d8}
+html.ipc-experience #ipc-product-page .ipc-detail-photo img{transition:transform .3s ease;transform:rotateX(var(--ipc-photo-rx,0deg)) rotateY(var(--ipc-photo-ry,0deg)) scale(var(--ipc-photo-scale,1))}
+html.ipc-experience #ipc-product-page .ipc-detail-purchase .ipc-detail-add:not(:disabled){background:#682b40;color:#fff6e9;border-color:#682b40}
+html.ipc-experience .ipc-x-studio{padding:15px 16px;margin:20px 0;border:1px solid #cda98b;background:#f7ede0;color:#562b35;border-radius:3px}
+html.ipc-experience .ipc-x-studio summary{font:600 15px/1.5 Poppins,Arial,sans-serif;cursor:pointer}
+html.ipc-experience .ipc-x-studio p{margin:10px 0;font-size:12px;line-height:1.5}
+html.ipc-experience .ipc-x-model-frame{height:292px;position:relative;perspective:880px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#edc4a8,#6d3642 55%,#351320);border-radius:2px;margin-top:12px}
+html.ipc-experience .ipc-x-model{--angle:0deg;position:absolute;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-10deg) rotateY(var(--angle));transition:transform .14s linear}
+html.ipc-experience .ipc-x-model-face{position:absolute;display:block;width:22px;height:175px;top:-70px;left:-11px;box-sizing:border-box;transform:rotateY(var(--a)) translateZ(81px);background:linear-gradient(90deg,#d8bfa2,#f8e7ce 35%,#f9ecd9 55%,#debea1);border-bottom:13px solid #e0c1ab;backface-visibility:hidden}
+html.ipc-experience .ipc-x-model-face.lid{height:28px;top:-98px;transform:rotateY(var(--a)) translateZ(83px);background:linear-gradient(0deg,#a87544,#d4a873 45%,#c48d51);border:0}
+html.ipc-experience .ipc-x-model-cap{position:absolute;width:164px;height:164px;top:-82px;left:-82px;transform:translateY(-98px) rotateX(90deg);border-radius:50%;background:repeating-radial-gradient(ellipse at 65% 20%,#d6ae79 0 2px,#d1a26e 3px 4px);border:1px solid #bb8a57;backface-visibility:hidden}
+html.ipc-experience .ipc-x-model-bottom{position:absolute;width:162px;height:162px;top:-81px;left:-81px;transform:translateY(105px) rotateX(-90deg);border-radius:50%;background:#dcc0a3;backface-visibility:hidden}
+html.ipc-experience .ipc-x-model-label{position:absolute;left:-55px;top:-12px;width:110px;height:88px;display:grid;place-content:center;gap:3px;text-align:center;background:#f4e1c9;border:1px solid #b89b7c;color:#623a2c;transform:translateZ(83px);backface-visibility:hidden;font:500 13px/1.25 Georgia,serif}
+html.ipc-experience .ipc-x-model-label::before{content:"";width:32px;height:23px;background:#895e36;-webkit-mask:url("../images/lotus.png") center/contain no-repeat;mask:url("../images/lotus.png") center/contain no-repeat;display:block;margin:auto}
+html.ipc-experience .ipc-x-model-label small{font-size:7px}
+html.ipc-experience .ipc-x-studio label{display:block;margin:12px 0 2px;font:500 12px/1.4 Poppins,Arial,sans-serif}
+html.ipc-experience .ipc-x-studio input{width:100%;accent-color:#873f50}
+html.ipc-experience-motion-paused .ipc-x-home *,html.ipc-experience-motion-paused .ipc-x-orchid,html.ipc-experience-motion-paused #colecao[aria-busy=true] #produtos::before{animation-play-state:paused!important;transition:none!important}
+html.ipc-experience-motion-paused .ipc-x-reveal.is-seen{animation:none!important;opacity:1;transform:none}
+@media(max-width:760px){html.ipc-experience .ipc-x-orchid-one{width:19%;left:-1%;top:22%;opacity:.65}html.ipc-experience .ipc-x-orchid-two{width:13%;right:0;bottom:24%}html.ipc-experience .ipc-x-ritual,html.ipc-experience .ipc-x-gifts{grid-template-columns:1fr;min-height:0}html.ipc-experience .ipc-x-ritual-photo{aspect-ratio:1.18}html.ipc-experience .ipc-x-ritual-copy,html.ipc-experience .ipc-x-gifts-copy{padding:34px 7% 38px}html.ipc-experience .ipc-x-duo{grid-template-columns:1fr;padding:0 0 18px;gap:18px}html.ipc-experience .ipc-x-chapter-media{aspect-ratio:1.15}html.ipc-experience .ipc-x-chapter-copy{padding:25px 7% 34px}html.ipc-experience .ipc-x-intro{padding:40px 7% 24px}html.ipc-experience .ipc-x-gifts,html.ipc-experience .ipc-x-business{margin:0 0 18px}html.ipc-experience .ipc-x-business{grid-template-columns:1fr;gap:0}html.ipc-experience .ipc-x-business>div{padding:26px 7% 37px}html.ipc-experience .ipc-x-business img{aspect-ratio:1.35}html.ipc-experience body #colecao.collection-section{padding:22px 3% 28px!important}}
+@media(prefers-reduced-motion:reduce){html.ipc-experience:not(.ipc-experience-motion-on) .ipc-x-home *,html.ipc-experience:not(.ipc-experience-motion-on) .ipc-x-orchid,html.ipc-experience:not(.ipc-experience-motion-on) #colecao[aria-busy=true] #produtos::before,html.ipc-experience:not(.ipc-experience-motion-on) .ipc-x-model{animation:none!important;transition:none!important}}
+
+html.ipc-experience .ipc-x-note{display:flex;align-items:center;gap:13px;padding:10px 13px;border:1px solid #e5d5c6;background:#fff8ec;border-radius:3px;max-width:340px;margin:10px 0 14px}html.ipc-experience .ipc-x-note img{object-fit:contain}html.ipc-experience .ipc-x-note-swatch{width:44px;height:44px;flex:none;border-radius:50%;background:radial-gradient(circle at 34% 27%,#fff9ef,var(--note-tint));border:1px solid #b0927740}html.ipc-experience .ipc-x-note small,html.ipc-experience .ipc-x-note strong{display:block}html.ipc-experience .ipc-x-note small{font:500 9px/1.4 Poppins,Arial,sans-serif;letter-spacing:.18em;color:#855c4f}html.ipc-experience .ipc-x-note strong{font:600 19px/1.4 "Cormorant Garamond",Georgia,serif;color:#42242b}
